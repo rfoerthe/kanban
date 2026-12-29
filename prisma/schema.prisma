@@ -32,17 +32,18 @@ enum ColumnCategory {
 }
 
 model User {
-  id            String    @id @default(cuid())
+  id            String        @id @default(cuid())
   firstName     String
   lastName      String
-  username      String    @unique
+  username      String        @unique
   passwordHash  String
-  role          UserRole  @default(USER)
-  createdAt     DateTime  @default(now())
-  assignedTasks Task[]    @relation("TaskAssignee")
-  createdTasks  Task[]    @relation("TaskCreator")
-  updatedTasks  Task[]    @relation("TaskEditor")
+  role          UserRole      @default(USER)
+  createdAt     DateTime      @default(now())
+  assignedTasks Task[]        @relation("TaskAssignee")
+  createdTasks  Task[]        @relation("TaskCreator")
+  updatedTasks  Task[]        @relation("TaskEditor")
   sessions      Session[]
+  taskEvents    TaskHistory[]
 }
 
 model Session {
@@ -114,14 +115,34 @@ model Task {
   @@index([status])
 }
 
-model TaskHistory {
-  id         String   @id @default(cuid())
-  taskId     String
-  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
-  changeType String
-  detail     String?
-  username   String
-  createdAt  DateTime @default(now())
+enum TaskEventType {
+  CREATED
+  TITLE_CHANGED
+  DESCRIPTION_CHANGED
+  PRIORITY_CHANGED
+  STATUS_CHANGED
+  ASSIGNEE_CHANGED
+  DUE_DATE_CHANGED
+  MOVED
+  BOARD_ASSIGNED
+  BOARD_REMOVED
+  LEGACY
+}
 
-  @@index([taskId, createdAt])
+model TaskHistory {
+  id           String        @id @default(cuid())
+  taskId       String
+  task         Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actorId      String?
+  actor        User?         @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName    String
+  eventType    TaskEventType
+  oldValue     Json?
+  newValue     Json?
+  legacyType   String?
+  legacyDetail String?
+  createdAt    DateTime      @default(now())
+
+  @@index([taskId, createdAt, id])
+  @@index([actorId])
 }

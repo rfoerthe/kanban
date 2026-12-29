@@ -1,11 +1,14 @@
 import { beforeEach, expect, it } from "vitest";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/client";
 import {
   createBoard, deleteBoard, createColumn, updateColumn, reorderColumns, deleteColumn,
+} from "@/features/boards/actions";
+import { getBoard } from "@/features/boards/queries";
+import {
   createTask, deleteTask, moveTask, updateTask, createBacklogTask, updateBacklogTask,
-  assignTaskToBoard, unassignTaskFromBoard, getBoard,
-} from "@/lib/actions";
-import { previewTaskMove, previewColumnMove } from "@/lib/board-preview";
+  assignTaskToBoard, unassignTaskFromBoard,
+} from "@/features/tasks/actions";
+import { previewTaskMove, previewColumnMove } from "@/features/boards/preview";
 import { signIn, user } from "./fixtures";
 
 beforeEach(async () => { await signIn(await user("admin", "ADMIN")); });

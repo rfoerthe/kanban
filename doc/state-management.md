@@ -2,13 +2,13 @@
 
 The app currently uses **three Zustand stores**:
 
-- `src/lib/auth-store.ts`
-- `src/lib/store.ts`
-- `src/lib/backlog-store.ts`
+- `src/features/auth/store.ts`
+- `src/features/boards/store.ts`
+- `src/features/tasks/store.ts`
 
 There is no React Context-based app state and no React Query/SWR layer.
 
-## Auth store (`src/lib/auth-store.ts`)
+## Auth store (`src/features/auth/store.ts`)
 
 Responsibilities:
 
@@ -37,7 +37,7 @@ Responsibilities:
 
 `AuthGuard` depends on `isInitialized` to avoid flashing the login form before the initial session check completes.
 
-## Board store (`src/lib/store.ts`)
+## Board store (`src/features/boards/store.ts`)
 
 This store powers the **Boards** surface.
 
@@ -89,7 +89,7 @@ Board-task `updateTask()` supports:
 
 The drag preview is local and can be discarded. The final drop persists the task version and target index. See [drag and drop](feature-drag-and-drop.md).
 
-## Backlog store (`src/lib/backlog-store.ts`)
+## Backlog store (`src/features/tasks/store.ts`)
 
 This store powers the **Tasks** view.
 

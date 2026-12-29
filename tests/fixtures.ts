@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
-import { issueSession, setSessionCookie } from "@/lib/auth";
+import { prisma } from "@/lib/db/client";
+import { issueSession, setSessionCookie } from "@/features/auth/session";
 import type { UserRole } from "@/lib/types";
 
 export function user(username: string, role: UserRole = "USER", passwordHash = "disabled") {

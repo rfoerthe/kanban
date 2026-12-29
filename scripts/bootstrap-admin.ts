@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { hashPassword } from "../src/lib/password";
-import { passwordSchema, usernameSchema } from "../src/lib/validation";
+import { hashPassword } from "../src/features/auth/password";
+import { passwordSchema, usernameSchema } from "../src/features/auth/schemas";
 
 // Explicit one-time bootstrap for a new installation. Never reset an account.
 async function main() {

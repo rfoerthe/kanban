@@ -2,11 +2,13 @@ import { pbkdf2Sync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { jar } from "./setup";
 import { signIn, user } from "./fixtures";
-import { prisma } from "@/lib/prisma";
-import { getSession, requireRole } from "@/lib/auth";
-import { hashPassword, verifyPassword } from "@/lib/password";
-import { changePassword, createUser, deleteUser, login, logout, resetPassword, updateUser } from "@/lib/auth-actions";
-import { createBoard, updateTask } from "@/lib/actions";
+import { prisma } from "@/lib/db/client";
+import { getSession, requireRole } from "@/features/auth/session";
+import { hashPassword, verifyPassword } from "@/features/auth/password";
+import { changePassword, login, logout } from "@/features/auth/actions";
+import { createUser, deleteUser, resetPassword, updateUser } from "@/features/users/actions";
+import { createBoard } from "@/features/boards/actions";
+import { updateTask } from "@/features/tasks/actions";
 
 const password = "a local test passphrase";
 const cookie = "kanban_session";

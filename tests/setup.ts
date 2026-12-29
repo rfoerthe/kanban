@@ -33,7 +33,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   jar.clear();
-  const { prisma } = await import("@/lib/prisma");
+  const { prisma } = await import("@/lib/db/client");
   await prisma.task.deleteMany();
   await prisma.board.deleteMany();
   await prisma.user.deleteMany();
@@ -41,7 +41,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  const { prisma } = await import("@/lib/prisma");
+  const { prisma } = await import("@/lib/db/client");
   await prisma.$disconnect();
   rmSync(directory, { recursive: true, force: true });
 });

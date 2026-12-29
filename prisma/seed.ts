@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { hashPassword } from "../src/lib/password";
-import { passwordSchema } from "../src/lib/validation";
+import { hashPassword } from "../src/features/auth/password";
+import { passwordSchema } from "../src/features/auth/schemas";
 
 async function main() {
   const url = process.env.TURSO_DATABASE_URL;

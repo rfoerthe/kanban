@@ -112,3 +112,18 @@ it("normalizes tied and sparse ranks while mapping legacy statuses", async () =>
   const columns = (await client.execute("SELECT position FROM [Column] ORDER BY id")).rows;
   expect(columns.map((c) => c.position)).toEqual([0, 1]);
 });
+
+it("keeps historical text and never guesses the actor ID of a legacy event", async () => {
+  await legacy(7);
+  await client.executeMultiple(`
+    INSERT INTO Task (id,title,updatedAt) VALUES ('t','Test',CURRENT_TIMESTAMP);
+    INSERT INTO User (id,firstName,lastName,username,passwordHash) VALUES ('u','A','B','example','unused');
+    INSERT INTO TaskHistory (id,taskId,username,changeType,detail)
+       VALUES ('h','t','example','Priority changed','LOW → HIGH'),
+              ('i','t','example','Custom action','old details');
+  `);
+  await migrate(client);
+  const events = (await client.execute("SELECT * FROM TaskHistory ORDER BY id")).rows;
+  expect(events[0]).toMatchObject({ actorId: null, actorName: "example", eventType: "PRIORITY_CHANGED", legacyDetail: "LOW → HIGH" });
+  expect(events[1]).toMatchObject({ eventType: "LEGACY", legacyType: "Custom action", legacyDetail: "old details" });
+});

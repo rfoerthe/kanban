@@ -27,3 +27,9 @@ The migration infers stages from the old default column names and common German 
 Column positions are unique and contiguous per board. Card positions are unique and contiguous per column. Position starts at zero. Floating tasks have no list order. Migration uses stable ID tie-breakers when compacting existing gaps or ties. A transaction adjusts sibling positions through a temporary disjoint range, avoiding transient collisions with SQLite's immediate unique constraints.
 
 Each task write checks the version read by the editor. Edits and moves increment it. A stale write fails and leaves the stored record unchanged. Reindexing unrelated siblings does not count as a content edit. Mutations and their history entries commit together. Deleting a task permanently also deletes its history.
+
+## Structured task history
+
+Each event stores its task, event type, actor ID, username snapshot, timestamp and optional JSON values before and after the change. Placement snapshots contain board and column IDs, names and the position. Assignment snapshots contain the user ID and username. Dates use the calendar date in UTC. The UI formats event codes at read time. No-op edits leave versions and history untouched.
+
+The migration preserves all historical names, change types, details, IDs and timestamps. Unknown codes become LEGACY. Old entries deliberately have no actor ID because a username could have been reused. Removing a user nulls actor references and keeps the original display names.

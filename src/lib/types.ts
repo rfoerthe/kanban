@@ -12,14 +12,7 @@ export type SafeUser = {
   createdAt: Date;
 };
 
-export type TaskHistoryEntry = {
-  id: string;
-  taskId: string;
-  changeType: string;
-  detail: string | null;
-  username: string;
-  createdAt: Date;
-};
+export type { TaskHistory as TaskHistoryEntry } from "@/generated/prisma/client";
 
 export type TaskAssignee = {
   id: string;

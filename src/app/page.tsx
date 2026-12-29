@@ -1,5 +1,5 @@
-import { getBoards } from "@/lib/actions";
-import { BoardShell } from "@/components/kanban/board-shell";
+import { getBoards } from "@/features/boards/queries";
+import { BoardShell } from "@/features/boards/components/board-shell";
 import type { BoardWithColumns } from "@/lib/types";
 
 export default async function Home() {
