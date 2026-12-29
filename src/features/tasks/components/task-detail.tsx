@@ -2,28 +2,42 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { PageHeader } from "@/components/workspace";
+import { PageHeader, useCanEdit } from "@/components/workspace";
 import type { TaskDetailData } from "../queries";
 import { describeEvent } from "../describe-event";
+import { TaskComments } from "./task-comments";
+import { TaskLabels } from "./task-labels";
+import type { TaskLabel } from "@/lib/types";
 import { TaskBoard } from "./task-board";
 import { TaskOptions } from "./task-options";
 import { dateLabel, PriorityBadge, StatusBadge } from "./task-badges";
 
-export function TaskDetail({ task }: { task: TaskDetailData }) {
+export function TaskDetail({ task, labels }: { task: TaskDetailData; labels: TaskLabel[] }) {
   const board = task.column?.board;
+  const canEdit = useCanEdit(board?.id) && !task.archivedAt;
   return (
     <>
       <PageHeader title="Task details">
-        <TaskOptions task={task} detail />
+        <TaskOptions task={task} boardId={board?.id} detail />
       </PageHeader>
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7">
         <div className="mx-auto max-w-5xl space-y-6">
           <Link
-            href="/tasks"
+            href={task.archivedAt ? "/tasks?view=archive" : "/tasks"}
             className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:underline"
           >
-            <ArrowLeft className="size-4" /> All tasks
+            <ArrowLeft className="size-4" /> {task.archivedAt ? "Archive" : "All tasks"}
           </Link>
+          {task.archivedAt && (
+            <p role="status" className="rounded-lg border bg-muted p-3 text-sm">
+              Archived on {dateLabel(task.archivedAt)}. Restore to make changes.
+            </p>
+          )}
+          {task.adminOnly && (
+            <p className="rounded-lg border p-3 text-sm">
+              Visible only to administrators until assigned to another board.
+            </p>
+          )}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <div className="min-w-0 space-y-6">
               <section className="space-y-4">
@@ -36,6 +50,7 @@ export function TaskDetail({ task }: { task: TaskDetailData }) {
                   {task.description || "No description"}
                 </p>
               </section>
+              <TaskComments task={task} canEdit={canEdit} />
               <section id="history" className="space-y-3 border-t pt-5">
                 <h3 className="font-semibold">History</h3>
                 {!task.history.length && (
@@ -70,6 +85,7 @@ export function TaskDetail({ task }: { task: TaskDetailData }) {
                   </Link>
                 )}
               </div>
+              <TaskLabels task={task} options={labels} canEdit={canEdit} />
               <dl className="space-y-4 break-words [&_dt]:mb-1 [&_dt]:text-xs [&_dt]:font-medium [&_dt]:text-muted-foreground">
                 <div>
                   <dt>Assignee</dt>

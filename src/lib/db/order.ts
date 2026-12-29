@@ -7,14 +7,23 @@ type Group = { columnId: string } | { boardId: string };
 // SQLite checks uniqueness after every row. Park the moving item just above
 // the list, then shift the affected range via a disjoint set of positions.
 // Raw position-only updates deliberately leave siblings' edit versions intact.
-async function shift(tx: Tx, group: Group, size: number, start: number, end: number, delta: -1 | 1) {
+async function shift(
+  tx: Tx,
+  group: Group,
+  size: number,
+  start: number,
+  end: number,
+  delta: -1 | 1
+) {
   if (start > end) return;
-  const target = "columnId" in group
-    ? Prisma.sql`"Task" SET "position" = "position"`
-    : Prisma.sql`"Column" SET "position" = "position"`;
-  const filter = "columnId" in group
-    ? Prisma.sql`"columnId" = ${group.columnId}`
-    : Prisma.sql`"boardId" = ${group.boardId}`;
+  const target =
+    "columnId" in group
+      ? Prisma.sql`"Task" SET "position" = "position"`
+      : Prisma.sql`"Column" SET "position" = "position"`;
+  const filter =
+    "columnId" in group
+      ? Prisma.sql`"columnId" = ${group.columnId}`
+      : Prisma.sql`"boardId" = ${group.boardId}`;
   const offset = size + 1;
   await tx.$executeRaw`UPDATE ${target} + ${offset} WHERE ${filter} AND "position" BETWEEN ${start} AND ${end}`;
   await tx.$executeRaw`UPDATE ${target} - ${offset} + ${delta} WHERE ${filter} AND "position" BETWEEN ${start + offset} AND ${end + offset}`;
@@ -22,7 +31,7 @@ async function shift(tx: Tx, group: Group, size: number, start: number, end: num
 
 export async function closeTaskGap(tx: Tx, columnId: string, position: number) {
   // Called after the item has left, so the former last index equals count.
-  const count = await tx.task.count({ where: { columnId } });
+  const count = await tx.task.count({ where: { columnId, archivedAt: null } });
   await shift(tx, { columnId }, count, position + 1, count, -1);
 }
 
@@ -32,7 +41,7 @@ export async function closeColumnGap(tx: Tx, boardId: string, position: number) 
 }
 
 export async function insertTaskAt(tx: Tx, columnId: string, position: number) {
-  const count = await tx.task.count({ where: { columnId } });
+  const count = await tx.task.count({ where: { columnId, archivedAt: null } });
   if (position > count) throw new Error("Invalid task position");
   await shift(tx, { columnId }, count, position, count - 1, 1);
 }

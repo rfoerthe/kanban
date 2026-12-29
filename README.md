@@ -1,6 +1,6 @@
 # Kanban
 
-Next.js App Router, Prisma and SQLite/libSQL. See [the project documentation](doc/index.md) and [setup and upgrades](doc/setup.md).
+Organize tasks on team or restricted boards, track changes, add labels and comments, and archive completed work. Built with Next.js App Router, Prisma and SQLite/libSQL. See [the project documentation](doc/index.md) and [setup and upgrades](doc/setup.md).
 
 ## Local development
 
@@ -23,4 +23,4 @@ npx playwright install chromium
 npm run check
 ```
 
-Vitest runs integration tests against disposable SQLite databases. Tests never use the configured Turso database.
+Vitest runs integration tests against disposable SQLite databases. Playwright starts an isolated production build on loopback. Tests never use the configured Turso database.

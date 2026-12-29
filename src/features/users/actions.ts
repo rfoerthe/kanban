@@ -10,7 +10,11 @@ import { addUser, editUser, removeUser } from "./service";
 type Result = { success: boolean; error?: string };
 
 export async function createUser(data: {
-  firstName: string; lastName: string; username: string; password: string; role: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+  password: string;
+  role: string;
 }): Promise<Result> {
   await requireRole(["ADMIN"]);
   const parsed = createUserSchema.safeParse(data);
@@ -20,14 +24,20 @@ export async function createUser(data: {
   return result;
 }
 
-export async function updateUser(userId: string, data: {
-  firstName?: string; lastName?: string; username?: string; role?: string;
-}): Promise<Result> {
-  await requireRole(["ADMIN"]);
+export async function updateUser(
+  userId: string,
+  data: {
+    firstName?: string;
+    lastName?: string;
+    username?: string;
+    role?: string;
+  }
+): Promise<Result> {
+  const current = await requireRole(["ADMIN"]);
   idSchema.parse(userId);
   const parsed = editUserSchema.safeParse(data);
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
-  const result = await editUser(userId, parsed.data);
+  const result = await editUser(current, userId, parsed.data);
   if (result.success) revalidatePath("/(workspace)", "layout");
   return result;
 }

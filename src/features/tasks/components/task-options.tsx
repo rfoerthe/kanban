@@ -3,10 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, History, Pencil, Trash2, UserPlus } from "lucide-react";
+import {
+  MoreHorizontal,
+  History,
+  Pencil,
+  Trash2,
+  UserPlus,
+  Archive,
+  ArchiveRestore,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/confirm";
-import { useWorkspace } from "@/components/workspace";
+import { useWorkspace, useCanEdit } from "@/components/workspace";
 import { ErrorMessage } from "@/components/feedback";
 import { useMutation } from "@/components/use-mutation";
 import {
@@ -16,22 +24,47 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { TaskWithRelations } from "@/lib/types";
-import { deleteTask, updateTask } from "../actions";
+import { deleteTask, updateTask, archiveTask, restoreTask } from "../actions";
 import { TaskEditor } from "./task-editor";
 
 export function TaskOptions({
   task,
+  boardId,
   detail = false,
 }: {
   task: TaskWithRelations;
+  boardId?: string;
   detail?: boolean;
 }) {
   const { user } = useWorkspace();
   const router = useRouter();
-  const { run, pending, error } = useMutation("Could not assign this task. Please retry.");
+  const { run, pending, error, setError } = useMutation(
+    "Unable to change this task. Please retry."
+  );
   const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
   const close = () => setDialog(null);
-  if (user.role === "VIEWER") return null;
+  const canEdit = useCanEdit(boardId);
+  if (!canEdit) return null;
+  if (task.archivedAt)
+    return (
+      <>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={"Restore " + task.title}
+          disabled={pending}
+          onClick={() =>
+            run(async () => {
+              await restoreTask(task.id, task.version);
+            })
+          }
+        >
+          <ArchiveRestore />
+          Restore
+        </Button>
+        <ErrorMessage>{error}</ErrorMessage>
+      </>
+    );
   return (
     <>
       {detail && (
@@ -72,7 +105,8 @@ export function TaskOptions({
             <DropdownMenuItem
               onClick={() =>
                 run(async () => {
-                  await updateTask(task.id, { assigneeId: user.id }, task.version);
+                  const saved = await updateTask(task.id, { assigneeId: user.id }, task.version);
+                  if (!saved) setError("Task changed. Please try again.");
                 })
               }
             >
@@ -80,6 +114,16 @@ export function TaskOptions({
               Assign to me
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem
+            onClick={() =>
+              run(async () => {
+                await archiveTask(task.id, task.version);
+              })
+            }
+          >
+            <Archive />
+            Archive task
+          </DropdownMenuItem>
           <DropdownMenuItem className="text-destructive" onClick={() => setDialog("delete")}>
             <Trash2 />
             Delete task
@@ -96,7 +140,8 @@ export function TaskOptions({
             if (detail) router.replace("/tasks");
           }}
         >
-          “{task.title}” and its history will be permanently deleted.
+          “{task.title}” and its comments and history will be permanently deleted. You can archive
+          the task instead to keep them.
         </Confirm>
       )}
       <ErrorMessage>{error}</ErrorMessage>

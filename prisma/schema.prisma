@@ -32,18 +32,20 @@ enum ColumnCategory {
 }
 
 model User {
-  id            String        @id @default(cuid())
-  firstName     String
-  lastName      String
-  username      String        @unique
-  passwordHash  String
-  role          UserRole      @default(USER)
-  createdAt     DateTime      @default(now())
-  assignedTasks Task[]        @relation("TaskAssignee")
-  createdTasks  Task[]        @relation("TaskCreator")
-  updatedTasks  Task[]        @relation("TaskEditor")
-  sessions      Session[]
-  taskEvents    TaskHistory[]
+  id               String        @id @default(cuid())
+  firstName        String
+  lastName         String
+  username         String        @unique
+  passwordHash     String
+  role             UserRole      @default(USER)
+  createdAt        DateTime      @default(now())
+  assignedTasks    Task[]        @relation("TaskAssignee")
+  createdTasks     Task[]        @relation("TaskCreator")
+  updatedTasks     Task[]        @relation("TaskEditor")
+  sessions         Session[]
+  taskEvents       TaskHistory[]
+  boardMemberships BoardMember[]
+  comments         TaskComment[]
 }
 
 model Session {
@@ -67,12 +69,36 @@ model LoginAttempt {
   @@index([expiresAt])
 }
 
+enum BoardVisibility {
+  TEAM
+  RESTRICTED
+}
+
+enum BoardRole {
+  VIEWER
+  EDITOR
+}
+
+model BoardMember {
+  boardId String
+  userId  String
+  role    BoardRole
+  board   Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([boardId, userId])
+  @@index([userId])
+}
+
 model Board {
-  id        String   @id @default(cuid())
-  title     String
-  columns   Column[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String          @id @default(cuid())
+  title         String
+  columns       Column[]
+  visibility    BoardVisibility @default(TEAM)
+  accessVersion Int             @default(1)
+  members       BoardMember[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 }
 
 model Column {
@@ -93,7 +119,7 @@ model Task {
   description String?
   priority    Priority      @default(MEDIUM)
   status      TaskStatus    @default(OPEN)
-  position    Int           @default(0)
+  position    Int?          @default(0)
   columnId    String?
   column      Column?       @relation(fields: [columnId], references: [id], onDelete: Restrict)
   assigneeId  String?
@@ -106,11 +132,15 @@ model Task {
   updatedById String?
   updatedBy   User?         @relation("TaskEditor", fields: [updatedById], references: [id], onDelete: SetNull)
   history     TaskHistory[]
+  archivedAt  DateTime?
+  adminOnly   Boolean       @default(false)
+  comments    TaskComment[]
+  labels      TaskLabel[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
   @@unique([columnId, position])
-  @@index([createdAt, id])
+  @@index([archivedAt, createdAt, id])
   @@index([assigneeId])
   @@index([status])
 }
@@ -126,6 +156,13 @@ enum TaskEventType {
   MOVED
   BOARD_ASSIGNED
   BOARD_REMOVED
+  ARCHIVED
+  RESTORED
+  COMMENT_ADDED
+  COMMENT_EDITED
+  COMMENT_DELETED
+  LABEL_ADDED
+  LABEL_REMOVED
   LEGACY
 }
 
@@ -145,4 +182,50 @@ model TaskHistory {
 
   @@index([taskId, createdAt, id])
   @@index([actorId])
+}
+
+model TaskComment {
+  id         String   @id @default(cuid())
+  taskId     String
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String
+  body       String
+  version    Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([taskId, createdAt, id])
+  @@index([authorId])
+}
+
+enum LabelColor {
+  SLATE
+  BLUE
+  GREEN
+  AMBER
+  ROSE
+  VIOLET
+}
+
+model Label {
+  id      String      @id @default(cuid())
+  name    String
+  nameKey String
+  scope   String
+  color   LabelColor
+  tasks   TaskLabel[]
+
+  @@unique([scope, nameKey])
+}
+
+model TaskLabel {
+  taskId  String
+  labelId String
+  task    Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  label   Label  @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, labelId])
+  @@index([labelId])
 }

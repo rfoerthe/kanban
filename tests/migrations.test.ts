@@ -25,7 +25,9 @@ async function legacy(count: number) {
     await cp(join("prisma/migrations", name), join(root, name), { recursive: true });
   }
   await migrate(client, root);
-  await client.execute("UPDATE _prisma_migrations SET checksum = migration_name WHERE migration_name < '20261229'");
+  await client.execute(
+    "UPDATE _prisma_migrations SET checksum = migration_name WHERE migration_name < '20261229'"
+  );
   return root;
 }
 
@@ -52,13 +54,19 @@ it("preserves task history when rebuilding a legacy parent table", async () => {
 
 it("adopts the known missing ledger entry without overwriting existing status", async () => {
   await legacy(5);
-  await client.execute("DELETE FROM _prisma_migrations WHERE migration_name LIKE '20260417100000%'");
-  await client.execute("INSERT INTO Task (id,title,status,updatedAt) VALUES ('t','Test','DONE',CURRENT_TIMESTAMP)");
+  await client.execute(
+    "DELETE FROM _prisma_migrations WHERE migration_name LIKE '20260417100000%'"
+  );
+  await client.execute(
+    "INSERT INTO Task (id,title,status,updatedAt) VALUES ('t','Test','DONE',CURRENT_TIMESTAMP)"
+  );
   await migrate(client);
   const task = (await client.execute("SELECT status, columnId FROM Task")).rows[0];
   expect(task.status).toBe("DONE");
   expect(task.columnId).toBeNull();
-  expect((await client.execute("SELECT * FROM _prisma_migrations WHERE length(checksum) <> 64")).rows).toHaveLength(0);
+  expect(
+    (await client.execute("SELECT * FROM _prisma_migrations WHERE length(checksum) <> 64")).rows
+  ).toHaveLength(0);
 });
 
 it("fails closed on a partially applied status migration", async () => {
@@ -79,13 +87,15 @@ it("rolls back both SQL and bookkeeping on failure", async () => {
 
 it("refuses a second seed and prevents seeding in production", async () => {
   const env = {
-    ...process.env, TURSO_DATABASE_URL: "file:" + join(directory, "fixture.db"),
+    ...process.env,
+    TURSO_DATABASE_URL: "file:" + join(directory, "fixture.db"),
     SEED_ADMIN_PASSWORD: "a temporary test password",
   };
   await migrate(client);
   function seed(mode: "production" | "development") {
     execFileSync(process.execPath, ["--import", "tsx", "prisma/seed.ts"], {
-      env: { ...env, NODE_ENV: mode }, stdio: "pipe",
+      env: { ...env, NODE_ENV: mode },
+      stdio: "pipe",
     });
   }
   expect(() => seed("production")).toThrow(/local development/);
@@ -107,7 +117,10 @@ it("normalizes tied and sparse ranks while mapping legacy statuses", async () =>
   await migrate(client);
   const items = (await client.execute("SELECT status,position FROM Task ORDER BY id")).rows;
   expect(items.map((item) => [item.status, item.position])).toEqual([
-    ["DONE", 0], ["DONE", 1], ["CANCELLED", 0], ["OPEN", 0],
+    ["DONE", 0],
+    ["DONE", 1],
+    ["CANCELLED", 0],
+    ["OPEN", 0],
   ]);
   const columns = (await client.execute("SELECT position FROM [Column] ORDER BY id")).rows;
   expect(columns.map((c) => c.position)).toEqual([0, 1]);
@@ -124,6 +137,98 @@ it("keeps historical text and never guesses the actor ID of a legacy event", asy
   `);
   await migrate(client);
   const events = (await client.execute("SELECT * FROM TaskHistory ORDER BY id")).rows;
-  expect(events[0]).toMatchObject({ actorId: null, actorName: "example", eventType: "PRIORITY_CHANGED", legacyDetail: "LOW → HIGH" });
-  expect(events[1]).toMatchObject({ eventType: "LEGACY", legacyType: "Custom action", legacyDetail: "old details" });
+  expect(events[0]).toMatchObject({
+    actorId: null,
+    actorName: "example",
+    eventType: "PRIORITY_CHANGED",
+    legacyDetail: "LOW → HIGH",
+  });
+  expect(events[1]).toMatchObject({
+    eventType: "LEGACY",
+    legacyType: "Custom action",
+    legacyDetail: "old details",
+  });
+});
+
+it("retains live and revoked sessions, task history and assignments through the release migrations", async () => {
+  await legacy(8);
+  await client.executeMultiple(`
+    INSERT INTO User (id,firstName,lastName,username,passwordHash) VALUES ('u','A','B','example','unused');
+    INSERT INTO Session (id,tokenHash,userId,expiresAt,revokedAt) VALUES
+      ('a','token-a','u','2028-01-01',NULL), ('b','token-b','u','2028-01-01','2026-01-01');
+    INSERT INTO Board (id,title,updatedAt) VALUES ('b','Board',CURRENT_TIMESTAMP);
+    INSERT INTO "Column" (id,title,boardId) VALUES ('c','Review','b');
+    INSERT INTO Task (id,title,columnId,version,updatedAt) VALUES ('t','Test','c',9,CURRENT_TIMESTAMP);
+    INSERT INTO TaskHistory (id, taskId, actorName, actorId, eventType, newValue)
+      VALUES ('h', 't', 'example', 'u', 'TITLE_CHANGED', '"Test"');
+  `);
+  await migrate(client);
+  const sessions = (
+    await client.execute("SELECT id,tokenHash,userId,revokedAt FROM Session ORDER BY id")
+  ).rows;
+  expect(sessions).toHaveLength(2);
+  expect(sessions[0]).toMatchObject({ tokenHash: "token-a", userId: "u", revokedAt: null });
+  expect(sessions[1]).toMatchObject({ tokenHash: "token-b", userId: "u", revokedAt: "2026-01-01" });
+  expect((await client.execute("SELECT visibility FROM Board")).rows[0].visibility).toBe("TEAM");
+  expect(
+    (await client.execute("SELECT version, columnId, archivedAt FROM Task")).rows[0]
+  ).toMatchObject({ version: 9, columnId: "c", archivedAt: null });
+  expect((await client.execute("SELECT actorId,newValue FROM TaskHistory")).rows[0]).toMatchObject({
+    actorId: "u",
+    newValue: '"Test"',
+  });
+  expect((await client.execute("PRAGMA index_list('Session')")).rows.map((r) => r.name)).toContain(
+    "Session_tokenHash_key"
+  );
+  expect(await migrate(client)).toEqual([]);
+});
+
+it("serializes concurrent migration claims without duplicating ledger entries", async () => {
+  const other = createClient({ url: "file:" + join(directory, "fixture.db") });
+  try {
+    const attempts = await Promise.allSettled([migrate(client), migrate(other)]);
+    expect(attempts.some((result) => result.status === "fulfilled")).toBe(true);
+    expect(await migrate(client)).toEqual([]);
+    const duplicates = await client.execute(
+      "SELECT migration_name FROM _prisma_migrations GROUP BY migration_name HAVING COUNT(*) > 1"
+    );
+    expect(duplicates.rows).toHaveLength(0);
+    expect((await client.execute("PRAGMA foreign_key_check")).rows).toHaveLength(0);
+  } finally {
+    other.close();
+  }
+});
+
+it("can bootstrap a blank installation once, without demo content or account resets", async () => {
+  await migrate(client);
+  const env = {
+    ...process.env,
+    TURSO_DATABASE_URL: "file:" + join(directory, "fixture.db"),
+    ADMIN_PASSWORD: "a temporary bootstrap password",
+    ADMIN_USERNAME: "bootstrap",
+  };
+  function bootstrap() {
+    execFileSync(process.execPath, ["--import", "tsx", "scripts/bootstrap-admin.ts"], {
+      env,
+      stdio: "pipe",
+    });
+  }
+  bootstrap();
+  const first = (await client.execute("SELECT id,role FROM User")).rows[0];
+  expect(first.role).toBe("ADMIN");
+  expect(() => bootstrap()).toThrow(/empty user table/);
+  expect((await client.execute("SELECT id FROM User")).rows[0].id).toBe(first.id);
+  expect((await client.execute("SELECT count(*) n FROM Board")).rows[0].n).toBe(0);
+});
+
+it("never marks a modified migration as applied during legacy recovery", async () => {
+  const root = await legacy(5);
+  const name = "20260417100000_add_task_status_and_optional_column";
+  await client.execute({
+    sql: "DELETE FROM _prisma_migrations WHERE migration_name = ?",
+    args: [name],
+  });
+  await writeFile(join(root, name, "migration.sql"), "SELECT 1;");
+  await expect(migrate(client, root)).rejects.toThrow(/modified historical/);
+  expect((await client.execute("SELECT id FROM _prisma_migrations")).rows).toHaveLength(4);
 });

@@ -1,20 +1,20 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refreshTasks } from "./revalidate";
+import { archive, restore } from "./archive";
 import { requireRole } from "@/features/auth/session";
 import { idSchema, versionSchema, positionSchema } from "@/lib/validation";
 import type { Priority, TaskStatus } from "@/lib/types";
 import { addTask, editTask, removeTask, placeTask } from "./service";
-import { taskSchema, backlogSchema, editTaskSchema, editBacklogSchema, type TaskInput } from "./schemas";
-
-function refreshTasks() {
-  revalidatePath("/tasks");
-  revalidatePath("/(workspace)/tasks/[id]", "page");
-  revalidatePath("/(workspace)/boards/[id]", "page");
-}
+import { taskSchema, backlogSchema, editTaskSchema, type TaskInput } from "./schemas";
 
 export async function createTask(
-  columnId: string, title: string, description = "", priority: Priority = "MEDIUM", assigneeId: string | null = null, dueDate: string | null = null,
+  columnId: string,
+  title: string,
+  description = "",
+  priority: Priority = "MEDIUM",
+  assigneeId: string | null = null,
+  dueDate: string | null = null
 ) {
   const user = await requireRole(["ADMIN", "USER"]);
   const data = taskSchema.parse({ title, description, priority, assigneeId, dueDate });
@@ -24,7 +24,12 @@ export async function createTask(
 }
 
 export async function createBacklogTask(
-  title: string, description = "", priority: Priority = "MEDIUM", status: TaskStatus = "OPEN", assigneeId: string | null = null, dueDate: string | null = null,
+  title: string,
+  description = "",
+  priority: Priority = "MEDIUM",
+  status: TaskStatus = "OPEN",
+  assigneeId: string | null = null,
+  dueDate: string | null = null
 ) {
   const user = await requireRole(["ADMIN", "USER"]);
   const data = backlogSchema.parse({ title, description, priority, status, assigneeId, dueDate });
@@ -33,7 +38,7 @@ export async function createBacklogTask(
   return task;
 }
 
-export async function updateTask(id: string, patch: Partial<Omit<TaskInput, "status">>, version: number) {
+export async function updateTask(id: string, patch: Partial<TaskInput>, version: number) {
   const user = await requireRole(["ADMIN", "USER"]);
   const data = editTaskSchema.parse(patch);
   const task = await editTask(user, idSchema.parse(id), versionSchema.parse(version), data);
@@ -41,17 +46,9 @@ export async function updateTask(id: string, patch: Partial<Omit<TaskInput, "sta
   return task;
 }
 
-export async function updateBacklogTask(id: string, patch: Partial<TaskInput>, version: number) {
-  const user = await requireRole(["ADMIN", "USER"]);
-  const data = editBacklogSchema.parse(patch);
-  const task = await editTask(user, idSchema.parse(id), versionSchema.parse(version), data);
-  refreshTasks();
-  return task;
-}
-
 export async function deleteTask(id: string, version: number) {
-  await requireRole(["ADMIN", "USER"]);
-  await removeTask(idSchema.parse(id), versionSchema.parse(version));
+  const user = await requireRole(["ADMIN", "USER"]);
+  await removeTask(user, idSchema.parse(id), versionSchema.parse(version));
   refreshTasks();
 }
 
@@ -74,6 +71,20 @@ export async function assignTaskToBoard(id: string, boardId: string, version: nu
 export async function unassignTaskFromBoard(id: string, version: number) {
   const user = await requireRole(["ADMIN", "USER"]);
   const task = await placeTask(user, idSchema.parse(id), versionSchema.parse(version), null);
+  refreshTasks();
+  return task;
+}
+
+export async function archiveTask(id: string, version: number) {
+  const user = await requireRole(["ADMIN", "USER"]);
+  const task = await archive(user, idSchema.parse(id), versionSchema.parse(version));
+  refreshTasks();
+  return task;
+}
+
+export async function restoreTask(id: string, version: number) {
+  const user = await requireRole(["ADMIN", "USER"]);
+  const task = await restore(user, idSchema.parse(id), versionSchema.parse(version));
   refreshTasks();
   return task;
 }

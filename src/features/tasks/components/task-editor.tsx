@@ -16,7 +16,7 @@ import { ErrorMessage, selectClass } from "@/components/feedback";
 import { useMutation } from "@/components/use-mutation";
 import { getAssignableUsers } from "@/features/users/queries";
 import type { TaskAssignee, TaskWithRelations, TaskStatus, Priority } from "@/lib/types";
-import { createBacklogTask, createTask, updateBacklogTask, updateTask } from "../actions";
+import { createBacklogTask, createTask, updateTask } from "../actions";
 
 type Props = { task?: TaskWithRelations; columnId?: string; close: () => void };
 
@@ -30,14 +30,13 @@ export function TaskEditor({ task, columnId, close }: Props) {
   const [priority, setPriority] = useState<Priority>(original?.priority ?? "MEDIUM");
   const [due, setDue] = useState(original?.dueDate?.toISOString().slice(0, 10) ?? "");
   const [assignee, setAssignee] = useState(original?.assigneeId ?? "");
-  const { run, pending, error } = useMutation(
-    "Unable to save. Close and reopen this editor to load the latest version."
-  );
-  const onBoard = Boolean(columnId || original?.columnId);
+  const { run, pending, error, setError } = useMutation();
+  const placement = columnId ?? original?.columnId;
+  const onBoard = Boolean(placement);
 
   useEffect(() => {
     let current = true;
-    getAssignableUsers()
+    getAssignableUsers(placement, original?.adminOnly)
       .then((items) => {
         if (current) setUsers(items);
       })
@@ -47,7 +46,7 @@ export function TaskEditor({ task, columnId, close }: Props) {
     return () => {
       current = false;
     };
-  }, []);
+  }, [placement, original?.adminOnly]);
 
   function save() {
     run(async () => {
@@ -61,8 +60,17 @@ export function TaskEditor({ task, columnId, close }: Props) {
           assigneeId,
           dueDate,
         };
-        if (onBoard) await updateTask(original.id, patch, original.version);
-        else await updateBacklogTask(original.id, { ...patch, status }, original.version);
+        const saved = await updateTask(
+          original.id,
+          onBoard ? patch : { ...patch, status },
+          original.version
+        );
+        if (!saved) {
+          setError(
+            "Someone else changed this task. Copy your edits, then close and reopen to load the latest version."
+          );
+          return;
+        }
       } else if (columnId) {
         await createTask(columnId, title, description, priority, assigneeId, dueDate);
       } else {

@@ -8,8 +8,12 @@ Creation from a column derives status from its workflow stage. Creation from Tas
 
 ## Board operations
 
-Administrators create, rename and delete boards and columns. They can reorder columns and change their workflow stages. Board deletion retains tasks and their history. A column with tasks must be emptied before individual deletion.
+Administrators create, rename and delete boards and columns. They can reorder columns and change their workflow stages. Board deletion retains tasks and their history while preserving confidentiality for restricted boards. A column with tasks must be emptied before individual deletion.
 
 ## User operations
 
 See [authentication](authentication.md) for sign-in, session lifetime, administrator actions and password management. Role checks run on the server even when buttons are hidden in the UI.
+
+## Collaboration
+
+Comment, label and archive actions are authorized at the task level. Membership changes and board transfers validate both the current permissions and the relevant version. See [board access and collaboration](collaboration.md).

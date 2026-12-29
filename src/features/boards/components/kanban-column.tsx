@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Confirm } from "@/components/confirm";
-import { useWorkspace } from "@/components/workspace";
+import { useWorkspace, useCanEdit } from "@/components/workspace";
 import type { ColumnWithTasks } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ColumnEditor } from "./column-editor";
@@ -25,7 +25,7 @@ const dot = { TODO: "bg-slate-400", IN_PROGRESS: "bg-blue-500", DONE: "bg-emeral
 export function KanbanColumn({ column, pending }: { column: ColumnWithTasks; pending: boolean }) {
   const { user } = useWorkspace();
   const admin = user.role === "ADMIN";
-  const canEdit = user.role !== "VIEWER";
+  const canEdit = useCanEdit(column.boardId);
   const [dialog, setDialog] = useState<"create" | "edit" | "delete" | null>(null);
   const close = () => setDialog(null);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } =
@@ -83,12 +83,16 @@ export function KanbanColumn({ column, pending }: { column: ColumnWithTasks; pen
                 Edit column
               </DropdownMenuItem>
               <DropdownMenuItem
-                disabled={column.tasks.length > 0}
+                disabled={column._count.tasks > 0}
                 onClick={() => setDialog("delete")}
                 className="text-destructive"
               >
                 <Trash2 />
-                {column.tasks.length ? "Move all tasks first" : "Delete column"}
+                {column.tasks.length
+                  ? "Move all tasks first"
+                  : column._count.tasks
+                    ? "Restore archived tasks first"
+                    : "Delete column"}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -100,7 +104,7 @@ export function KanbanColumn({ column, pending }: { column: ColumnWithTasks; pen
           strategy={verticalListSortingStrategy}
         >
           {column.tasks.map((task) => (
-            <TaskCard key={task.id} task={task} pending={pending} />
+            <TaskCard boardId={column.boardId} key={task.id} task={task} pending={pending} />
           ))}
         </SortableContext>
         {!column.tasks.length && (

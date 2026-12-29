@@ -15,7 +15,7 @@ export const jar = new Map<string, string>();
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({
   cookies: async () => ({
-    get: (name: string) => jar.has(name) ? { value: jar.get(name) } : undefined,
+    get: (name: string) => (jar.has(name) ? { value: jar.get(name) } : undefined),
     set: (name: string, value: string) => jar.set(name, value),
     delete: (name: string) => jar.delete(name),
   }),
@@ -35,6 +35,7 @@ beforeEach(async () => {
   jar.clear();
   const { prisma } = await import("@/lib/db/client");
   await prisma.task.deleteMany();
+  await prisma.label.deleteMany();
   await prisma.board.deleteMany();
   await prisma.user.deleteMany();
   await prisma.loginAttempt.deleteMany();

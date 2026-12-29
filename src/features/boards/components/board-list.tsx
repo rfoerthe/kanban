@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Columns3, Plus } from "lucide-react";
+import { ArrowUpRight, Columns3, Plus, LockKeyhole } from "lucide-react";
 import { useWorkspace, PageHeader } from "@/components/workspace";
 import { Button } from "@/components/ui/button";
 import { BoardEditor } from "./board-editor";
@@ -41,12 +41,17 @@ export function BoardList() {
               className="group min-w-0 rounded-xl border bg-card p-5 shadow-xs transition hover:border-ring hover:shadow-sm"
             >
               <div className="flex items-center justify-between">
-                <Columns3 className="size-5 text-muted-foreground" />
+                {board.visibility === "RESTRICTED" ? (
+                  <LockKeyhole className="size-5 text-muted-foreground" aria-label="Restricted" />
+                ) : (
+                  <Columns3 className="size-5 text-muted-foreground" />
+                )}
                 <ArrowUpRight className="size-4 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </div>
               <h2 className="mt-7 truncate font-semibold">{board.title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {board._count.columns} {board._count.columns === 1 ? "column" : "columns"}
+                {!board.canEdit && " · Read only"}
               </p>
             </Link>
           ))}

@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CalendarDays, GripVertical } from "lucide-react";
-import { useWorkspace } from "@/components/workspace";
+import { CalendarDays, GripVertical, MessageSquare } from "lucide-react";
+import { useCanEdit } from "@/components/workspace";
 import type { TaskWithRelations } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PriorityBadge, dateLabel } from "./task-badges";
+import { LabelList } from "./task-labels";
 import { TaskOptions } from "./task-options";
 
 const card = "shrink-0 rounded-lg border bg-card p-3 shadow-xs";
@@ -20,9 +21,16 @@ export function CardPreview({ task }: { task: TaskWithRelations }) {
   );
 }
 
-export function TaskCard({ task, pending }: { task: TaskWithRelations; pending: boolean }) {
-  const { user } = useWorkspace();
-  const canEdit = user.role !== "VIEWER";
+export function TaskCard({
+  task,
+  pending,
+  boardId,
+}: {
+  task: TaskWithRelations;
+  pending: boolean;
+  boardId: string;
+}) {
+  const canEdit = useCanEdit(boardId);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
     data: { type: "task", task },
@@ -53,8 +61,9 @@ export function TaskCard({ task, pending }: { task: TaskWithRelations; pending: 
         >
           {task.title}
         </Link>
-        <TaskOptions task={task} />
+        <TaskOptions task={task} boardId={boardId} />
       </div>
+      <LabelList task={task} />
       {task.description && (
         <p className="mt-1.5 line-clamp-2 break-words text-xs text-muted-foreground">
           {task.description}
@@ -66,6 +75,15 @@ export function TaskCard({ task, pending }: { task: TaskWithRelations; pending: 
           <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
             <CalendarDays className="size-3" />
             {dateLabel(task.dueDate)}
+          </span>
+        )}
+        {task._count.comments > 0 && (
+          <span
+            className="flex items-center gap-1 text-[11px] text-muted-foreground"
+            aria-label={task._count.comments + " comments"}
+          >
+            <MessageSquare className="size-3" />
+            {task._count.comments}
           </span>
         )}
         {assignee && (

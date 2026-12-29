@@ -34,6 +34,13 @@ export function useWorkspace() {
   return data;
 }
 
+export function useCanEdit(boardId?: string) {
+  const { boards, user } = useWorkspace();
+  if (user.role === "ADMIN") return true;
+  if (user.role === "VIEWER") return false;
+  return !boardId || !!boards.find((b) => b.id === boardId)?.canEdit;
+}
+
 function Navigation({ close }: { close?: () => void }) {
   const { user, boards } = useWorkspace();
   const path = usePathname();

@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/client";
 import { hashPassword } from "@/features/auth/password";
-import { recordMany } from "@/features/tasks/history";
+import { clearAssignments } from "@/features/tasks/assignments";
 import type { SafeUser } from "@/lib/types";
 import type { createUserSchema, editUserSchema } from "./schemas";
 
@@ -12,11 +12,15 @@ const duplicate = { success: false, error: "Username already exists" };
 const lastAdmin = { success: false, error: "At least one administrator is required" };
 
 function userError(error: unknown) {
-  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return duplicate;
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
+    return duplicate;
   throw error;
 }
 
-export async function addUser({ password, ...user }: z.infer<typeof createUserSchema>): Promise<Result> {
+export async function addUser({
+  password,
+  ...user
+}: z.infer<typeof createUserSchema>): Promise<Result> {
   try {
     await prisma.user.create({ data: { ...user, passwordHash: await hashPassword(password) } });
     return { success: true };
@@ -26,19 +30,42 @@ export async function addUser({ password, ...user }: z.infer<typeof createUserSc
 }
 
 async function isLastAdmin(tx: Prisma.TransactionClient, id: string) {
-  return await tx.user.count({ where: { role: "ADMIN", id: { not: id } } }) === 0;
+  return (await tx.user.count({ where: { role: "ADMIN", id: { not: id } } })) === 0;
 }
 
-export async function editUser(userId: string, data: z.infer<typeof editUserSchema>): Promise<Result> {
+export async function editUser(
+  current: SafeUser,
+  userId: string,
+  data: z.infer<typeof editUserSchema>
+): Promise<Result> {
   try {
     return await prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({ where: { id: userId } });
       if (!user) return { success: false, error: "User not found" };
       const role = data.role;
-      if (user.role === "ADMIN" && role && role !== "ADMIN" && await isLastAdmin(tx, userId)) {
+      if (user.role === "ADMIN" && role && role !== "ADMIN" && (await isLastAdmin(tx, userId))) {
         return lastAdmin;
       }
-      await tx.user.update({ where: { id: userId }, data: data });
+      if (role && role !== user.role) {
+        await tx.board.updateMany({
+          where: { members: { some: { userId } } },
+          data: { accessVersion: { increment: 1 } },
+        });
+        if (role === "VIEWER") {
+          await tx.boardMember.updateMany({ where: { userId }, data: { role: "VIEWER" } });
+        }
+        if (role === "ADMIN") await tx.boardMember.deleteMany({ where: { userId } });
+        if (user.role === "ADMIN") {
+          await clearAssignments(tx, current, {
+            assigneeId: userId,
+            OR: [
+              { adminOnly: true },
+              { column: { board: { visibility: "RESTRICTED", members: { none: { userId } } } } },
+            ],
+          });
+        }
+      }
+      await tx.user.update({ where: { id: userId }, data });
       return { success: true };
     });
   } catch (error) {
@@ -50,18 +77,16 @@ export async function removeUser(current: SafeUser, userId: string): Promise<Res
   if (current.id === userId) return { success: false, error: "You cannot delete your own account" };
   return prisma.$transaction(async (tx) => {
     if (await isLastAdmin(tx, userId)) return lastAdmin;
-    const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true, username: true } });
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { id: true, username: true },
+    });
     if (!user) return { success: false, error: "User not found" };
-    const tasks = await tx.task.findMany({ where: { assigneeId: userId }, select: { id: true } });
-    if (tasks.length) {
-      await tx.task.updateMany({
-        where: { assigneeId: userId },
-        data: { assigneeId: null, version: { increment: 1 }, updatedById: current.id },
-      });
-      await recordMany(tx, current, tasks.map(({ id }) => ({
-        taskId: id, eventType: "ASSIGNEE_CHANGED", oldValue: user,
-      })));
-    }
+    await tx.board.updateMany({
+      where: { members: { some: { userId } } },
+      data: { accessVersion: { increment: 1 } },
+    });
+    await clearAssignments(tx, current, { assigneeId: userId });
     await tx.user.delete({ where: { id: userId } });
     return { success: true };
   });

@@ -1,49 +1,27 @@
-import type { Board, Column, Task } from "@/generated/prisma/client";
+import type { Prisma, User } from "@/generated/prisma/client";
+import type { cardInclude, taskInclude, labelFields } from "@/features/tasks/projection";
+import type { columns } from "@/features/boards/projection";
+import type { getBoardSummaries } from "@/features/boards/queries";
 
-import type { UserRole } from "@/generated/prisma/enums";
-export type { Priority, TaskStatus, UserRole, ColumnCategory } from "@/generated/prisma/enums";
-
-export type SafeUser = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  username: string;
-  role: UserRole;
-  createdAt: Date;
-};
-
+export type {
+  Priority,
+  TaskStatus,
+  UserRole,
+  ColumnCategory,
+  BoardVisibility,
+  BoardRole,
+  LabelColor,
+} from "@/generated/prisma/enums";
 export type { TaskHistory as TaskHistoryEntry } from "@/generated/prisma/client";
 
-export type TaskAssignee = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  username: string;
-};
-
-export type TaskWithRelations = Task & {
-  assignee: TaskAssignee | null;
-};
-
-export type BacklogTask = Task & {
-  assignee: TaskAssignee | null;
-  column: {
-    id: string;
-    title: string;
-    board: { id: string; title: string };
-  } | null;
-};
-
-export type BoardSummary = {
-  id: string;
-  title: string;
-  _count: { columns: number };
-};
-
-export type ColumnWithTasks = Column & {
-  tasks: TaskWithRelations[];
-};
-
-export type BoardWithColumns = Board & {
-  columns: ColumnWithTasks[];
-};
+export type SafeUser = Pick<
+  User,
+  "id" | "firstName" | "lastName" | "username" | "role" | "createdAt"
+>;
+export type TaskAssignee = Pick<SafeUser, "id" | "firstName" | "lastName" | "username">;
+export type TaskWithRelations = Prisma.TaskGetPayload<{ include: typeof cardInclude }>;
+export type BacklogTask = Prisma.TaskGetPayload<{ include: typeof taskInclude }>;
+export type TaskLabel = Prisma.LabelGetPayload<{ select: typeof labelFields }>;
+export type BoardSummary = Awaited<ReturnType<typeof getBoardSummaries>>[number];
+export type BoardWithColumns = Prisma.BoardGetPayload<{ include: { columns: typeof columns } }>;
+export type ColumnWithTasks = BoardWithColumns["columns"][number];

@@ -23,6 +23,7 @@ export function BoardEditor({
   board?: { id: string; title: string };
   close: () => void;
 }) {
+  const [restricted, setRestricted] = useState(false);
   const [title, setTitle] = useState(board?.title ?? "");
   const { run, pending, error } = useMutation();
   const router = useRouter();
@@ -30,7 +31,7 @@ export function BoardEditor({
     run(async () => {
       if (board) await updateBoard(board.id, title);
       else {
-        const created = await createBoard(title);
+        const created = await createBoard(title, restricted ? "RESTRICTED" : "TEAM");
         router.push("/boards/" + created.id);
       }
       close();
@@ -63,6 +64,22 @@ export function BoardEditor({
             required
             autoFocus
           />
+          {!board && (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={restricted}
+                onChange={(e) => setRestricted(e.target.checked)}
+              />
+              <span>
+                Restricted board
+                <span className="block text-xs text-muted-foreground">
+                  Only administrators can see it until you add members.
+                </span>
+              </span>
+            </label>
+          )}
           <ErrorMessage>{error}</ErrorMessage>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close}>

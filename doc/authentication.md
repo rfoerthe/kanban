@@ -12,6 +12,6 @@ New passwords must contain 15–256 characters. Passwords are stored with random
 
 ## Permissions
 
-Administrators manage boards, columns and users. Administrators and users can edit tasks. Viewers can read and change their own password. Deleting your own account and demoting the last administrator are blocked. Credential changes and session revocation are transactional.
+Administrators manage boards, columns and users. Users can edit tasks within their [board permissions](collaboration.md). Viewers can read visible tasks and change their own password. Deleting your own account and demoting the last administrator are blocked. Credential changes and session revocation are transactional.
 
 See [setup](setup.md) for first-time provisioning. Passwords, session tokens and environment files must stay out of version control.

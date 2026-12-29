@@ -12,6 +12,7 @@ The application combines Kanban boards and a searchable task list in one Next.js
 | [State management](state-management.md) | Data loading and optimistic UI |
 | [Components](components.md) | UI structure |
 | [Drag and drop](feature-drag-and-drop.md) | Local drafts and persisted ordering |
+| [Collaboration](collaboration.md) | Board access, comments, labels and archives |
 | [Users](feature-user-management.md) | Administration and self-service |
 
 Run `npm test` to exercise the server workflows and migrations against isolated databases. See [package.json](../package.json) for exact dependency versions and scripts.

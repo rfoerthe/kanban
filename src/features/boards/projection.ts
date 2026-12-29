@@ -1,6 +1,13 @@
-import { assigneeFields } from "@/features/users/projection";
+import { cardInclude } from "@/features/tasks/projection";
 
 export const columns = {
   orderBy: { position: "asc" },
-  include: { tasks: { orderBy: { position: "asc" }, include: { assignee: { select: assigneeFields } } } },
+  include: {
+    _count: { select: { tasks: true } },
+    tasks: {
+      where: { archivedAt: null },
+      orderBy: { position: "asc" },
+      include: cardInclude,
+    },
+  },
 } as const;

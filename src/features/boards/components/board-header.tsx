@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Plus, Trash2, Users, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/confirm";
 import { PageHeader, useWorkspace } from "@/components/workspace";
@@ -15,17 +15,21 @@ import {
 import type { BoardWithColumns } from "@/lib/types";
 import { deleteBoard } from "../actions";
 import { BoardEditor } from "./board-editor";
+import { BoardAccess } from "./board-access";
 import { ColumnEditor } from "./column-editor";
 
 export function BoardHeader({ board }: { board: BoardWithColumns }) {
   const { user } = useWorkspace();
   const router = useRouter();
-  const [dialog, setDialog] = useState<"column" | "rename" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"column" | "rename" | "delete" | "access" | null>(null);
   const close = () => setDialog(null);
 
   return (
     <>
       <PageHeader title={board.title}>
+        {board.visibility === "RESTRICTED" && (
+          <LockKeyhole className="size-4 text-muted-foreground" aria-label="Restricted board" />
+        )}
         {user.role === "ADMIN" && (
           <>
             <Button
@@ -44,6 +48,10 @@ export function BoardHeader({ board }: { board: BoardWithColumns }) {
                 <MoreHorizontal />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setDialog("access")}>
+                  <Users />
+                  Board access
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setDialog("rename")}>
                   <Pencil />
                   Rename board
@@ -57,6 +65,7 @@ export function BoardHeader({ board }: { board: BoardWithColumns }) {
           </>
         )}
       </PageHeader>
+      {dialog === "access" && <BoardAccess boardId={board.id} close={close} />}
       {dialog === "column" && <ColumnEditor boardId={board.id} close={close} />}
       {dialog === "rename" && <BoardEditor board={board} close={close} />}
       {dialog === "delete" && (
@@ -68,8 +77,9 @@ export function BoardHeader({ board }: { board: BoardWithColumns }) {
             router.replace("/boards");
           }}
         >
-          The columns in “{board.title}” will be deleted. Its tasks and their history will remain in
-          Tasks without a board.
+          The columns in “{board.title}” will be deleted. Tasks, comments and history will be kept
+          without a board.{" "}
+          {board.visibility === "RESTRICTED" && "Only administrators will be able to access them."}
         </Confirm>
       )}
     </>

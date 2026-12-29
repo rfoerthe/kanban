@@ -3,8 +3,12 @@ import { redirect } from "next/navigation";
 import { getSession } from "./session";
 
 export function safeDestination(value: unknown) {
-  return typeof value === "string" &&
-    /^\/(?:boards|tasks)(?:\/[\w-]{1,128})?$|^\/(?:settings|admin\/users)$/.test(value)
+  if (typeof value !== "string") return "/boards";
+  if (value.startsWith("/tasks?")) {
+    const params = new URLSearchParams(value.slice("/tasks?".length));
+    return "/tasks?" + params.toString();
+  }
+  return /^\/(?:(?:boards|tasks)(?:\/[\w-]{1,128})?|settings|admin\/users)$/.test(value)
     ? value
     : "/boards";
 }

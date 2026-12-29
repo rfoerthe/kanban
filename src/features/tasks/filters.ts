@@ -6,6 +6,8 @@ export const pageSize = 20;
 const filters = z.object({
   q: z.string().trim().max(200).catch(""),
   board: idSchema.catch(""),
+  label: idSchema.catch(""),
+  view: z.literal("archive").optional().catch(undefined),
   status: statusSchema.or(z.literal("PLANNED")).optional().catch(undefined),
   priority: prioritySchema.optional().catch(undefined),
   assignee: z.enum(["me", "none"]).optional().catch(undefined),

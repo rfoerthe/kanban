@@ -3,19 +3,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import Form from "next/form";
-import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search, Archive, ListChecks } from "lucide-react";
 import { PageHeader, useWorkspace } from "@/components/workspace";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { selectClass } from "@/components/feedback";
 import type { TaskPage } from "../queries";
 import { taskPageUrl, type Filters } from "../filters";
+import { LabelList } from "./task-labels";
+import type { TaskLabel } from "@/lib/types";
 import { TaskEditor } from "./task-editor";
 import { TaskBoard } from "./task-board";
 import { TaskOptions } from "./task-options";
 import { PriorityBadge, StatusBadge, dateLabel } from "./task-badges";
 
-function TaskFilters({ filters }: { filters: Filters }) {
+function TaskFilters({ filters, labels }: { filters: Filters; labels: TaskLabel[] }) {
   const { boards } = useWorkspace();
   return (
     <Form
@@ -23,6 +25,7 @@ function TaskFilters({ filters }: { filters: Filters }) {
       key={taskPageUrl(filters, 1)}
       className="flex flex-wrap items-center gap-2"
     >
+      {filters.view === "archive" && <input type="hidden" name="view" value="archive" />}
       <div className="relative min-w-48 flex-1">
         <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
         <Input
@@ -81,25 +84,75 @@ function TaskFilters({ filters }: { filters: Filters }) {
         <option value="me">Assigned to me</option>
         <option value="none">Unassigned</option>
       </select>
+      {(labels.length > 0 || filters.label) && (
+        <select
+          aria-label="Filter by label"
+          name="label"
+          defaultValue={filters.label}
+          className={selectClass + " max-w-44"}
+        >
+          <option value="">All labels</option>
+          {labels.map((label) => (
+            <option value={label.id} key={label.id}>
+              {label.name}
+              {label.scope === "admins"
+                ? " · Admins"
+                : label.scope === "team"
+                  ? ""
+                  : " · " +
+                    (boards.find((board) => "board:" + board.id === label.scope)?.title ??
+                      "Restricted")}
+            </option>
+          ))}
+        </select>
+      )}
       <Button type="submit" variant="outline" size="lg">
         Apply
       </Button>
-      <Link href="/tasks" className={buttonVariants({ variant: "ghost" })}>
+      <Link
+        href={filters.view === "archive" ? "/tasks?view=archive" : "/tasks"}
+        className={buttonVariants({ variant: "ghost" })}
+      >
         Reset
       </Link>
     </Form>
   );
 }
 
-export function TasksView({ result, filters }: { result: TaskPage; filters: Filters }) {
+export function TasksView({
+  result,
+  filters,
+  labels,
+}: {
+  result: TaskPage;
+  filters: Filters;
+  labels: TaskLabel[];
+}) {
   const { user } = useWorkspace();
   const [creating, setCreating] = useState(false);
   const { total, page, pages, tasks } = result;
+  const archive = filters.view === "archive";
 
   return (
     <>
-      <PageHeader title="Tasks">
-        {user.role !== "VIEWER" && (
+      <PageHeader title={archive ? "Archive" : "Tasks"}>
+        <Link
+          href={archive ? "/tasks" : "/tasks?view=archive"}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          {archive ? (
+            <>
+              <ListChecks />
+              Active tasks
+            </>
+          ) : (
+            <>
+              <Archive />
+              Archive
+            </>
+          )}
+        </Link>
+        {!archive && user.role !== "VIEWER" && (
           <Button onClick={() => setCreating(true)}>
             <Plus />
             New task
@@ -107,7 +160,7 @@ export function TasksView({ result, filters }: { result: TaskPage; filters: Filt
         )}
       </PageHeader>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
-        <TaskFilters filters={filters} />
+        <TaskFilters filters={filters} labels={labels} />
         {tasks.length ? (
           <div className="overflow-x-auto rounded-xl border">
             <table className="w-full min-w-[790px] text-left text-sm">
@@ -133,6 +186,10 @@ export function TasksView({ result, filters }: { result: TaskPage; filters: Filt
                       >
                         {task.title}
                       </Link>
+                      {task.adminOnly && (
+                        <span className="ml-1 text-xs text-muted-foreground">Admins only</span>
+                      )}
+                      <LabelList task={task} />
                       {task.description && (
                         <p className="mt-1 truncate text-xs text-muted-foreground">
                           {task.description}
@@ -155,7 +212,7 @@ export function TasksView({ result, filters }: { result: TaskPage; filters: Filt
                       <TaskBoard task={task} />
                     </td>
                     <td className="w-12 px-2">
-                      <TaskOptions task={task} />
+                      <TaskOptions task={task} boardId={task.column?.board.id} />
                     </td>
                   </tr>
                 ))}

@@ -1,17 +1,29 @@
 import { beforeEach, expect, it } from "vitest";
 import { prisma } from "@/lib/db/client";
 import {
-  createBoard, deleteBoard, createColumn, updateColumn, reorderColumns, deleteColumn,
+  createBoard,
+  deleteBoard,
+  createColumn,
+  updateColumn,
+  reorderColumns,
+  deleteColumn,
 } from "@/features/boards/actions";
 import { getBoard } from "@/features/boards/queries";
 import {
-  createTask, deleteTask, moveTask, updateTask, createBacklogTask, updateBacklogTask,
-  assignTaskToBoard, unassignTaskFromBoard,
+  createTask,
+  deleteTask,
+  moveTask,
+  updateTask,
+  createBacklogTask,
+  assignTaskToBoard,
+  unassignTaskFromBoard,
 } from "@/features/tasks/actions";
 import { previewTaskMove, previewColumnMove } from "@/features/boards/preview";
 import { signIn, user } from "./fixtures";
 
-beforeEach(async () => { await signIn(await user("admin", "ADMIN")); });
+beforeEach(async () => {
+  await signIn(await user("admin", "ADMIN"));
+});
 
 async function list(columnId: string) {
   const tasks = await prisma.task.findMany({ where: { columnId }, orderBy: { position: "asc" } });
@@ -56,7 +68,7 @@ it("derives completion from the column category, regardless of its title", async
   expect(task.completedAt).toBeInstanceOf(Date);
   const reopened = await moveTask(task.id, todo.id, 0, task.version);
   expect(reopened).toMatchObject({ status: "OPEN", completedAt: null });
-  await expect(updateBacklogTask(task.id, { status: "DONE" }, reopened.version)).rejects.toThrow(/Move/);
+  await expect(updateTask(task.id, { status: "DONE" }, reopened.version)).rejects.toThrow(/Move/);
   const changed = await updateColumn(todo.id, "Shipped", "DONE");
   expect(changed.tasks[0].status).toBe("DONE");
   expect(changed.tasks[0].completedAt).toBeInstanceOf(Date);
@@ -74,8 +86,8 @@ it("detaches without deleting tasks or losing a completed outcome", async () => 
   const remaining = await prisma.task.findUniqueOrThrow({ where: { id: finished.id } });
   expect(remaining).toMatchObject({ status: "DONE", columnId: null, position: 0 });
   expect(await prisma.taskHistory.count({ where: { taskId: open.id } })).toBe(2);
-  const updated = await updateBacklogTask(remaining.id, { status: "CANCELLED" }, remaining.version);
-  expect(updated.completedAt).toBeNull();
+  const updated = await updateTask(remaining.id, { status: "CANCELLED" }, remaining.version);
+  expect(updated?.completedAt).toBeNull();
 });
 
 it("keeps both boards consistent when transferring and unassigning", async () => {
@@ -96,8 +108,11 @@ it("keeps both boards consistent when transferring and unassigning", async () =>
 it("detects stale edits, and rolls back an invalid move including position shifts", async () => {
   const [column] = (await createBoard("One")).columns;
   const task = await createTask(column.id, "Original");
-  const changes = await Promise.allSettled(["A", "B"].map((title) => updateTask(task.id, { title }, task.version)));
-  expect(changes.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+  const changes = await Promise.all(
+    ["A", "B"].map((title) => updateTask(task.id, { title }, task.version))
+  );
+  expect(changes.filter(Boolean)).toHaveLength(1);
+  expect(changes).toContain(null);
   const current = await prisma.task.findUniqueOrThrow({ where: { id: task.id } });
   expect(current.version).toBe(task.version + 1);
   await expect(deleteTask(task.id, task.version)).rejects.toThrow(/changed/);
@@ -107,7 +122,9 @@ it("detects stale edits, and rolls back an invalid move including position shift
 
 it("rolls back task creation and edits if writing history fails", async () => {
   const task = await createBacklogTask("Before");
-  await prisma.$executeRawUnsafe("CREATE TRIGGER fail_history BEFORE INSERT ON TaskHistory BEGIN SELECT RAISE(ABORT, 'no history'); END");
+  await prisma.$executeRawUnsafe(
+    "CREATE TRIGGER fail_history BEFORE INSERT ON TaskHistory BEGIN SELECT RAISE(ABORT, 'no history'); END"
+  );
   try {
     await expect(updateTask(task.id, { title: "After" }, task.version)).rejects.toThrow();
     await expect(createBacklogTask("Never saved")).rejects.toThrow();
@@ -121,7 +138,9 @@ it("rolls back task creation and edits if writing history fails", async () => {
 it("enforces domain checks on direct database writes", async () => {
   const [column] = (await createBoard("One")).columns;
   await createTask(column.id, "First");
-  await expect(prisma.task.create({ data: { title: "Collision", columnId: column.id } })).rejects.toThrow();
+  await expect(
+    prisma.task.create({ data: { title: "Collision", columnId: column.id } })
+  ).rejects.toThrow();
   await expect(prisma.$executeRaw`UPDATE Task SET priority = 'INVALID'`).rejects.toThrow();
   await expect(prisma.$executeRaw`UPDATE Task SET status = 'DONE'`).rejects.toThrow();
   await expect(prisma.$executeRaw`UPDATE User SET role = 'CUSTOM'`).rejects.toThrow();
@@ -144,7 +163,10 @@ it("serializes concurrent appends and preserves each item when reversing a list"
   await Promise.all(Array.from({ length: 10 }, (_, i) => createTask(column.id, "Card " + i)));
   const before = await list(column.id);
   expect(new Set(before).size).toBe(10);
-  const items = await prisma.task.findMany({ where: { columnId: column.id }, orderBy: { position: "asc" } });
+  const items = await prisma.task.findMany({
+    where: { columnId: column.id },
+    orderBy: { position: "asc" },
+  });
   for (const task of items) await moveTask(task.id, column.id, 0, task.version);
   expect(await list(column.id)).toEqual(before.reverse());
 });

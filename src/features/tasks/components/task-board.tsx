@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { useWorkspace } from "@/components/workspace";
+import { useWorkspace, useCanEdit } from "@/components/workspace";
+import { Confirm } from "@/components/confirm";
 import { ErrorMessage, selectClass } from "@/components/feedback";
 import { useMutation } from "@/components/use-mutation";
 import type { BacklogTask } from "@/lib/types";
@@ -13,15 +15,23 @@ export function TaskBoard({ task }: { task: BacklogTask }) {
   const { run, pending, error } = useMutation(
     "Unable to change this assignment. Check the board and try again."
   );
+  const [confirm, setConfirm] = useState<string | null>(null);
   const board = task.column?.board;
-  if (user.role === "VIEWER") {
+  const canEdit = useCanEdit(board?.id);
+  const restricted = board?.visibility === "RESTRICTED";
+  if (!canEdit || task.archivedAt || (restricted && user.role !== "ADMIN")) {
     return board ? (
       <Link className="hover:underline" href={"/boards/" + board.id}>
         {board.title}
       </Link>
     ) : (
-      <>No board</>
+      <>{task.adminOnly ? "Admins only" : "No board"}</>
     );
+  }
+
+  async function assign(id: string) {
+    if (id) await assignTaskToBoard(task.id, id, task.version);
+    else await unassignTaskFromBoard(task.id, task.version);
   }
 
   return (
@@ -33,20 +43,38 @@ export function TaskBoard({ task }: { task: BacklogTask }) {
         value={board?.id ?? ""}
         onChange={(event) => {
           const id = event.target.value;
-          run(async () => {
-            if (id) await assignTaskToBoard(task.id, id, task.version);
-            else await unassignTaskFromBoard(task.id, task.version);
-          });
+          const target = boards.find((b) => b.id === id);
+          if (restricted || task.adminOnly || target?.visibility === "RESTRICTED") setConfirm(id);
+          else run(() => assign(id));
         }}
       >
-        <option value="">No board</option>
-        {boards.map((b) => (
-          <option key={b.id} value={b.id} disabled={b._count.columns === 0}>
-            {b.title}
-            {b._count.columns ? "" : " (no columns)"}
-          </option>
-        ))}
+        <option value="">
+          {task.adminOnly || restricted ? "No board (admins only)" : "No board"}
+        </option>
+        {boards
+          .filter((b) => b.canEdit)
+          .map((b) => (
+            <option key={b.id} value={b.id} disabled={b._count.columns === 0}>
+              {b.title}
+              {b.visibility === "RESTRICTED" && " (restricted)"}
+              {b._count.columns ? "" : " (no columns)"}
+            </option>
+          ))}
       </select>
+      {confirm !== null && (
+        <Confirm
+          title="Change task access?"
+          close={() => setConfirm(null)}
+          confirm="Move task"
+          action={() => assign(confirm)}
+        >
+          {!confirm
+            ? "Only administrators will be able to access this task."
+            : boards.find((b) => b.id === confirm)?.visibility === "RESTRICTED"
+              ? "Only members of the destination board and administrators will see this task, its history and comments. An assignee without access will be removed."
+              : "Everyone on the team will be able to see this task, its history and its comments."}
+        </Confirm>
+      )}
       <ErrorMessage>{error}</ErrorMessage>
     </>
   );

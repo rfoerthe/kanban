@@ -77,6 +77,7 @@ it("protects the query layer and restricts login return targets", async () => {
   await expect(getTaskPage(parseFilters({}))).rejects.toThrow("Unauthorized");
   await expect(getBoardSummaries()).rejects.toThrow("Unauthorized");
   await expect(getTaskDetail("id")).rejects.toThrow("Unauthorized");
+  expect(safeDestination("/tasks?view=archive&page=2")).toBe("/tasks?view=archive&page=2");
   expect(safeDestination("/tasks/task-1")).toBe("/tasks/task-1");
   for (const value of ["//example.org", "https://example.org", "/login", "/boards/..", ["other"]]) {
     expect(safeDestination(value)).toBe("/boards");
