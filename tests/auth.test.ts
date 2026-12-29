@@ -93,10 +93,10 @@ describe("authorization and input validation", () => {
   it("rejects unexpected mutation fields and empty titles before persisting", async () => {
     await signIn(await user("admin", "ADMIN"));
     const extraFields = { title: "edit", columnId: "not-an-editable-field" };
-    await expect(updateTask("id", extraFields)).rejects.toThrow(/columnId/);
+    await expect(updateTask("id", extraFields, 1)).rejects.toThrow(/columnId/);
     await expect(createBoard(" ")).rejects.toThrow();
     expect(await prisma.board.count()).toBe(0);
     await signIn(await user("reader", "VIEWER"));
-    await expect(updateTask("id", { title: "edit" })).rejects.toThrow("Forbidden");
+    await expect(updateTask("id", { title: "edit" }, 1)).rejects.toThrow("Forbidden");
   });
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import { CategoryField } from "./column-category";
+import type { ColumnCategory } from "@/lib/types";
 import { useState } from "react";
 import { useBoardStore } from "@/lib/store";
 import {
@@ -21,12 +23,17 @@ interface EditColumnDialogProps {
   column: ColumnWithTasks;
 }
 
-export function EditColumnDialog({
+export function EditColumnDialog(props: EditColumnDialogProps) {
+  return props.open ? <Editor key={props.column.id} {...props} /> : null;
+}
+
+function Editor({
   open,
   onOpenChange,
   column,
 }: EditColumnDialogProps) {
   const { updateColumn } = useBoardStore();
+  const [category, setCategory] = useState<ColumnCategory>(column.category);
   const [title, setTitle] = useState(column.title);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -36,7 +43,7 @@ export function EditColumnDialog({
 
     setIsSubmitting(true);
     try {
-      await updateColumn(column.id, title.trim());
+      await updateColumn(column.id, title.trim(), category);
       onOpenChange(false);
     } finally {
       setIsSubmitting(false);
@@ -47,7 +54,7 @@ export function EditColumnDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Rename Column</DialogTitle>
+          <DialogTitle>Edit Column</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="py-4">
@@ -61,6 +68,7 @@ export function EditColumnDialog({
               autoFocus
             />
           </div>
+          <CategoryField value={category} onChange={setCategory} />
           <DialogFooter>
             <Button
               type="button"

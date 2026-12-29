@@ -33,13 +33,14 @@ interface BacklogState {
       priority?: Priority;
       status?: TaskStatus;
       assigneeId?: string | null;
-    }
+    },
+    version: number
   ) => Promise<void>;
 
-  deleteTask: (taskId: string) => Promise<void>;
+  deleteTask: (taskId: string, version: number) => Promise<void>;
 
-  assignToBoard: (taskId: string, boardId: string) => Promise<void>;
-  unassignFromBoard: (taskId: string) => Promise<void>;
+  assignToBoard: (taskId: string, boardId: string, version: number) => Promise<void>;
+  unassignFromBoard: (taskId: string, version: number) => Promise<void>;
 }
 
 export const useBacklogStore = create<BacklogState>((set) => ({
@@ -79,29 +80,29 @@ export const useBacklogStore = create<BacklogState>((set) => ({
     set((state) => ({ tasks: [task, ...state.tasks] }));
   },
 
-  updateTask: async (taskId, data) => {
-    const task = await actions.updateBacklogTask(taskId, data);
+  updateTask: async (taskId, data, version) => {
+    const task = await actions.updateBacklogTask(taskId, data, version);
     set((state) => ({
       tasks: state.tasks.map((t) => (t.id === taskId ? task : t)),
     }));
   },
 
-  deleteTask: async (taskId) => {
-    await actions.deleteBacklogTask(taskId);
+  deleteTask: async (taskId, version) => {
+    await actions.deleteTask(taskId, version);
     set((state) => ({
       tasks: state.tasks.filter((t) => t.id !== taskId),
     }));
   },
 
-  assignToBoard: async (taskId, boardId) => {
-    const task = await actions.assignTaskToBoard(taskId, boardId);
+  assignToBoard: async (taskId, boardId, version) => {
+    const task = await actions.assignTaskToBoard(taskId, boardId, version);
     set((state) => ({
       tasks: state.tasks.map((t) => (t.id === taskId ? task : t)),
     }));
   },
 
-  unassignFromBoard: async (taskId) => {
-    const task = await actions.unassignTaskFromBoard(taskId);
+  unassignFromBoard: async (taskId, version) => {
+    const task = await actions.unassignTaskFromBoard(taskId, version);
     set((state) => ({
       tasks: state.tasks.map((t) => (t.id === taskId ? task : t)),
     }));

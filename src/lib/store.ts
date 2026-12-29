@@ -5,8 +5,9 @@ import type {
   BoardWithColumns,
   ColumnWithTasks,
   Priority,
-  TaskWithRelations,
+  ColumnCategory,
 } from "@/lib/types";
+import { previewTaskMove, previewColumnMove } from "./board-preview";
 import * as actions from "@/lib/actions";
 
 interface BoardState {
@@ -23,8 +24,8 @@ interface BoardState {
   updateBoard: (boardId: string, title: string) => Promise<void>;
   deleteBoard: (boardId: string) => Promise<void>;
 
-  createColumn: (boardId: string, title: string) => Promise<void>;
-  updateColumn: (columnId: string, title: string) => Promise<void>;
+  createColumn: (boardId: string, title: string, category: ColumnCategory) => Promise<void>;
+  updateColumn: (columnId: string, title: string, category: ColumnCategory) => Promise<void>;
   deleteColumn: (columnId: string) => Promise<void>;
 
   createTask: (
@@ -41,27 +42,12 @@ interface BoardState {
       description?: string | null;
       priority?: Priority;
       assigneeId?: string | null;
-    }
+    },
+    version: number
   ) => Promise<void>;
-  deleteTask: (taskId: string) => Promise<void>;
+  deleteTask: (taskId: string, version: number) => Promise<void>;
 
-  moveTaskOptimistic: (
-    taskId: string,
-    sourceColumnId: string,
-    targetColumnId: string,
-    newPosition: number
-  ) => void;
-  persistTaskMove: (
-    taskId: string,
-    targetColumnId: string,
-    newPosition: number
-  ) => Promise<void>;
-
-  reorderColumnOptimistic: (
-    columnId: string,
-    oldPosition: number,
-    newPosition: number
-  ) => void;
+  persistTaskMove: (taskId: string, targetColumnId: string, position: number, version: number) => Promise<void>;
   persistColumnReorder: (
     columnId: string,
     newPosition: number
@@ -126,8 +112,8 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     });
   },
 
-  createColumn: async (boardId, title) => {
-    const column = await actions.createColumn(boardId, title);
+  createColumn: async (boardId, title, category) => {
+    const column = await actions.createColumn(boardId, title, category);
     const columnWithTasks: ColumnWithTasks = { ...column, tasks: column.tasks };
     set((state) => ({
       boards: state.boards.map((b) =>
@@ -138,13 +124,13 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     }));
   },
 
-  updateColumn: async (columnId, title) => {
-    await actions.updateColumn(columnId, title);
+  updateColumn: async (columnId, title, category) => {
+    const updated = await actions.updateColumn(columnId, title, category);
     set((state) => ({
       boards: state.boards.map((b) => ({
         ...b,
         columns: b.columns.map((c) =>
-          c.id === columnId ? { ...c, title } : c
+          c.id === columnId ? updated : c
         ),
       })),
     }));
@@ -155,7 +141,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     set((state) => ({
       boards: state.boards.map((b) => ({
         ...b,
-        columns: b.columns.filter((c) => c.id !== columnId),
+        columns: b.columns.filter((c) => c.id !== columnId).map((c, position) => ({ ...c, position })),
       })),
     }));
   },
@@ -172,8 +158,8 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     }));
   },
 
-  updateTask: async (taskId, data) => {
-    const task = await actions.updateTask(taskId, data);
+  updateTask: async (taskId, data, version) => {
+    const task = await actions.updateTask(taskId, data, version);
     set((state) => ({
       boards: state.boards.map((b) => ({
         ...b,
@@ -187,100 +173,36 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     }));
   },
 
-  deleteTask: async (taskId) => {
-    await actions.deleteTask(taskId);
+  deleteTask: async (taskId, version) => {
+    await actions.deleteTask(taskId, version);
     set((state) => ({
       boards: state.boards.map((b) => ({
         ...b,
         columns: b.columns.map((c) => ({
           ...c,
-          tasks: c.tasks.filter((t) => t.id !== taskId),
+          tasks: c.tasks.filter((t) => t.id !== taskId).map((t, position) => ({ ...t, position })),
         })),
       })),
     }));
   },
 
-  moveTaskOptimistic: (taskId, sourceColumnId, targetColumnId, newPosition) => {
-    set((state) => ({
-      boards: state.boards.map((b) => {
-        const sourceCol = b.columns.find((c) => c.id === sourceColumnId);
-        if (!sourceCol) return b;
-
-        const task = sourceCol.tasks.find((t) => t.id === taskId);
-        if (!task) return b;
-
-        const updatedTask: TaskWithRelations = {
-          ...task,
-          columnId: targetColumnId,
-          position: newPosition,
-        };
-
-        return {
-          ...b,
-          columns: b.columns.map((c) => {
-            if (c.id === sourceColumnId && sourceColumnId === targetColumnId) {
-              const filtered = c.tasks.filter((t) => t.id !== taskId);
-              filtered.splice(newPosition, 0, updatedTask);
-              return {
-                ...c,
-                tasks: filtered.map((t, i) => ({ ...t, position: i })),
-              };
-            }
-
-            if (c.id === sourceColumnId) {
-              return {
-                ...c,
-                tasks: c.tasks
-                  .filter((t) => t.id !== taskId)
-                  .map((t, i) => ({ ...t, position: i })),
-              };
-            }
-
-            if (c.id === targetColumnId) {
-              const tasks = [...c.tasks];
-              tasks.splice(newPosition, 0, updatedTask);
-              return {
-                ...c,
-                tasks: tasks.map((t, i) => ({ ...t, position: i })),
-              };
-            }
-
-            return c;
-          }),
-        };
-      }),
-    }));
-  },
-
-  persistTaskMove: async (taskId, targetColumnId, newPosition) => {
+  persistTaskMove: async (id, columnId, position, version) => {
+    set(({ boards }) => ({ boards: boards.map((board) => previewTaskMove(board, id, columnId, position)) }));
     try {
-      await actions.moveTask(taskId, targetColumnId, newPosition);
-    } catch (error) {
-      console.error("Failed to persist task move:", error);
-      const boards = await actions.getBoards();
-      set({ boards });
+      const updated = await actions.moveTask(id, columnId, position, version);
+      set(({ boards }) => ({ boards: boards.map((board) => ({
+        ...board,
+        columns: board.columns.map((column) => ({
+          ...column, tasks: column.tasks.map((task) => task.id === id ? updated : task),
+        })),
+      })) }));
+    } catch {
+      await get().fetchBoards();
     }
   },
 
-  reorderColumnOptimistic: (columnId, oldPosition, newPosition) => {
-    set((state) => ({
-      boards: state.boards.map((b) => {
-        const colIndex = b.columns.findIndex((c) => c.id === columnId);
-        if (colIndex === -1) return b;
-
-        const columns = [...b.columns];
-        const [moved] = columns.splice(oldPosition, 1);
-        columns.splice(newPosition, 0, moved);
-
-        return {
-          ...b,
-          columns: columns.map((c, i) => ({ ...c, position: i })),
-        };
-      }),
-    }));
-  },
-
   persistColumnReorder: async (columnId, newPosition) => {
+    set(({ boards }) => ({ boards: boards.map((b) => previewColumnMove(b, columnId, newPosition)) }));
     try {
       await actions.reorderColumns(columnId, newPosition);
     } catch (error) {

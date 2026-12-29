@@ -1,5 +1,7 @@
 "use client";
 
+import { CategoryField } from "./column-category";
+import type { ColumnCategory } from "@/lib/types";
 import { useState } from "react";
 import { useBoardStore } from "@/lib/store";
 import {
@@ -26,6 +28,7 @@ export function CreateColumnDialog({
   boardId,
 }: CreateColumnDialogProps) {
   const { createColumn } = useBoardStore();
+  const [category, setCategory] = useState<ColumnCategory>("TODO");
   const [title, setTitle] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -35,8 +38,9 @@ export function CreateColumnDialog({
 
     setIsSubmitting(true);
     try {
-      await createColumn(boardId, title.trim());
+      await createColumn(boardId, title.trim(), category);
       setTitle("");
+      setCategory("TODO");
       onOpenChange(false);
     } finally {
       setIsSubmitting(false);
@@ -61,6 +65,7 @@ export function CreateColumnDialog({
               autoFocus
             />
           </div>
+          <CategoryField value={category} onChange={setCategory} />
           <DialogFooter>
             <Button
               type="button"

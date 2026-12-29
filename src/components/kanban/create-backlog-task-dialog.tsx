@@ -39,7 +39,7 @@ export function CreateBacklogTaskDialog({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("MEDIUM");
-  const [status, setStatus] = useState<TaskStatus>("NEW");
+  const [status, setStatus] = useState<TaskStatus>("OPEN");
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   const [users, setUsers] = useState<TaskAssignee[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -68,7 +68,7 @@ export function CreateBacklogTaskDialog({
       setTitle("");
       setDescription("");
       setPriority("MEDIUM");
-      setStatus("NEW");
+      setStatus("OPEN");
       setAssigneeId(null);
       onOpenChange(false);
     } finally {
@@ -135,12 +135,12 @@ export function CreateBacklogTaskDialog({
                   onValueChange={(v) => setStatus(v as TaskStatus)}
                 >
                   <SelectTrigger className="mt-1.5">
-                    <span className="flex flex-1 text-left">{{ NEW: "New", PLANNED: "Planned", DONE: "Done", REVOKED: "Revoked" }[status]}</span>
+                    <span className="flex flex-1 text-left">{{ OPEN: "Open", DONE: "Done", CANCELLED: "Cancelled" }[status]}</span>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="NEW">New</SelectItem>
+                    <SelectItem value="OPEN">Open</SelectItem>
                     <SelectItem value="DONE">Done</SelectItem>
-                    <SelectItem value="REVOKED">Revoked</SelectItem>
+                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

@@ -51,8 +51,8 @@ interface TasksViewProps {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
-  NEW: {
-    label: "New",
+  OPEN: {
+    label: "Open",
     className: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
   },
   PLANNED: {
@@ -65,8 +65,8 @@ const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
     className:
       "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
   },
-  REVOKED: {
-    label: "Revoked",
+  CANCELLED: {
+    label: "Cancelled",
     className:
       "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
   },
@@ -123,20 +123,20 @@ export function TasksView({ sidebarOpen, onToggleSidebar }: TasksViewProps) {
     if (!confirmDelete) return;
     setIsDeleting(true);
     try {
-      await deleteTask(confirmDelete.id);
+      await deleteTask(confirmDelete.id, confirmDelete.version);
       setConfirmDelete(null);
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const handleAssignToBoard = async (taskId: string, boardId: string) => {
-    await assignToBoard(taskId, boardId);
+  const handleAssignToBoard = async (task: BacklogTask, boardId: string) => {
+    await assignToBoard(task.id, boardId, task.version);
     await fetchBoardsFull();
   };
 
-  const handleUnassignFromBoard = async (taskId: string) => {
-    await unassignFromBoard(taskId);
+  const handleUnassignFromBoard = async (task: BacklogTask) => {
+    await unassignFromBoard(task.id, task.version);
     await fetchBoardsFull();
   };
 
@@ -241,7 +241,7 @@ export function TasksView({ sidebarOpen, onToggleSidebar }: TasksViewProps) {
               </thead>
               <tbody>
                 {tasks.map((task) => {
-                  const status = STATUS_CONFIG[task.status] ?? STATUS_CONFIG.NEW;
+                  const status = STATUS_CONFIG[task.status === "OPEN" && task.columnId ? "PLANNED" : task.status];
                   const priority =
                     PRIORITY_CONFIG[task.priority] ?? PRIORITY_CONFIG.MEDIUM;
                   const boardLabel = getBoardLabel(task);
@@ -298,9 +298,9 @@ export function TasksView({ sidebarOpen, onToggleSidebar }: TasksViewProps) {
                               value={boardValue}
                               onValueChange={(v) => {
                                 if (!v || v === "none") {
-                                  handleUnassignFromBoard(task.id);
+                                  handleUnassignFromBoard(task);
                                 } else {
-                                  handleAssignToBoard(task.id, v as string);
+                                  handleAssignToBoard(task, v as string);
                                 }
                               }}
                             >
@@ -324,7 +324,7 @@ export function TasksView({ sidebarOpen, onToggleSidebar }: TasksViewProps) {
                                 size="icon"
                                 className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
                                 onClick={() =>
-                                  handleUnassignFromBoard(task.id)
+                                  handleUnassignFromBoard(task)
                                 }
                               >
                                 <X className="h-3 w-3" />

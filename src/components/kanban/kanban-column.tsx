@@ -91,6 +91,7 @@ export function KanbanColumn({ column, isOverlay }: KanbanColumnProps) {
               </button>
             )}
             <h3 className="text-sm font-semibold">{column.title}</h3>
+            {column.category === "DONE" && <span className="text-xs font-medium text-emerald-600">Done</span>}
             <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground">
               {column.tasks.length}
             </span>

@@ -1,17 +1,14 @@
 import type { Board, Column, Task } from "@/generated/prisma/client";
 
-export type Priority = "LOW" | "MEDIUM" | "HIGH";
-
-export type TaskStatus = "NEW" | "PLANNED" | "DONE" | "REVOKED";
-
-export type UserRole = "ADMIN" | "USER" | "VIEWER";
+import type { UserRole } from "@/generated/prisma/enums";
+export type { Priority, TaskStatus, UserRole, ColumnCategory } from "@/generated/prisma/enums";
 
 export type SafeUser = {
   id: string;
   firstName: string;
   lastName: string;
   username: string;
-  role: string;
+  role: UserRole;
   createdAt: Date;
 };
 

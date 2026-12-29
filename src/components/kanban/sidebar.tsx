@@ -203,8 +203,7 @@ export function Sidebar({
               <span className="font-medium text-foreground">
                 {confirmDeleteBoard?.title}
               </span>
-              ? All columns and tasks will be permanently removed. This cannot
-              be undone.
+              ? The columns will be deleted. Tasks and their history will remain in Tasks without a board.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

@@ -1,11 +1,14 @@
 import { z } from "zod";
+import { UserRole, Priority, TaskStatus, ColumnCategory } from "@/generated/prisma/enums";
 
 export const idSchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 export const titleSchema = z.string().trim().min(1).max(200);
 export const positionSchema = z.int().min(0).max(2_147_483_647);
-export const roleSchema = z.enum(["ADMIN", "USER", "VIEWER"]);
-export const prioritySchema = z.enum(["LOW", "MEDIUM", "HIGH"]);
-export const statusSchema = z.enum(["NEW", "DONE", "REVOKED"]);
+export const roleSchema = z.enum(UserRole);
+export const prioritySchema = z.enum(Priority);
+export const statusSchema = z.enum(TaskStatus);
+export const categorySchema = z.enum(ColumnCategory);
+export const versionSchema = z.int().positive().max(2_147_483_647);
 const name = z.string().trim().min(1).max(100);
 export const usernameSchema = z.string().trim().min(1).max(128);
 export const passwordSchema = z.string().min(15, "Use at least 15 characters").max(256);

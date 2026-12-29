@@ -7,15 +7,41 @@ datasource db {
   provider = "sqlite"
 }
 
+enum UserRole {
+  ADMIN
+  USER
+  VIEWER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  OPEN
+  DONE
+  CANCELLED
+}
+
+enum ColumnCategory {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
 model User {
-  id            String   @id @default(cuid())
+  id            String    @id @default(cuid())
   firstName     String
   lastName      String
-  username      String   @unique
+  username      String    @unique
   passwordHash  String
-  role          String   @default("USER")
-  createdAt     DateTime @default(now())
-  assignedTasks Task[]   @relation("TaskAssignee")
+  role          UserRole  @default(USER)
+  createdAt     DateTime  @default(now())
+  assignedTasks Task[]    @relation("TaskAssignee")
+  createdTasks  Task[]    @relation("TaskCreator")
+  updatedTasks  Task[]    @relation("TaskEditor")
   sessions      Session[]
 }
 
@@ -49,32 +75,41 @@ model Board {
 }
 
 model Column {
-  id       String @id @default(cuid())
+  id       String         @id @default(cuid())
   title    String
-  position Int    @default(0)
+  position Int            @default(0)
+  category ColumnCategory @default(TODO)
   boardId  String
-  board    Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  board    Board          @relation(fields: [boardId], references: [id], onDelete: Cascade)
   tasks    Task[]
 
-  @@index([boardId, position])
+  @@unique([boardId, position])
 }
 
 model Task {
   id          String        @id @default(cuid())
   title       String
   description String?
-  priority    String        @default("MEDIUM")
-  status      String        @default("NEW")
+  priority    Priority      @default(MEDIUM)
+  status      TaskStatus    @default(OPEN)
   position    Int           @default(0)
   columnId    String?
-  column      Column?       @relation(fields: [columnId], references: [id], onDelete: SetNull)
+  column      Column?       @relation(fields: [columnId], references: [id], onDelete: Restrict)
   assigneeId  String?
   assignee    User?         @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  version     Int           @default(1)
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdById String?
+  createdBy   User?         @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById String?
+  updatedBy   User?         @relation("TaskEditor", fields: [updatedById], references: [id], onDelete: SetNull)
   history     TaskHistory[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
-  @@index([columnId, position])
+  @@unique([columnId, position])
+  @@index([createdAt, id])
   @@index([assigneeId])
   @@index([status])
 }

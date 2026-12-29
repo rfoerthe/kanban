@@ -81,14 +81,7 @@ The board and backlog surfaces share the same underlying `Task` model, but prese
 
 ## Board vs. backlog model
 
-The current `Task` model supports both board tasks and backlog tasks.
-
-- A task with a `columnId` is placed on a board.
-- A task with `columnId = null` exists only in the backlog/tasks view.
-- Assigning a backlog task to a board sets its `columnId` to the leftmost board column and forces `status = "PLANNED"`.
-- Removing a task from a board sets `columnId = null` and `status = "NEW"`.
-
-Important caveat: explicit removal through `unassignTaskFromBoard()` is not the same as deleting a board. If a board is deleted, Prisma nulls the linked `columnId` values through `onDelete: SetNull`, but task status is not reset by that path. Those tasks reappear in the backlog/tasks surface with `columnId = null` and whatever status they already had, commonly `PLANNED`.
+A single Task can exist with or without a column. Workflow stages determine completion on boards. Assignment is derived from the column link. See [database rules](database.md) for the lifecycle, deletion and ordering invariants.
 
 ## Authentication flow
 

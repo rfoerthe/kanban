@@ -25,7 +25,7 @@ async function legacy(count: number) {
     await cp(join("prisma/migrations", name), join(root, name), { recursive: true });
   }
   await migrate(client, root);
-  await client.execute("UPDATE _prisma_migrations SET checksum = migration_name");
+  await client.execute("UPDATE _prisma_migrations SET checksum = migration_name WHERE migration_name < '20261229'");
   return root;
 }
 
@@ -93,4 +93,22 @@ it("refuses a second seed and prevents seeding in production", async () => {
   const id = (await client.execute("SELECT id FROM User")).rows[0].id;
   expect(() => seed("development")).toThrow(/empty database/);
   expect((await client.execute("SELECT id FROM User")).rows[0].id).toBe(id);
+});
+
+it("normalizes tied and sparse ranks while mapping legacy statuses", async () => {
+  await legacy(6);
+  await client.executeMultiple(`
+    INSERT INTO Board (id,title,updatedAt) VALUES ('b','Board',CURRENT_TIMESTAMP);
+    INSERT INTO "Column" (id,title,boardId,position) VALUES ('c','Done','b',3), ('d','Working','b',3);
+    INSERT INTO Task (id,title,status,columnId,position,updatedAt) VALUES
+      ('a','A','NEW','c',9,CURRENT_TIMESTAMP), ('b','B','PLANNED','c',9,CURRENT_TIMESTAMP),
+      ('c','C','REVOKED',NULL,4,CURRENT_TIMESTAMP), ('d','D','PLANNED',NULL,5,CURRENT_TIMESTAMP);
+  `);
+  await migrate(client);
+  const items = (await client.execute("SELECT status,position FROM Task ORDER BY id")).rows;
+  expect(items.map((item) => [item.status, item.position])).toEqual([
+    ["DONE", 0], ["DONE", 1], ["CANCELLED", 0], ["OPEN", 0],
+  ]);
+  const columns = (await client.execute("SELECT position FROM [Column] ORDER BY id")).rows;
+  expect(columns.map((c) => c.position)).toEqual([0, 1]);
 });

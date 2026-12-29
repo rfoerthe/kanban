@@ -85,21 +85,9 @@ Board-task `updateTask()` supports:
 - `priority`
 - `assigneeId`
 
-### DnD actions
+### Drag and drop
 
-- `moveTaskOptimistic(taskId, sourceColumnId, targetColumnId, newPosition)`
-- `persistTaskMove(taskId, targetColumnId, newPosition)`
-- `reorderColumnOptimistic(columnId, oldPosition, newPosition)`
-- `persistColumnReorder(columnId, newPosition)`
-
-### Optimistic update pattern
-
-The board store handles drag-and-drop in two phases:
-
-1. **optimistic local move**
-2. **async persistence**
-
-If persistence fails, the store refetches boards from the server to restore canonical state.
+The drag preview is local and can be discarded. The final drop persists the task version and target index. See [drag and drop](feature-drag-and-drop.md).
 
 ## Backlog store (`src/lib/backlog-store.ts`)
 

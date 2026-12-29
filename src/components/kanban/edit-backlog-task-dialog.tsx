@@ -39,6 +39,8 @@ function Editor({
   task,
 }: EditBacklogTaskDialogProps) {
   const { updateTask } = useBacklogStore();
+  const [version] = useState(task.version);
+  const [failed, setFailed] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? "");
   const [priority, setPriority] = useState<Priority>(task.priority as Priority);
@@ -47,7 +49,7 @@ function Editor({
   const [users, setUsers] = useState<TaskAssignee[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const isPlanned = task.status === "PLANNED";
+  const onBoard = task.columnId !== null;
 
   useEffect(() => {
     getAssignableUsers().then(setUsers);
@@ -72,10 +74,12 @@ function Editor({
         title: title.trim(),
         description: description.trim() || null,
         priority,
-        ...(!isPlanned && { status }),
+        ...(!onBoard && { status }),
         assigneeId,
-      });
+      }, version);
       onOpenChange(false);
+    } catch {
+      setFailed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -135,16 +139,15 @@ function Editor({
                 <Select
                   value={status}
                   onValueChange={(v) => setStatus(v as TaskStatus)}
-                  disabled={isPlanned}
+                  disabled={onBoard}
                 >
                   <SelectTrigger className="mt-1.5">
-                    <span className="flex flex-1 text-left">{{ NEW: "New", PLANNED: "Planned", DONE: "Done", REVOKED: "Revoked" }[status]}</span>
+                    <span className="flex flex-1 text-left">{{ OPEN: "Open", DONE: "Done", CANCELLED: "Cancelled" }[status]}</span>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="NEW">New</SelectItem>
-                    <SelectItem value="PLANNED" disabled>Planned</SelectItem>
+                    <SelectItem value="OPEN">Open</SelectItem>
                     <SelectItem value="DONE">Done</SelectItem>
-                    <SelectItem value="REVOKED">Revoked</SelectItem>
+                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -171,6 +174,7 @@ function Editor({
             </div>
           </div>
 
+          {failed && <p role="alert" className="mb-2 text-sm text-destructive">Could not save this task. Reload to check for changes.</p>}
           <DialogFooter>
             <Button
               type="button"

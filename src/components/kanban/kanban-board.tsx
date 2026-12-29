@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useCallback, useRef } from "react";
+import { useMemo, useState, useCallback } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -23,6 +23,7 @@ import {
 import { createPortal } from "react-dom";
 import { KanbanColumn } from "@/components/kanban/kanban-column";
 import { TaskCard } from "@/components/kanban/task-card";
+import { previewTaskMove } from "@/lib/board-preview";
 import { useBoardStore } from "@/lib/store";
 import type { BoardWithColumns, TaskWithRelations } from "@/lib/types";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -31,24 +32,14 @@ interface KanbanBoardProps {
   board: BoardWithColumns;
 }
 
-export function KanbanBoard({ board }: KanbanBoardProps) {
-  const {
-    moveTaskOptimistic,
-    persistTaskMove,
-    reorderColumnOptimistic,
-    persistColumnReorder,
-  } = useBoardStore();
-
+export function KanbanBoard({ board: persisted }: KanbanBoardProps) {
+  const { persistTaskMove, persistColumnReorder } = useBoardStore();
   const [activeTask, setActiveTask] = useState<TaskWithRelations | null>(null);
   const [activeColumnId, setActiveColumnId] = useState<string | null>(null);
-
-  // These three refs prevent the infinite loop: moveTaskOptimistic → re-render → dragOver → moveTaskOptimistic.
-  // dragOriginColRef: the column the task started in (findColumnByTaskId is wrong after a move).
-  // movedToColRef: the column we already moved into — skip repeated dragOver events for the same target.
-  // isProcessingDragOverRef: blocks re-entrant calls during synchronous re-renders.
-  const dragOriginColRef = useRef<string | null>(null);
-  const movedToColRef = useRef<string | null>(null);
-  const isProcessingDragOverRef = useRef(false);
+  // Hover is a local draft. Escape and a drop outside discard it without
+  // writing to the store or restoring an obsolete server snapshot.
+  const [draft, setDraft] = useState<BoardWithColumns | null>(null);
+  const board = draft ?? persisted;
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -59,170 +50,61 @@ export function KanbanBoard({ board }: KanbanBoardProps) {
     })
   );
 
-  const collisionDetection: CollisionDetection = useCallback(
-    (args) => {
-      const pointerCollisions = pointerWithin(args);
+  const collisionDetection: CollisionDetection = useCallback((args) => {
+    const draggingColumn = args.active.data.current?.type === "column";
+    const droppableContainers = args.droppableContainers.filter((item) =>
+      !draggingColumn || item.data.current?.type === "column"
+    );
+    const options = { ...args, droppableContainers };
+    if (!args.pointerCoordinates) return closestCorners(options);
+    const hits = pointerWithin(options);
+    const task = hits.find((hit) => hit.data?.droppableContainer?.data?.current?.type === "task");
+    return task ? [task] : hits;
+  }, []);
 
-      if (pointerCollisions.length > 0) {
-        const columnCollision = pointerCollisions.find(
-          (c) => c.data?.droppableContainer?.data?.current?.type === "column"
-        );
+  const columnIds = useMemo(() => board.columns.map((c) => c.id), [board.columns]);
 
-        if (columnCollision) {
-          const colId = columnCollision.id;
-          const col = board.columns.find((c) => c.id === colId);
-          if (col && col.tasks.length === 0) {
-            return [columnCollision];
-          }
-        }
+  function handleDragStart({ active }: DragStartEvent) {
+    if (active.data.current?.type === "task") setActiveTask(active.data.current.task);
+    if (active.data.current?.type === "column") setActiveColumnId(String(active.id));
+  }
 
-        return pointerCollisions;
-      }
+  function handleDragOver({ active, over }: DragOverEvent) {
+    if (!over || active.data.current?.type !== "task") return;
+    const id = String(active.id);
+    setDraft((current) => {
+      const base = current ?? persisted;
+      const column = base.columns.find((c) => c.id === over.id || c.tasks.some((t) => t.id === over.id));
+      if (!column || column.tasks.some((task) => task.id === id)) return current;
+      const index = column.id === over.id ? column.tasks.length : column.tasks.findIndex((t) => t.id === over.id);
+      return previewTaskMove(base, id, column.id, index);
+    });
+  }
 
-      return closestCorners(args);
-    },
-    [board.columns]
-  );
+  function resetDrag() {
+    setDraft(null);
+    setActiveTask(null);
+    setActiveColumnId(null);
+  }
 
-  const columnIds = useMemo(
-    () => board.columns.map((c) => c.id),
-    [board.columns]
-  );
-
-  const findColumnByTaskId = useCallback(
-    (taskId: string) => {
-      return board.columns.find((c) => c.tasks.some((t) => t.id === taskId));
-    },
-    [board.columns]
-  );
-
-  const handleDragStart = useCallback(
-    (event: DragStartEvent) => {
-      const { active } = event;
-      const activeData = active.data.current;
-
-      if (activeData?.type === "task") {
-        const col = findColumnByTaskId(active.id as string);
-        const task = col?.tasks.find((t) => t.id === active.id);
-        if (task) {
-          setActiveTask(task);
-          dragOriginColRef.current = col?.id ?? null;
-          movedToColRef.current = null;
-        }
-      } else if (activeData?.type === "column") {
-        setActiveColumnId(active.id as string);
-      }
-    },
-    [findColumnByTaskId]
-  );
-
-  const handleDragOver = useCallback(
-    (event: DragOverEvent) => {
-      if (isProcessingDragOverRef.current) return;
-
-      const { active, over } = event;
-      if (!over) return;
-
-      const activeData = active.data.current;
-      const overData = over.data.current;
-
-      if (activeData?.type !== "task") return;
-
-      const activeTaskId = active.id as string;
-
-      const currentSourceColId = movedToColRef.current ?? dragOriginColRef.current;
-      if (!currentSourceColId) return;
-
-      let targetColumnId: string;
-      let targetPosition: number;
-
-      if (overData?.type === "column") {
-        targetColumnId = over.id as string;
-        const targetCol = board.columns.find((c) => c.id === targetColumnId);
-        targetPosition = targetCol?.tasks.length ?? 0;
-      } else if (overData?.type === "task") {
-        const overCol = findColumnByTaskId(over.id as string);
-        if (!overCol) return;
-        targetColumnId = overCol.id;
-        const overIndex = overCol.tasks.findIndex((t) => t.id === over.id);
-        targetPosition = overIndex;
-      } else {
-        return;
-      }
-
-      if (currentSourceColId === targetColumnId) return;
-      if (movedToColRef.current === targetColumnId) return;
-
-      isProcessingDragOverRef.current = true;
-
-      moveTaskOptimistic(
-        activeTaskId,
-        currentSourceColId,
-        targetColumnId,
-        targetPosition
-      );
-
-      movedToColRef.current = targetColumnId;
-
-      isProcessingDragOverRef.current = false;
-    },
-    [board.columns, findColumnByTaskId, moveTaskOptimistic]
-  );
-
-  const handleDragEnd = useCallback(
-    (event: DragEndEvent) => {
-      const { active, over } = event;
-
-      if (active.data.current?.type === "column" && over) {
-        const oldIndex = board.columns.findIndex((c) => c.id === active.id);
-        const newIndex = board.columns.findIndex((c) => c.id === over.id);
-
-        if (oldIndex !== newIndex && oldIndex !== -1 && newIndex !== -1) {
-          reorderColumnOptimistic(active.id as string, oldIndex, newIndex);
-          persistColumnReorder(active.id as string, newIndex);
-        }
-      }
-
-      if (active.data.current?.type === "task" && activeTask && over) {
-        const activeTaskId = active.id as string;
-        const overData = over.data.current;
-        const sourceCol = findColumnByTaskId(activeTaskId);
-
-        if (sourceCol) {
-          const targetColumnId = sourceCol.id;
-          let targetPosition = sourceCol.tasks.findIndex((t) => t.id === activeTaskId);
-
-          if (overData?.type === "task" && over.id !== activeTaskId) {
-            const overCol = findColumnByTaskId(over.id as string);
-            if (overCol && overCol.id === sourceCol.id) {
-              const overIndex = overCol.tasks.findIndex((t) => t.id === over.id);
-              if (overIndex !== -1 && overIndex !== targetPosition) {
-                moveTaskOptimistic(activeTaskId, sourceCol.id, sourceCol.id, overIndex);
-                targetPosition = overIndex;
-              }
-            }
-          }
-
-          persistTaskMove(activeTaskId, targetColumnId, targetPosition);
-        }
-      }
-
-      dragOriginColRef.current = null;
-      movedToColRef.current = null;
-      isProcessingDragOverRef.current = false;
-      setActiveTask(null);
-      setActiveColumnId(null);
-    },
-    [
-      board.columns,
-      activeTask,
-      findColumnByTaskId,
-      moveTaskOptimistic,
-      reorderColumnOptimistic,
-      persistColumnReorder,
-      persistTaskMove,
-    ]
-  );
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    resetDrag();
+    if (!over) return;
+    if (active.data.current?.type === "column") {
+      const target = columnIds.indexOf(String(over.id));
+      if (target >= 0 && active.id !== over.id) void persistColumnReorder(String(active.id), target);
+      return;
+    }
+    if (!activeTask) return;
+    const column = board.columns.find((c) => c.id === over.id || c.tasks.some((t) => t.id === over.id));
+    if (!column) return;
+    const position = over.id === column.id
+      ? column.tasks.filter((t) => t.id !== activeTask.id).length
+      : column.tasks.findIndex((t) => t.id === over.id);
+    if (position >= 0 && (column.id !== activeTask.columnId || position !== activeTask.position)) {
+      void persistTaskMove(activeTask.id, column.id, position, activeTask.version);
+    }
+  }
 
   return (
     <DndContext
@@ -231,6 +113,7 @@ export function KanbanBoard({ board }: KanbanBoardProps) {
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
+      onDragCancel={resetDrag}
     >
       <ScrollArea className="h-full w-full overflow-x-auto touch-pan-x" style={{ WebkitOverflowScrolling: 'touch' }}>
         <div className="flex h-full gap-3 p-4 pb-8 sm:gap-4 sm:p-6">

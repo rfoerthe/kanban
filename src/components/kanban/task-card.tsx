@@ -114,7 +114,7 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="text-destructive"
-                  onClick={() => deleteTask(task.id)}
+                  onClick={() => deleteTask(task.id, task.version)}
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
@@ -149,7 +149,7 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
                   variant="ghost"
                   size="icon"
                   className="h-6 w-6 text-muted-foreground/50 opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
-                  onClick={() => updateTask(task.id, { assigneeId: user.id })}
+                  onClick={() => updateTask(task.id, { assigneeId: user.id }, task.version)}
                   title="Assign to me"
                 >
                   <UserPlus className="h-3.5 w-3.5" />

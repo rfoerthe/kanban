@@ -28,10 +28,10 @@ export function BoardShell({
 
   useEffect(() => {
     setBoards(initialBoards);
-    if (initialBoards.length > 0 && !activeBoardId) {
+    if (initialBoards.length > 0 && !useBoardStore.getState().activeBoardId) {
       setActiveBoardId(initialBoards[0].id);
     }
-  }, [initialBoards, setBoards, setActiveBoardId, activeBoardId]);
+  }, [initialBoards, setBoards, setActiveBoardId]);
 
   const activeBoard = getActiveBoard();
 
@@ -63,7 +63,7 @@ export function BoardShell({
               />
               <main className="flex-1 overflow-hidden min-w-0">
                 {activeBoard ? (
-                  <KanbanBoard board={activeBoard} />
+                  <KanbanBoard key={activeBoard.id} board={activeBoard} />
                 ) : (
                   <EmptyState />
                 )}

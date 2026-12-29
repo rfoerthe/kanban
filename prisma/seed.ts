@@ -34,7 +34,7 @@ async function main() {
                       title: "Research competitors",
                       description:
                         "Analyze top 5 competitor products and document findings",
-                      status: "PLANNED",
+                      status: "OPEN",
                       priority: "LOW",
                       position: 0,
                     },
@@ -42,7 +42,7 @@ async function main() {
                       title: "Define MVP features",
                       description:
                         "Create a prioritized list of must-have features for launch",
-                      status: "PLANNED",
+                      status: "OPEN",
                       priority: "HIGH",
                       position: 1,
                     },
@@ -58,7 +58,7 @@ async function main() {
                       title: "Design database schema",
                       description:
                         "Create ER diagram and define all table relationships",
-                      status: "PLANNED",
+                      status: "OPEN",
                       priority: "HIGH",
                       position: 0,
                     },
@@ -66,7 +66,7 @@ async function main() {
                       title: "Set up CI/CD pipeline",
                       description:
                         "Configure GitHub Actions for automated testing and deployment",
-                      status: "PLANNED",
+                      status: "OPEN",
                       priority: "MEDIUM",
                       position: 1,
                     },
@@ -74,7 +74,7 @@ async function main() {
                       title: "Write API documentation",
                       description:
                         "Document all REST endpoints with request/response examples",
-                      status: "PLANNED",
+                      status: "OPEN",
                       priority: "LOW",
                       position: 2,
                     },
@@ -83,6 +83,7 @@ async function main() {
               },
               {
                 title: "In Progress",
+                category: "IN_PROGRESS",
                 position: 2,
                 tasks: {
                   create: [
@@ -90,7 +91,7 @@ async function main() {
                       title: "Build authentication flow",
                       description:
                         "Implement login, signup, and password reset with JWT tokens",
-                      status: "PLANNED",
+                      status: "OPEN",
                       priority: "HIGH",
                       position: 0,
                     },
@@ -98,7 +99,7 @@ async function main() {
                       title: "Create landing page",
                       description:
                         "Design and implement the marketing landing page with hero section",
-                      status: "PLANNED",
+                      status: "OPEN",
                       priority: "MEDIUM",
                       position: 1,
                     },
@@ -107,6 +108,7 @@ async function main() {
               },
               {
                 title: "Done",
+                category: "DONE",
                 position: 3,
                 tasks: {
                   create: [
@@ -114,7 +116,8 @@ async function main() {
                       title: "Project kickoff meeting",
                       description:
                         "Align team on goals, timeline, and responsibilities",
-                      status: "PLANNED",
+                      status: "DONE",
+                      completedAt: new Date(),
                       priority: "MEDIUM",
                       position: 0,
                     },

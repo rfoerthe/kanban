@@ -39,6 +39,8 @@ function Editor({
   task,
 }: EditTaskDialogProps) {
   const { updateTask } = useBoardStore();
+  const [version] = useState(task.version);
+  const [failed, setFailed] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? "");
   const [priority, setPriority] = useState<Priority>(
@@ -72,8 +74,10 @@ function Editor({
         description: description.trim() || null,
         priority,
         assigneeId,
-      });
+      }, version);
       onOpenChange(false);
+    } catch {
+      setFailed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -148,6 +152,7 @@ function Editor({
             </div>
           </div>
 
+          {failed && <p role="alert" className="mb-2 text-sm text-destructive">Could not save this task. Reload to check for changes.</p>}
           <DialogFooter>
             <Button
               type="button"
