@@ -5,6 +5,10 @@ import { revalidatePath } from "next/cache";
 import { requireAuth, requireRole } from "@/lib/auth";
 import type { Priority, TaskAssignee, TaskStatus } from "@/lib/types";
 
+import {
+  idSchema, titleSchema, positionSchema, taskSchema, backlogSchema, editTaskSchema, editBacklogSchema,
+} from "@/lib/validation";
+
 const TASK_INCLUDE = {
   assignee: {
     select: { id: true, firstName: true, lastName: true, username: true },
@@ -39,6 +43,7 @@ export async function getBoards() {
 
 export async function getBoard(boardId: string) {
   await requireAuth();
+  idSchema.parse(boardId);
   return prisma.board.findUnique({
     where: { id: boardId },
     include: {
@@ -57,6 +62,7 @@ export async function getBoard(boardId: string) {
 
 export async function createBoard(title: string) {
   await requireRole(["ADMIN"]);
+  title = titleSchema.parse(title);
 
   const board = await prisma.board.create({
     data: {
@@ -88,6 +94,8 @@ export async function createBoard(title: string) {
 
 export async function updateBoard(boardId: string, title: string) {
   await requireRole(["ADMIN"]);
+  idSchema.parse(boardId);
+  title = titleSchema.parse(title);
 
   const board = await prisma.board.update({
     where: { id: boardId },
@@ -100,6 +108,7 @@ export async function updateBoard(boardId: string, title: string) {
 
 export async function deleteBoard(boardId: string) {
   await requireRole(["ADMIN"]);
+  idSchema.parse(boardId);
 
   await prisma.board.delete({
     where: { id: boardId },
@@ -110,6 +119,8 @@ export async function deleteBoard(boardId: string) {
 
 export async function createColumn(boardId: string, title: string) {
   await requireRole(["ADMIN"]);
+  idSchema.parse(boardId);
+  title = titleSchema.parse(title);
 
   const maxPosition = await prisma.column.aggregate({
     where: { boardId },
@@ -131,6 +142,8 @@ export async function createColumn(boardId: string, title: string) {
 
 export async function updateColumn(columnId: string, title: string) {
   await requireRole(["ADMIN"]);
+  idSchema.parse(columnId);
+  title = titleSchema.parse(title);
 
   const column = await prisma.column.update({
     where: { id: columnId },
@@ -143,6 +156,7 @@ export async function updateColumn(columnId: string, title: string) {
 
 export async function deleteColumn(columnId: string) {
   await requireRole(["ADMIN"]);
+  idSchema.parse(columnId);
 
   const taskCount = await prisma.task.count({ where: { columnId } });
   if (taskCount > 0) {
@@ -166,6 +180,10 @@ export async function createTask(
   assigneeId: string | null = null
 ) {
   const user = await requireRole(["ADMIN", "USER"]);
+  idSchema.parse(columnId);
+  const parsed = taskSchema.parse({ title, description, priority, assigneeId });
+  title = parsed.title;
+  description = parsed.description ?? "";
 
   const maxPosition = await prisma.task.aggregate({
     where: { columnId },
@@ -222,6 +240,8 @@ export async function updateTask(
   }
 ) {
   const user = await requireRole(["ADMIN", "USER"]);
+  idSchema.parse(taskId);
+  data = editTaskSchema.parse(data);
 
   const existing = await prisma.task.findUnique({
     where: { id: taskId },
@@ -292,6 +312,7 @@ export async function updateTask(
 
 export async function deleteTask(taskId: string) {
   await requireRole(["ADMIN", "USER"]);
+  idSchema.parse(taskId);
 
   await prisma.task.delete({
     where: { id: taskId },
@@ -306,6 +327,9 @@ export async function moveTask(
   newPosition: number
 ) {
   await requireRole(["ADMIN", "USER"]);
+  idSchema.parse(taskId);
+  idSchema.parse(targetColumnId);
+  positionSchema.parse(newPosition);
 
   await prisma.$transaction(async (tx) => {
     const task = await tx.task.findUnique({
@@ -371,6 +395,8 @@ export async function reorderColumns(
   newPosition: number
 ) {
   await requireRole(["ADMIN"]);
+  idSchema.parse(columnId);
+  positionSchema.parse(newPosition);
 
   await prisma.$transaction(async (tx) => {
     const column = await tx.column.findUnique({
@@ -410,6 +436,7 @@ export async function reorderColumns(
 
 export async function getTaskHistory(taskId: string) {
   await requireAuth();
+  idSchema.parse(taskId);
 
   return prisma.taskHistory.findMany({
     where: { taskId },
@@ -453,6 +480,9 @@ export async function createBacklogTask(
   assigneeId: string | null = null
 ) {
   const user = await requireRole(["ADMIN", "USER"]);
+  const parsed = backlogSchema.parse({ title, description, priority, status, assigneeId });
+  title = parsed.title;
+  description = parsed.description ?? "";
 
   const task = await prisma.task.create({
     data: {
@@ -488,6 +518,8 @@ export async function updateBacklogTask(
   }
 ) {
   const user = await requireRole(["ADMIN", "USER"]);
+  idSchema.parse(taskId);
+  data = editBacklogSchema.parse(data);
 
   const existing = await prisma.task.findUnique({
     where: { id: taskId },
@@ -571,6 +603,7 @@ export async function updateBacklogTask(
 
 export async function deleteBacklogTask(taskId: string) {
   await requireRole(["ADMIN", "USER"]);
+  idSchema.parse(taskId);
 
   await prisma.task.delete({
     where: { id: taskId },
@@ -581,6 +614,8 @@ export async function deleteBacklogTask(taskId: string) {
 
 export async function assignTaskToBoard(taskId: string, boardId: string) {
   const user = await requireRole(["ADMIN", "USER"]);
+  idSchema.parse(taskId);
+  idSchema.parse(boardId);
 
   const board = await prisma.board.findUnique({
     where: { id: boardId },
@@ -627,6 +662,7 @@ export async function assignTaskToBoard(taskId: string, boardId: string) {
 
 export async function unassignTaskFromBoard(taskId: string) {
   const user = await requireRole(["ADMIN", "USER"]);
+  idSchema.parse(taskId);
 
   const existing = await prisma.task.findUnique({
     where: { id: taskId },

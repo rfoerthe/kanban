@@ -98,7 +98,7 @@ App mount
     → getCurrentUser()
       → getSession()
         → read kanban_session cookie
-        → decode base64 JSON
+        → verify token hash, expiry and revocation
         → lookup prisma.user by userId
   → if user exists:
       render app and fetch domain data
@@ -106,7 +106,7 @@ App mount
       render LoginForm
 ```
 
-The session is cookie-based and stateless on the server side. See `authentication.md` for caveats.
+The session is backed by the database. See `authentication.md` for caveats.
 
 ## Drag-and-drop architecture
 
@@ -139,7 +139,3 @@ The board surface needs synchronous optimistic state changes for dnd-kit. Zustan
 ### One `Task` model for both board and backlog work
 
 Using nullable `columnId` and explicit `status` allows a single task entity to exist either in a board column or in the backlog/tasks view.
-
-### Stateless cookie session
-
-The server only rehydrates the session by `userId` from the cookie payload. This keeps the implementation simple, but comes with revocation and validation tradeoffs.

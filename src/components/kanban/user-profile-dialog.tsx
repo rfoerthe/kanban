@@ -51,8 +51,8 @@ export function UserProfileDialog({ open, onOpenChange }: UserProfileDialogProps
       return;
     }
 
-    if (newPassword.length < 6) {
-      setError("New password must be at least 6 characters");
+    if (newPassword.length < 15) {
+      setError("New password must be at least 15 characters");
       return;
     }
 

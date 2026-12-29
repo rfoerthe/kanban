@@ -41,7 +41,7 @@ Notes:
 
 - roles are stored as plain strings
 - `assignedTasks` is the reverse relation for task assignees
-- there is still no session table
+- sessions and failed login windows are stored server-side
 
 ### Board
 
@@ -238,8 +238,8 @@ The app uses a Prisma singleton with the LibSQL adapter so Next.js hot reloads d
 
 `prisma/seed.ts` currently:
 
-- clears tasks, columns, boards, and users
-- creates the default admin account
+- refuses to modify populated or remote databases
+- creates a local admin using SEED_ADMIN_PASSWORD
 - creates a sample board titled `Project Board`
 - seeds four columns: `Backlog`, `To Do`, `In Progress`, `Done`
 

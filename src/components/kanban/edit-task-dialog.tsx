@@ -29,7 +29,11 @@ interface EditTaskDialogProps {
   task: TaskWithRelations;
 }
 
-export function EditTaskDialog({
+export function EditTaskDialog(props: EditTaskDialogProps) {
+  return props.open ? <Editor key={props.task.id} {...props} /> : null;
+}
+
+function Editor({
   open,
   onOpenChange,
   task,
@@ -54,14 +58,8 @@ export function EditTaskDialog({
   })();
 
   useEffect(() => {
-    if (open) {
-      getAssignableUsers().then(setUsers);
-      setTitle(task.title);
-      setDescription(task.description ?? "");
-      setPriority(task.priority as Priority);
-      setAssigneeId(task.assigneeId ?? null);
-    }
-  }, [open, task]);
+    getAssignableUsers().then(setUsers);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

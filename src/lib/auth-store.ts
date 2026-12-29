@@ -37,16 +37,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   login: async (username, password) => {
-    set({ isLoading: true });
-    try {
-      const result = await authActions.login(username, password);
-      if (result.success && result.user) {
-        set({ user: result.user });
-      }
-      return result;
-    } finally {
-      set({ isLoading: false });
-    }
+    const result = await authActions.login(username, password);
+    if (result.success && result.user) set({ user: result.user });
+    return result;
   },
 
   logout: async () => {

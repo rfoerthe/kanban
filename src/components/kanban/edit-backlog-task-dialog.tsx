@@ -29,7 +29,11 @@ interface EditBacklogTaskDialogProps {
   task: BacklogTask;
 }
 
-export function EditBacklogTaskDialog({
+export function EditBacklogTaskDialog(props: EditBacklogTaskDialogProps) {
+  return props.open ? <Editor key={props.task.id} {...props} /> : null;
+}
+
+function Editor({
   open,
   onOpenChange,
   task,
@@ -46,15 +50,8 @@ export function EditBacklogTaskDialog({
   const isPlanned = task.status === "PLANNED";
 
   useEffect(() => {
-    if (open) {
-      getAssignableUsers().then(setUsers);
-      setTitle(task.title);
-      setDescription(task.description ?? "");
-      setPriority(task.priority as Priority);
-      setStatus(task.status as TaskStatus);
-      setAssigneeId(task.assigneeId ?? null);
-    }
-  }, [open, task]);
+    getAssignableUsers().then(setUsers);
+  }, []);
 
   const assigneeLabel = (() => {
     if (!assigneeId) return "Unassigned";

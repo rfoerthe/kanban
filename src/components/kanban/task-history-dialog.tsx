@@ -40,26 +40,35 @@ export function TaskHistoryDialog({
   onOpenChange,
   taskId,
 }: TaskHistoryDialogProps) {
-  const [history, setHistory] = useState<TaskHistoryEntry[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-
-    setIsLoading(true);
-    getTaskHistory(taskId)
-      .then((entries) => setHistory(entries as TaskHistoryEntry[]))
-      .finally(() => setIsLoading(false));
-  }, [open, taskId]);
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle>Change History</DialogTitle>
         </DialogHeader>
+        {open && <History key={taskId} taskId={taskId} />}
+        <DialogFooter showCloseButton />
+      </DialogContent>
+    </Dialog>
+  );
+}
 
-        {isLoading ? (
+function History({ taskId }: { taskId: string }) {
+  const [history, setHistory] = useState<TaskHistoryEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    getTaskHistory(taskId)
+      .then((entries) => { if (current) setHistory(entries); })
+      .catch(() => { if (current) setFailed(true); });
+    return () => { current = false; };
+  }, [taskId]);
+
+  if (failed) return <p role="alert">Could not load history.</p>;
+  return (
+    <>
+        {!history ? (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
@@ -94,8 +103,6 @@ export function TaskHistoryDialog({
           </div>
         )}
 
-        <DialogFooter showCloseButton />
-      </DialogContent>
-    </Dialog>
+    </>
   );
 }

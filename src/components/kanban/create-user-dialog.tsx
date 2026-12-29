@@ -48,8 +48,8 @@ export function CreateUserDialog({ open, onOpenChange }: CreateUserDialogProps) 
     e.preventDefault();
     if (!firstName.trim() || !lastName.trim() || !username.trim() || !password) return;
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (password.length < 15) {
+      setError("Password must be at least 15 characters");
       return;
     }
 
@@ -141,7 +141,7 @@ export function CreateUserDialog({ open, onOpenChange }: CreateUserDialogProps) 
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Min. 6 characters"
+                placeholder="Min. 15 characters"
                 autoComplete="new-password"
                 disabled={isSubmitting}
               />

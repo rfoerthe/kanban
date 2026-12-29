@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useBoardStore } from "@/lib/store";
 import {
   Dialog,
@@ -21,7 +21,11 @@ interface EditBoardDialogProps {
   board: BoardWithColumns;
 }
 
-export function EditBoardDialog({
+export function EditBoardDialog(props: EditBoardDialogProps) {
+  return props.open ? <Editor key={props.board.id} {...props} /> : null;
+}
+
+function Editor({
   open,
   onOpenChange,
   board,
@@ -29,13 +33,6 @@ export function EditBoardDialog({
   const { updateBoard } = useBoardStore();
   const [title, setTitle] = useState(board.title);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Sync title state when the board prop changes or dialog opens
-  useEffect(() => {
-    if (open) {
-      setTitle(board.title);
-    }
-  }, [open, board.title]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

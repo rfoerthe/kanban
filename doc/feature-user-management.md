@@ -54,7 +54,7 @@ Fields:
 Validation:
 
 - all fields required
-- password minimum length: 6
+- password minimum length: 15
 - username must be unique
 
 ## Editing a user
@@ -81,7 +81,7 @@ Backed by `resetPassword(userId, newPassword)`.
 Rules:
 
 - admin only
-- password must be at least 6 characters
+- password must be at least 15 characters
 
 This does **not** invalidate any current cookie session for that user, because the session system does not keep a server-side token store.
 

@@ -15,17 +15,17 @@ All data mutations happen through **Next.js Server Actions**. There are **no RES
 
 | Layer | Technology | Version |
 |---|---|---|
-| Framework | Next.js (App Router) | 16.2.1 |
-| UI library | React | 19.2.4 |
+| Framework | Next.js (App Router) | 16.5.3 |
+| UI library | React | 19.2.9 |
 | Language | TypeScript | 5 |
 | Styling | Tailwind CSS | 4 |
 | Component primitives | shadcn/ui over `@base-ui/react` | `@base-ui/react` 1.3.0 |
 | Drag-and-drop | dnd-kit | core 6.3.1 / sortable 10.0.0 |
 | State management | Zustand | 5.0.12 |
-| ORM | Prisma | 7.5.0 |
-| Database adapter | `@prisma/adapter-libsql` | 7.5.0 |
+| ORM | Prisma | 7.10.1 |
+| Database adapter | `@prisma/adapter-libsql` | 7.10.1 |
 | Database | SQLite locally / Turso remotely | — |
-| Auth | PBKDF2-SHA512 + HTTP-only cookie session | Web Crypto API |
+| Auth | PBKDF2-SHA512 + HTTP-only cookie session | Node.js crypto |
 | Icons | lucide-react | 0.577.0 |
 | Theme | next-themes | 0.4.6 |
 
@@ -82,28 +82,4 @@ kanban/
 
 ## Quick start
 
-```bash
-npm install
-# create .env with TURSO_DATABASE_URL=file:./dev.db
-npx prisma generate
-npm run db:migrate
-# warning: the next command deletes existing app data before reseeding
-npx prisma db seed
-npm run dev
-# → http://localhost:3000
-# login: admin / admin_772099
-```
-
-After login, use the sidebar to switch between **Tasks** and **Boards**.
-
-## Default credentials
-
-The seed script creates a single admin user:
-
-| Field | Value |
-|---|---|
-| Username | `admin` |
-| Password | `admin_772099` |
-| Role | `ADMIN` |
-
-Change this password before any shared or public deployment.
+See [setup and upgrades](setup.md) for migration, bootstrap and seed instructions.

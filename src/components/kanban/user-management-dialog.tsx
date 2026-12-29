@@ -46,14 +46,18 @@ const ROLE_LABELS: Record<string, string> = {
   VIEWER: "Viewer",
 };
 
-export function UserManagementDialog({
+export function UserManagementDialog(props: UserManagementDialogProps) {
+  return props.open ? <Editor {...props} /> : null;
+}
+
+function Editor({
   open,
   onOpenChange,
 }: UserManagementDialogProps) {
   const { user: currentUser } = useAuthStore();
   const [view, setView] = useState<View>("list");
   const [users, setUsers] = useState<SafeUser[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<SafeUser | null>(null);
   const [confirmDeleteUser, setConfirmDeleteUser] = useState<SafeUser | null>(null);
 
@@ -67,22 +71,14 @@ export function UserManagementDialog({
   const [success, setSuccess] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const loadUsers = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const data = await authActions.getUsers();
-      setUsers(data);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const loadUsers = useCallback(() => authActions.getUsers()
+    .then(setUsers)
+    .catch(() => setError("Could not load users."))
+    .finally(() => setIsLoading(false)), []);
 
   useEffect(() => {
-    if (open) {
-      loadUsers();
-      setView("list");
-    }
-  }, [open, loadUsers]);
+    void loadUsers();
+  }, [loadUsers]);
 
   const resetForm = () => {
     setFirstName("");
@@ -138,8 +134,8 @@ export function UserManagementDialog({
     if (!firstName.trim() || !lastName.trim() || !username.trim() || !password)
       return;
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (password.length < 15) {
+      setError("Password must be at least 15 characters");
       return;
     }
 
@@ -198,8 +194,8 @@ export function UserManagementDialog({
     e.preventDefault();
     if (!selectedUser || !password) return;
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (password.length < 15) {
+      setError("Password must be at least 15 characters");
       return;
     }
 
@@ -447,7 +443,7 @@ export function UserManagementDialog({
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 6 characters"
+                  placeholder="Min. 15 characters"
                   autoComplete="new-password"
                   disabled={isSubmitting}
                 />
@@ -627,7 +623,7 @@ export function UserManagementDialog({
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 6 characters"
+                  placeholder="Min. 15 characters"
                   autoComplete="new-password"
                   disabled={isSubmitting}
                   autoFocus
