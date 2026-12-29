@@ -1,7 +1,8 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { Suspense, use } from "react";
+import { browser } from "react-dom";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,35 +12,24 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sun, Moon, Monitor } from "lucide-react";
 
+function ThemeIcon() {
+  use(browser());
+  const { theme } = useTheme();
+  const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
+  return <Icon className="h-4 w-4" />;
+}
+
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return (
-      <Button aria-label="Choose theme" variant="ghost" size="icon" className="h-8 w-8">
-        <Sun className="h-4 w-4" />
-      </Button>
-    );
-  }
+  const { setTheme } = useTheme();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
           <Button aria-label="Choose theme" variant="ghost" size="icon" className="h-8 w-8">
-            {theme === "dark" ? (
-              <Moon className="h-4 w-4" />
-            ) : theme === "light" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Monitor className="h-4 w-4" />
-            )}
+            <Suspense fallback={<Sun className="h-4 w-4" />}>
+              <ThemeIcon />
+            </Suspense>
           </Button>
         }
       />

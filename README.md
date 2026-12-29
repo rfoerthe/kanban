@@ -4,7 +4,7 @@ Organize tasks on team or restricted boards, track changes, add labels and comme
 
 ## Local development
 
-Use Node.js 22.15 or a newer 22.x release. Copy `.env.example` to `.env` and set a unique `SEED_ADMIN_PASSWORD` of 15–256 characters for the first local seed.
+Use Node.js 24.0.0 or newer. With nvm, run `nvm install` to use the project's Node.js 24 release. Copy `.env.example` to `.env` and set a unique `SEED_ADMIN_PASSWORD` of 15–256 characters for the first local seed.
 
 ```sh
 npm ci
@@ -23,4 +23,4 @@ npx playwright install chromium
 npm run check
 ```
 
-Vitest runs integration tests against disposable SQLite databases. Playwright starts an isolated production build on loopback. Tests never use the configured Turso database.
+`npm run check` runs TypeScript, Oxlint, Vitest, a production build and Playwright. Vitest runs integration tests against disposable SQLite databases. Playwright starts an isolated production build on loopback. Tests never use the configured Turso database.

@@ -21,6 +21,26 @@ test("deep link, read-only view, navigation and logout", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
 });
 
+test("theme selection survives reload and can follow the system again", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await signIn(page);
+  const toggle = page.getByRole("button", { name: "Choose theme" });
+  const icon = toggle.locator("svg");
+  const root = page.locator("html");
+  await toggle.click();
+  await page.getByRole("menuitem", { name: "Dark" }).click();
+  await expect(root).toContainClass("dark");
+  await page.reload();
+  await expect(root).toContainClass("dark");
+  await expect(icon).toContainClass("lucide-moon");
+  await toggle.click();
+  await page.getByRole("menuitem", { name: "System" }).click();
+  await expect(root).toContainClass("light");
+  await expect(icon).toContainClass("lucide-monitor");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toContainClass("dark");
+});
+
 test("task filters and paging survive reload and browser navigation", async ({ page }) => {
   await signIn(page, "editor", "/tasks");
   await page.getByRole("textbox", { name: "Search tasks" }).fill("List item");
