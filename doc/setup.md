@@ -19,3 +19,9 @@ Copy `.env.example` to `.env`. Use `TURSO_DATABASE_URL=file:./dev.db`. After gen
 The migrator reads ordered directories in `prisma/migrations`. Use a new directory for every change. End each SQL statement with a semicolon at the end of a line. The runner submits individual statements through the libSQL migration API. Do not include transaction-control statements or multiline triggers with internal line-ending semicolons.
 
 The runner verifies SHA-256 checksums. Old directory-name checksums are accepted only for the known historical SQL. A former development snapshot already has the April task status schema but lacks its ledger entry. The runner checks the columns, relations and indexes and records this specific migration without replaying the status backfill. Unknown, incomplete or divergent histories fail closed. Inspect the error against a backup before repairing a schema or ledger. Never use a seed as an upgrade procedure.
+
+## Automated checks
+
+Run `npx playwright install chromium` once for the browser suite. `npm run check` runs linting, type generation, type checking, Vitest, a production build and Playwright. `npm run test:e2e` builds and runs just the browser suite. Playwright starts its own production server on loopback port 3317 with a temporary local database, synthetic accounts and no Turso token. It refuses to attach to a running instance.
+
+The unit and integration suite runs with `npm test`. Each test file gets an isolated database under the operating system's temporary directory. Migration fixtures cover older schemas, preserved history, drift detection and rollback.

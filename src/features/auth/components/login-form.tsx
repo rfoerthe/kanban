@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useAuthStore } from "@/features/auth/store";
+import { useRouter } from "next/navigation";
+import { login } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LayoutDashboard, Loader2, AlertCircle } from "lucide-react";
 
-export function LoginForm() {
-  const { login } = useAuthStore();
+export function LoginForm({ destination }: { destination: string }) {
+  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -24,6 +25,8 @@ export function LoginForm() {
       const result = await login(username.trim(), password);
       if (!result.success) {
         setError(result.error ?? "Login failed");
+      } else {
+        router.replace(destination);
       }
     } catch {
       setError("An unexpected error occurred");
@@ -40,15 +43,16 @@ export function LoginForm() {
             <LayoutDashboard className="h-6 w-6" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Kanban Board</h1>
-          <p className="text-sm text-muted-foreground">
-            Sign in to your account
-          </p>
+          <p className="text-sm text-muted-foreground">Sign in to your account</p>
         </div>
 
         <div className="rounded-xl border bg-card p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+              >
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 {error}
               </div>

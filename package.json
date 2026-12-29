@@ -14,7 +14,9 @@
     "db:seed": "tsx prisma/seed.ts",
     "test": "prisma generate && vitest run",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
-    "db:bootstrap": "tsx scripts/bootstrap-admin.ts"
+    "db:bootstrap": "tsx scripts/bootstrap-admin.ts",
+    "test:e2e": "npm run build && playwright test",
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:e2e"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",
@@ -38,6 +40,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": ">=22",
     "@types/react": "^19",

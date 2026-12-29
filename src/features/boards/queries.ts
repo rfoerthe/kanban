@@ -1,21 +1,20 @@
-"use server";
-
+import "server-only";
+import { cache } from "react";
 import { prisma } from "@/lib/db/client";
 import { requireAuth } from "@/features/auth/session";
 import { idSchema } from "@/lib/validation";
 import { columns } from "./projection";
 
-export async function getBoards() {
-  await requireAuth();
-  return prisma.board.findMany({ orderBy: { createdAt: "desc" }, include: { columns } });
-}
-
 export async function getBoard(boardId: string) {
   await requireAuth();
-  return prisma.board.findUnique({ where: { id: idSchema.parse(boardId) }, include: { columns } });
+  if (!idSchema.safeParse(boardId).success) return null;
+  return prisma.board.findUnique({ where: { id: boardId }, include: { columns } });
 }
 
-export async function getBoardSummaries() {
+export const getBoardSummaries = cache(async () => {
   await requireAuth();
-  return prisma.board.findMany({ select: { id: true, title: true }, orderBy: { title: "asc" } });
-}
+  return prisma.board.findMany({
+    select: { id: true, title: true, _count: { select: { columns: true } } },
+    orderBy: [{ title: "asc" }, { id: "asc" }],
+  });
+});

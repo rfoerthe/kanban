@@ -22,7 +22,7 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" className="h-8 w-8">
+      <Button aria-label="Choose theme" variant="ghost" size="icon" className="h-8 w-8">
         <Sun className="h-4 w-4" />
       </Button>
     );
@@ -32,7 +32,7 @@ export function ThemeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon" className="h-8 w-8">
+          <Button aria-label="Choose theme" variant="ghost" size="icon" className="h-8 w-8">
             {theme === "dark" ? (
               <Moon className="h-4 w-4" />
             ) : theme === "light" ? (

@@ -1,6 +1,6 @@
 "use server";
 
-import { clearSession, getSession, requireAuth } from "./session";
+import { clearSession, requireAuth } from "./session";
 import { authenticate, changeOwnPassword } from "./service";
 
 export async function login(username: string, password: string) {
@@ -9,10 +9,6 @@ export async function login(username: string, password: string) {
 
 export async function logout() {
   await clearSession();
-}
-
-export async function getCurrentUser() {
-  return getSession();
 }
 
 export async function changePassword(currentPassword: string, newPassword: string) {

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db/client";
@@ -40,7 +41,7 @@ export async function setSessionCookie(token: string) {
   });
 }
 
-export async function getSession() {
+export const getSession = cache(async function getSession() {
   const tokenHash = await currentHash();
   if (!tokenHash) return null;
   const session = await prisma.session.findUnique({
@@ -49,7 +50,7 @@ export async function getSession() {
   });
   if (!session || !roleSchema.safeParse(session.user.role).success) return null;
   return session.user;
-}
+});
 
 export async function clearSession() {
   const tokenHash = await currentHash();

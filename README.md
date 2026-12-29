@@ -19,10 +19,8 @@ Sign in as `admin`. Remove the seed password from the environment after setup. T
 ## Checks
 
 ```sh
-npm run lint
-npm run typecheck
-npm test
-npm run build
+npx playwright install chromium
+npm run check
 ```
 
 Vitest runs integration tests against disposable SQLite databases. Tests never use the configured Turso database.

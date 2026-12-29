@@ -29,6 +29,7 @@ export type BacklogTask = Task & {
   assignee: TaskAssignee | null;
   column: {
     id: string;
+    title: string;
     board: { id: string; title: string };
   } | null;
 };
@@ -36,6 +37,7 @@ export type BacklogTask = Task & {
 export type BoardSummary = {
   id: string;
   title: string;
+  _count: { columns: number };
 };
 
 export type ColumnWithTasks = Column & {

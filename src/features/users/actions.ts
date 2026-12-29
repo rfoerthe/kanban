@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { idSchema } from "@/lib/validation";
 import { clearSession, requireRole } from "@/features/auth/session";
 import { replacePassword } from "@/features/auth/service";
@@ -14,7 +15,9 @@ export async function createUser(data: {
   await requireRole(["ADMIN"]);
   const parsed = createUserSchema.safeParse(data);
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
-  return addUser(parsed.data);
+  const result = await addUser(parsed.data);
+  if (result.success) revalidatePath("/(workspace)", "layout");
+  return result;
 }
 
 export async function updateUser(userId: string, data: {
@@ -24,12 +27,16 @@ export async function updateUser(userId: string, data: {
   idSchema.parse(userId);
   const parsed = editUserSchema.safeParse(data);
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
-  return editUser(userId, parsed.data);
+  const result = await editUser(userId, parsed.data);
+  if (result.success) revalidatePath("/(workspace)", "layout");
+  return result;
 }
 
 export async function deleteUser(userId: string): Promise<Result> {
   const current = await requireRole(["ADMIN"]);
-  return removeUser(current, idSchema.parse(userId));
+  const result = await removeUser(current, idSchema.parse(userId));
+  if (result.success) revalidatePath("/(workspace)", "layout");
+  return result;
 }
 
 export async function resetPassword(userId: string, newPassword: string): Promise<Result> {
