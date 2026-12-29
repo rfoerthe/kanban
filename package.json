@@ -17,6 +17,7 @@
     "start": "next start",
     "lint": "oxlint",
     "db:migrate": "tsx scripts/migrate-turso.ts",
+    "db:migrate:vercel": "tsx scripts/migrate-turso.ts --vercel",
     "db:seed": "tsx prisma/seed.ts",
     "test": "prisma generate && vitest run",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",

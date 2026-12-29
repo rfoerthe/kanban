@@ -14,7 +14,11 @@ npm run db:seed
 npm run dev
 ```
 
-Sign in as `admin`. Remove the seed password from the environment after setup. To upgrade an existing installation, back up the database first and run only the migrations. Builds never apply migrations.
+Sign in as `admin`. Remove the seed password from the environment after setup. To upgrade an existing installation, back up the database and run only the migrations.
+
+## Vercel deployments
+
+Vercel Production builds run pending Turso migrations automatically after the Next.js build succeeds. A migration failure blocks the deployment. Preview deployments and ordinary `npm run build` commands skip migrations. See [production settings and release precautions](doc/setup.md#vercel-production).
 
 ## Checks
 

@@ -8,7 +8,15 @@ Keep the Prisma CLI, client and libSQL adapter on the same 7.x release. The appl
 
 Copy `.env.example` to `.env`. Use `TURSO_DATABASE_URL=file:./dev.db`. After generating the client, run `npm run db:migrate`. Set a new `SEED_ADMIN_PASSWORD` of 15–256 characters, run `npm run db:seed`, remove that password from the environment and start `npm run dev`. The seed creates the local admin and demo board only on an empty local database. It refuses to run in production.
 
-## Upgrade and release
+## Vercel Production
+
+Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in the Vercel project's Production environment. Use the remote database URL without embedded credentials or query parameters and a token that can update the schema. Keep production credentials out of Preview and Development. Enable [Vercel system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables).
+
+The [Vercel build command](../vercel.json) runs `npm run build` first. Only after a successful build does `npm run db:migrate:vercel` check the target and apply pending migrations. Production requires `VERCEL=1` and `VERCEL_ENV=production`. Preview, custom preview environments and Development skip migrations. Missing or conflicting target information, invalid production settings and migration errors fail the deployment. The build log reports the number of applied migrations. Zero is normal on a repeat deployment. No seed or admin bootstrap runs automatically.
+
+Back up the database before schema changes. The previous application can still receive requests during the migration. Keep changes compatible with it and split incompatible changes across releases. A staged production build also runs migrations. Promoting or rolling back an existing build does not undo database changes. If two builds compete for a migration, check the first build's result before retrying the other.
+
+## Manual upgrade and release
 
 1. Back up the database before upgrading. In particular, save a copy of any previously versioned `dev.db` **before** switching branches or pulling the commit removing it. Keep this backup outside Git.
 2. Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` without production credentials. The build never writes to the database.
