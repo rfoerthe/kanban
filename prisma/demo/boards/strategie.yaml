@@ -1,0 +1,456 @@
+title: CRM Strategie
+owner: katharina.vogt
+teams: { strategie: EDITOR, umsetzung: VIEWER }
+favorites: [strategie]
+sleDays: 35
+archiveDays: 90
+definitionOfDone: |-
+  • Die Entscheidung ist mit Begründung auf der Karte festgehalten.
+  • Verworfene Möglichkeiten sind genannt.
+  • Die betroffenen Teams kennen das Ergebnis.
+columns:
+  - title: Ideen
+    category: TODO
+    entryPolicy: Jede Idee nennt ein Problem und die Zielgruppe.
+  - title: Bewertung
+    category: IN_PROGRESS
+    wipLimit: 4
+    entryPolicy: Es gibt eine verantwortliche Person und eine prüfbare Frage.
+    exitPolicy: Nutzen, Aufwand und Risiken sind grob beziffert.
+  - title: Konzept
+    category: IN_PROGRESS
+    wipLimit: 4
+    exitPolicy: Eine Empfehlung mit mindestens einer Alternative liegt vor.
+  - title: Entscheidung
+    category: IN_PROGRESS
+    waiting: true
+    entryPolicy: Die Vorlage passt auf eine Seite.
+  - title: Beschlossen
+    category: DONE
+labels:
+  Markt: BLUE
+  Preis: AMBER
+  Kundenforschung: GREEN
+  Partner: VIOLET
+  Risiko: ROSE
+  Portfolio: SLATE
+views:
+  - { title: Nach Projekt, by: katharina.vogt, filters: { lane: project } }
+  - { title: Meine offenen Punkte, by: henrik.paulsen, shared: false, filters: { assignee: me } }
+
+tasks:
+  # Ideen
+  - id: ki-zusammenfassung
+    title: Lange Kontaktverläufe automatisch zusammenfassen
+    project: Nach 3.0
+    labels: [Markt, Risiko]
+    creator: miriam.adler
+    description: |
+      Vor einem Kundentermin lesen viele Vertriebsteams zehn Minuten in alten Einträgen. Eine kurze Zusammenfassung könnte das ersetzen.
+
+      Offene Fragen
+      - Welche Texte dürfen wir dafür verarbeiten?
+      - Woran merken Anwender, dass etwas fehlt oder falsch ist?
+      - Reicht ein Dienst mit Verarbeitung in der EU?
+    created: -16
+    comments:
+      - by: tobias.lindner
+        on: -12
+        text: Zwei Partner haben danach gefragt. Beiden war wichtig, dass sich die Funktion je Mandant abschalten lässt.
+  - id: marktplatz-erweiterungen
+    title: Marktplatz für Erweiterungen von Partnern skizzieren
+    project: Nach 3.0
+    priority: LOW
+    labels: [Partner, Portfolio]
+    creator: tobias.lindner
+    description: Partner bauen heute eigene Anbindungen und verteilen sie per E-Mail. Ein Marktplatz würde Auswahl, Prüfung und Aktualisierung bündeln.
+    created: -34
+  - id: dach-anforderungen
+    title: Anforderungen für Österreich und die Schweiz sammeln
+    project: Nach 3.0
+    labels: [Markt]
+    creator: henrik.paulsen
+    description: Wir verkaufen bisher fast nur in Deutschland. Zu klären sind Währung, Steuersätze, Anrede und die Wünsche der ersten Interessenten.
+    created: -27
+  - id: nutzungsabhaengige-preise
+    title: Nutzungsabhängige Preise für die Schnittstelle untersuchen
+    project: Preise und Pakete
+    priority: LOW
+    labels: [Preis]
+    creator: henrik.paulsen
+    description: Einige Kunden rufen die Schnittstelle sehr häufig ab und zahlen dasselbe wie alle anderen. Gesucht ist ein Modell, das niemanden überrascht.
+    created: -22
+  - id: kundenbeirat
+    title: Kundenbeirat für die Zeit nach 3.0 aufbauen
+    project: Nach 3.0
+    labels: [Kundenforschung]
+    creator: miriam.adler
+    description: Die Pilotkunden geben uns gerade sehr ehrliche Rückmeldungen. Ein fester Kreis von acht bis zehn Unternehmen soll das nach der Beta fortführen.
+    created: -9
+  - id: branchenpaket-handwerk
+    title: Branchenpaket für Handwerksbetriebe prüfen
+    project: Nach 3.0
+    priority: LOW
+    labels: [Markt, Portfolio]
+    creator: tobias.lindner
+    description: Handwerksbetriebe brauchen Baustellen, Aufmaß und Wartungsverträge. Zu prüfen ist, ob eigene Felder und Vorlagen genügen.
+    created: -41
+
+  # Bewertung
+  - id: wettbewerb-automatisierung
+    title: Wettbewerbsvergleich zur Automatisierung aktualisieren
+    project: Version 3.0
+    labels: [Markt]
+    assignee: henrik.paulsen
+    description: Unser letzter Vergleich stammt aus der Zeit vor der Alpha. Er soll zeigen, welche Regeln andere Anbieter ohne Programmierung erlauben und was das kostet.
+    created: -10
+    due: 6
+    checklist:
+      - Fünf Anbieter auswählen
+      - Funktionen in einer Tabelle gegenüberstellen
+      - Preise je Nutzer und Monat vergleichen
+      - Lücken und Stärken in drei Sätzen zusammenfassen
+    checked: 2
+    flow: [[-4, Bewertung]]
+  - id: nutzungsdaten-beta
+    title: Nutzungsdaten der Beta auswerten
+    project: Version 3.0
+    priority: HIGH
+    labels: [Kundenforschung]
+    assignee: miriam.adler
+    people: [henrik.paulsen]
+    description: |
+      Wir wollen wissen, welche Funktionen die Pilotkunden wirklich nutzen. Grundlage sind die anonymen Zählwerte aus Beta 1 und Beta 2.
+
+      Drei Fragen stehen im Mittelpunkt
+      1. Wie oft wird die Kontaktakte am Tag geöffnet?
+      2. Welche Filter der Pipeline bleiben ungenutzt?
+      3. Wo brechen Anwender den Import ab?
+    created: -13
+    due: 3
+    checklist:
+      - Zählwerte beider Beta-Versionen anfordern
+      - Werte je Pilotkunde bereinigen
+      - Auffälligkeiten mit den Pilotkunden besprechen
+      - Ergebnis auf einer Seite zusammenfassen
+    checked: 2
+    flow: [[-6, Bewertung]]
+    comments:
+      - by: miriam.adler
+        on: -3
+        text: Erste Auffälligkeit. Rund ein Drittel der Importe endet bei der Zuordnung der Felder. Das passt zu den Gesprächen mit Hollerbach Logistik.
+      - by: katharina.vogt
+        on: -2
+        text: "@miriam.adler bitte die Zahl noch nach Dateigröße aufteilen. Bei kleinen Dateien wäre das ein Problem der Bedienung, bei großen eher eins der Laufzeit."
+    time:
+      - { on: -5, minutes: 180, note: Zählwerte geprüft und bereinigt }
+      - { on: -3, minutes: 240, note: Auswertung je Pilotkunde }
+  - id: einstiegsedition
+    title: Einstiegsedition für kleine Teams bewerten
+    project: Preise und Pakete
+    labels: [Preis, Markt]
+    assignee: henrik.paulsen
+    description: Teams mit weniger als zehn Personen springen in der Testphase häufig ab. Eine günstige Edition ohne Automatisierung und ohne Freigaben könnte sie halten.
+    created: -18
+    due: 12
+    flow: [[-9, Bewertung]]
+    comments:
+      - by: tobias.lindner
+        on: -7
+        text: Bitte prüfen, ob die Partner an so kleinen Verträgen noch verdienen. Sonst brauchen wir dafür einen reinen Direktvertrieb.
+
+  # Konzept
+  - id: preise-pakete-3
+    title: Preise und Pakete für Version 3.0 festlegen
+    project: Preise und Pakete
+    priority: HIGH
+    labels: [Preis, Portfolio]
+    assignee: katharina.vogt
+    people: [henrik.paulsen]
+    watchers: [tobias.lindner]
+    description: |
+      Mit 3.0 kommen Automatisierung, eigene Rollen und neue Auswertungen dazu. Die bisherigen drei Pakete bilden das nicht mehr ab.
+
+      **Stand der Überlegungen**
+
+      | Paket | Schwerpunkt | Offener Punkt |
+      |---|---|---|
+      | Basis | Kontakte, Pipeline, Suche | Zahl der eigenen Felder |
+      | Team | Automatisierung, Auswertungen | Obergrenze für Regeln |
+      | Unternehmen | Eigene Rollen, Feldrechte, Protokoll | Mindestlaufzeit |
+
+      Bestandskunden behalten ihren Preis für zwölf Monate. Danach wechseln sie in das nächstliegende Paket.
+    created: -38
+    due: 8
+    planned: -22
+    checklist:
+      - Zahlungsbereitschaft mit acht Kunden besprechen
+      - Kosten je Mandant beim Betrieb erfragen
+      - Paketgrenzen beschreiben
+      - Übergang für Bestandskunden durchrechnen
+      - Vorlage für die Geschäftsleitung schreiben
+    checked: 3
+    flow: [[-22, Bewertung], [-13, Konzept]]
+    comments:
+      - by: henrik.paulsen
+        on: -15
+        text: Sieben der acht Gespräche sind geführt. Eigene Rollen sind für größere Kunden ein klarer Kaufgrund. Für die Automatisierung würden fast alle etwas mehr bezahlen.
+      - by: katharina.vogt
+        on: -11
+        text: Dann gehören eigene Rollen ins Paket Unternehmen. Bitte die Automatisierung nicht komplett ins höchste Paket schieben, sonst fehlt dem Paket Team der Anreiz.
+      - by: tobias.lindner
+        on: -4
+        text: Die Partner brauchen vier Wochen Vorlauf, bevor neue Preise öffentlich werden.
+    time:
+      - { by: henrik.paulsen, on: -17, minutes: 300, note: Gespräche zur Zahlungsbereitschaft }
+      - { on: -10, minutes: 210, note: Paketgrenzen skizziert }
+      - { by: henrik.paulsen, on: -6, minutes: 150, note: Übergang für Bestandskunden gerechnet }
+  - id: partnerprogramm
+    title: Programm für Einführungspartner entwerfen
+    project: Partner
+    labels: [Partner]
+    assignee: tobias.lindner
+    description: Den Umstieg aller Bestandskunden schaffen wir nicht allein. Zertifizierte Partner sollen ganze Einführungen übernehmen und dafür eine feste Vergütung erhalten.
+    created: -29
+    due: 15
+    checklist:
+      - Aufgaben von Partner und Hersteller trennen
+      - Schulung und Prüfung beschreiben
+      - Vergütung festlegen
+      - Zwei Partner für den ersten Durchlauf gewinnen
+    checked: 1
+    flow: [[-15, Bewertung], [-7, Konzept]]
+    comments:
+      - by: tobias.lindner
+        on: -5
+        text: Die Nordkontor Beratung möchte als erster Partner mitmachen. Voraussetzung ist eine Testumgebung mit Beispieldaten.
+  - id: kundennutzen-kontaktakte
+    title: Kundennutzen der Kontaktakte mit Zahlen belegen
+    project: Version 3.0
+    labels: [Kundenforschung, Markt]
+    assignee: miriam.adler
+    description: Für die Ankündigung von 3.0 brauchen wir zwei belastbare Beispiele. Gemessen wird, wie lange die Vorbereitung eines Termins vor und nach dem Umstieg dauert.
+    created: -20
+    due: 18
+    flow: [[-12, Bewertung], [-5, Konzept]]
+    comments:
+      - by: miriam.adler
+        on: -5
+        text: Breitfeld Maschinenbau misst zwei Wochen lang mit. Der erste Wert liegt bei neun statt achtzehn Minuten, aber mit nur sechs Terminen.
+
+  # Entscheidung
+  - id: pflegeende-2x
+    title: Pflegeende für Version 2.x festlegen
+    project: Version 2.x
+    priority: HIGH
+    labels: [Risiko, Portfolio]
+    assignee: katharina.vogt
+    people: [tobias.lindner]
+    description: |
+      Version 2.9 ist die letzte Ausgabe der alten Linie. Zu entscheiden ist, wie lange wir danach noch Fehler beheben.
+
+      **Vorschlag**
+      - Zwölf Monate lang Fehlerbehebung ab dem Start von 3.0
+      - Weitere sechs Monate nur Sicherheitsupdates
+      - Keine neuen Funktionen mehr nach 2.9
+
+      **Alternative**
+      - Achtzehn Monate volle Pflege. Das bindet nach Schätzung der Teams dauerhaft zwei Personen.
+    created: -31
+    due: 4
+    checklist:
+      - Verträge auf zugesagte Laufzeiten prüfen
+      - Aufwand der Pflege mit den Teams schätzen
+      - Vorschlag und Alternative beschreiben
+    checked: 3
+    flow: [[-25, Bewertung], [-14, Konzept], [-5, Entscheidung]]
+    comments:
+      - by: tobias.lindner
+        on: -13
+        text: Vier Verträge sichern 24 Monate Pflege zu. Diese Kunden sollten wir einzeln ansprechen.
+      - by: katharina.vogt
+        on: -4
+        text: Die Vorlage liegt der Geschäftsleitung vor. Der Termin steht im Kalender aller Beteiligten.
+  - id: datenhaltung-eu
+    title: Zusage zur Datenhaltung in der EU formulieren
+    project: Version 3.0
+    labels: [Risiko]
+    assignee: tobias.lindner
+    description: Fast jede Ausschreibung fragt danach, wo Daten und Sicherungen liegen. Wir brauchen einen Satz, den Vertrieb, Betrieb und Rechtsberatung gleichermaßen mittragen.
+    created: -19
+    due: 2
+    flow: [[-14, Bewertung], [-9, Konzept], [-3, Entscheidung]]
+    comments:
+      - by: tobias.lindner
+        on: -3
+        text: Der Betrieb bestätigt, dass Daten, Sicherungen und Protokolle in der EU liegen. Offen ist nur der Versanddienst für E-Mails.
+
+  # Beschlossen
+  - id: umfang-beta-3
+    title: Umfang der Beta 3 festlegen
+    project: Version 3.0
+    priority: HIGH
+    labels: [Portfolio]
+    assignee: katharina.vogt
+    description: |
+      Beta 3 enthält Regeln für Folgeaufgaben, eigene Rollen und den Import mit Zuordnung der Felder.
+
+      Feldrechte und die Umsatzprognose kommen nur mit, wenn sie rechtzeitig fertig sind. Der Termin geht vor Umfang.
+    created: -14
+    flow: [[-11, Bewertung], [-8, Konzept], [-6, Entscheidung], [-4, Beschlossen]]
+    comments:
+      - by: katharina.vogt
+        on: -4
+        text: Beschlossen. Den Umfang für die Teams führt die Karte Beta 3 auf dem Release-Board.
+  - id: pilotkunden-gruppe-2
+    title: Zweite Gruppe von Pilotkunden auswählen
+    project: Version 3.0
+    labels: [Kundenforschung]
+    assignee: miriam.adler
+    description: Die zweite Gruppe soll zeigen, ob 3.0 auch bei großen Beständen und vielen Außendienstlern funktioniert. Ausgewählt ist Seebrück Versicherung.
+    created: -33
+    flow: [[-27, Bewertung], [-20, Konzept], [-16, Entscheidung], [-13, Beschlossen]]
+  - id: stellenwert-automatisierung
+    title: Stellenwert der Automatisierung in 3.0 klären
+    project: Version 3.0
+    priority: HIGH
+    labels: [Markt, Portfolio]
+    assignee: henrik.paulsen
+    description: Regeln für Folgeaufgaben sind Teil von 3.0. Frei gestaltbare Abläufe mit Verzweigungen folgen später, weil sie Bedienung und Test deutlich aufwendiger machen.
+    created: -49
+    flow: [[-44, Bewertung], [-34, Konzept], [-26, Entscheidung], [-21, Beschlossen]]
+    comments:
+      - by: henrik.paulsen
+        on: -33
+        text: Drei von fünf Anbietern werben mit Automatisierung. Benutzt werden laut den Interviews fast nur einfache Regeln.
+  - id: verzicht-offline
+    title: Offline-Modus aus 3.0 herausnehmen
+    project: Version 3.0
+    labels: [Portfolio, Risiko]
+    assignee: katharina.vogt
+    description: Nur zwei von zwölf befragten Teams arbeiten regelmäßig ohne Netz. Der Abgleich von Änderungen wäre das größte Risiko für den Termin, deshalb entfällt er in 3.0.
+    created: -52
+    flow: [[-47, Bewertung], [-41, Konzept], [-37, Entscheidung], [-33, Beschlossen]]
+  - id: standardberichte
+    title: Standardberichte für 3.0 auswählen
+    project: Version 3.0
+    labels: [Kundenforschung]
+    assignee: miriam.adler
+    description: Aus 31 vorhandenen Berichten werden acht. Maßgeblich war, welche Berichte mindestens einmal im Monat geöffnet werden.
+    created: -58
+    flow: [[-53, Bewertung], [-47, Konzept], [-43, Entscheidung], [-40, Beschlossen]]
+  - id: mobiler-ansatz
+    title: Mobile Nutzung als Web-App statt eigener Apps
+    project: Version 3.0
+    priority: HIGH
+    labels: [Markt, Portfolio]
+    assignee: tobias.lindner
+    description: Die Oberfläche passt sich an das Smartphone an. Eigene Apps für zwei Systeme würden mehr als ein Drittel der Entwicklungszeit binden.
+    created: -74
+    flow: [[-69, Bewertung], [-62, Konzept], [-56, Entscheidung], [-52, Beschlossen]]
+  - id: pilotkunden-gruppe-1
+    title: Erste Gruppe von Pilotkunden gewinnen
+    project: Version 3.0
+    priority: HIGH
+    labels: [Kundenforschung]
+    assignee: miriam.adler
+    description: Breitfeld Maschinenbau und Hollerbach Logistik testen die Beta. Beide nutzen Version 2.8 intensiv und haben feste Ansprechpersonen benannt.
+    created: -76
+    flow: [[-72, Bewertung], [-66, Konzept], [-61, Entscheidung], [-58, Beschlossen]]
+  - id: interviews-vertrieb
+    title: Zwölf Interviews mit Vertriebsteams auswerten
+    project: Version 3.0
+    labels: [Kundenforschung]
+    assignee: miriam.adler
+    description: Drei Themen kamen in fast jedem Gespräch vor. Termine vorbereiten, Folgeaufgaben nicht vergessen und Kontakte ohne Doppelerfassung pflegen.
+    created: -84
+    flow: [[-80, Bewertung], [-68, Konzept], [-62, Entscheidung], [-60, Beschlossen]]
+    attachments:
+      - name: interviewleitfaden.md
+        on: -82
+        content: |
+          # Leitfaden für Interviews mit Vertriebsteams
+
+          Dauer 45 Minuten, zwei Personen, keine Aufzeichnung ohne Zustimmung.
+
+          1. Wie bereiten Sie einen Kundentermin vor?
+          2. Zeigen Sie bitte den letzten Kontakt, den Sie angelegt haben.
+          3. Was erledigen Sie außerhalb des CRM und warum?
+          4. Woran merken Sie, dass eine Folgeaufgabe vergessen wurde?
+          5. Welche Auswertung öffnen Sie jede Woche?
+
+          Am Ende fragen, ob wir uns mit einem Prototyp noch einmal melden dürfen.
+  - id: kampagnen-spaeter
+    title: Neues Kampagnenmodul auf die Zeit nach 3.0 verschieben
+    project: Version 3.0
+    labels: [Portfolio]
+    assignee: katharina.vogt
+    description: Das Kampagnenmodul aus 2.8 wird unverändert übernommen. Eine neue Fassung beginnt erst, wenn die Umstellung der Bestandskunden läuft.
+    created: -87
+    flow: [[-82, Bewertung], [-75, Konzept], [-70, Entscheidung], [-66, Beschlossen]]
+  - id: ziele-3
+    title: Ziele und Messgrößen für Version 3.0 beschließen
+    project: Version 3.0
+    priority: HIGH
+    labels: [Portfolio]
+    assignee: katharina.vogt
+    description: |
+      Version 3.0 ist erfolgreich, wenn drei Werte erreicht sind.
+
+      - 80 Prozent der Bestandskunden steigen innerhalb von zwölf Monaten um.
+      - Die Vorbereitung eines Termins dauert höchstens zehn Minuten.
+      - Die Zahl der Supportanfragen je Kunde sinkt um ein Viertel.
+    created: -98
+    flow: [[-93, Bewertung], [-86, Konzept], [-79, Entscheidung], [-75, Beschlossen]]
+  - id: modulnamen
+    title: Modulnamen für 3.0 vereinheitlichen
+    project: Version 3.0
+    priority: LOW
+    labels: [Markt]
+    assignee: henrik.paulsen
+    description: Aus Kundenkartei, Kontaktblatt und Akte wird einheitlich die Kontaktakte. Vertriebschancen heißen überall Verkaufschancen.
+    created: -97
+    flow: [[-92, Bewertung], [-88, Konzept], [-85, Entscheidung], [-82, Beschlossen]]
+  - id: partner-schnittstellen
+    title: Wichtigste Anbindungen mit Partnern abstimmen
+    project: Partner
+    labels: [Partner]
+    assignee: tobias.lindner
+    description: Buchhaltung, Telefonie und Kalender decken den größten Teil des Bedarfs ab. Alle weiteren Anbindungen laufen über die offene Schnittstelle.
+    created: -105
+    flow: [[-101, Bewertung], [-95, Konzept], [-91, Entscheidung], [-88, Beschlossen]]
+  - id: kundenbefragung-28
+    title: Zufriedenheit mit Version 2.8 befragen
+    project: Version 2.x
+    labels: [Kundenforschung]
+    assignee: miriam.adler
+    description: 214 Kunden haben geantwortet. Am häufigsten genannt wurden die langsame Suche, verstreute Kontaktdaten und fehlende Rechte auf Feldebene.
+    created: -108
+    flow: [[-104, Bewertung], [-97, Konzept], [-94, Entscheidung], [-92, Beschlossen]]
+  - id: budget-beta
+    title: Budget für Beta und Einführung freigeben
+    project: Version 3.0
+    priority: HIGH
+    labels: [Risiko]
+    assignee: katharina.vogt
+    description: Freigegeben sind die Umgebung für Pilotkunden, eine externe Sicherheitsprüfung und zwei zusätzliche Personen für die Einführung.
+    created: -112
+    flow: [[-109, Bewertung], [-104, Konzept], [-100, Entscheidung], [-97, Beschlossen]]
+  - id: risiken-umstellung
+    title: Risiken der Datenumstellung bewerten
+    project: Version 3.0
+    priority: HIGH
+    labels: [Risiko]
+    assignee: tobias.lindner
+    description: Das größte Risiko sind selbst angelegte Felder, die Kunden über Jahre unterschiedlich genutzt haben. Deshalb gibt es mehrere Probeläufe mit echten Beständen.
+    created: -120
+    flow: [[-117, Bewertung], [-111, Konzept], [-107, Entscheidung], [-104, Beschlossen]]
+  - id: produktbild-3
+    title: Produktbild für Version 3.0 schärfen
+    project: Version 3.0
+    priority: HIGH
+    labels: [Portfolio, Markt]
+    assignee: katharina.vogt
+    description: Version 3.0 stellt den Kontakt in den Mittelpunkt. Alles, was ein Team über einen Kunden weiß, steht an einer Stelle und führt zur nächsten Aufgabe.
+    created: -128
+    flow: [[-126, Bewertung], [-121, Konzept], [-116, Entscheidung], [-113, Beschlossen]]

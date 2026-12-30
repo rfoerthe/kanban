@@ -1,0 +1,715 @@
+title: CRM Backend
+owner: andreas.falk
+teams: { backend: EDITOR, frontend: VIEWER, umsetzung: VIEWER, betrieb: VIEWER }
+favorites: [backend]
+sleDays: 12
+wipLimit: 14
+archiveDays: 45
+definitionOfDone: |-
+  • Die Schnittstelle ist beschrieben und mit einem Beispiel dokumentiert.
+  • Zugriffe prüfen Rolle, Team und Mandant.
+  • Schemaänderungen laufen ohne Unterbrechung und lassen sich zurücknehmen.
+  • Die Laufzeit ist mit einem großen Bestand gemessen.
+columns:
+  - title: Bereit
+    category: TODO
+    entryPolicy: Fachliche Regeln sind geklärt. Eingaben und Ausgaben sind beschrieben.
+  - title: Entwicklung
+    category: IN_PROGRESS
+    wipLimit: 7
+  - title: Review
+    category: IN_PROGRESS
+    wipLimit: 4
+    entryPolicy: Änderungen an Rechten und Datenmodell prüfen immer zwei Personen.
+  - title: Test
+    category: IN_PROGRESS
+    wipLimit: 4
+    exitPolicy: Geprüft mit den fachlichen Testdaten und einem großen Bestand.
+  - title: Fertig
+    category: DONE
+labels:
+  Neue Funktion: BLUE
+  Fehler: ROSE
+  Schnittstelle: VIOLET
+  Datenbank: AMBER
+  Sicherheit: GREEN
+  Technik: SLATE
+views:
+  - { title: Nach Projekt, by: andreas.falk, filters: { lane: project } }
+  - { title: Sicherheit, by: theresa.boehm, filters: { label: Sicherheit } }
+  - { title: Meine Karten, by: priya.raman, shared: false, filters: { assignee: me, compact: true } }
+
+tasks:
+  # Bereit
+  - id: umstellung-fortsetzen
+    title: Datenumstellung nach einem Abbruch fortsetzen
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Neue Funktion, Datenbank]
+    creator: florian.seidel
+    description: |
+      Bricht die Umstellung ab, beginnt sie heute von vorn. Bei Talwerk Energie ginge dadurch bis zu ein halber Tag verloren.
+
+      - Der Fortschritt wird je Block von 5.000 Datensätzen gespeichert.
+      - Ein zweiter Start überspringt fertige Blöcke.
+      - Der Stand ist über eine Schnittstelle abrufbar.
+    created: -13
+    due: 6
+    estimate: 1200
+    depends: [umstellung-probelauf-3]
+  - id: feldrechte-pruefung
+    title: Rechte auf einzelne Felder prüfen
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Neue Funktion, Sicherheit]
+    description: Gesperrte Felder lassen sich lesen, aber nicht ändern. Verborgene Felder verlassen den Server gar nicht erst, auch nicht in Export oder Suche.
+    created: -11
+    due: 11
+    estimate: 1440
+    depends: [rollen-modell]
+    comments:
+      - by: theresa.boehm
+        on: -6
+        text: Für die Suche muss der Index wissen, wer ein Feld sehen darf. Das hängt mit {{kan:backend/suche-rechte}} zusammen.
+  - id: regeln-zeitgesteuert
+    title: Regeln zeitgesteuert ausführen
+    project: 3.0 Automatisierung
+    priority: HIGH
+    labels: [Neue Funktion]
+    creator: julia.wendt
+    description: Eine Regel startet, wenn sich eine Verkaufschance eine bestimmte Zahl von Arbeitstagen nicht bewegt hat. Geprüft wird einmal pro Stunde.
+    created: -8
+    due: 13
+    estimate: 960
+    depends: [regeln-ausfuehrung]
+  - id: webhooks-wiederholen
+    title: Webhooks nach Fehlern erneut zustellen
+    project: 3.0 Schnittstellen
+    labels: [Schnittstelle]
+    creator: priya.raman
+    description: Fehlgeschlagene Zustellungen werden mit wachsendem Abstand bis zu sechsmal wiederholt. Danach erhält die Administration eine Nachricht.
+    created: -14
+    due: 17
+    estimate: 720
+    depends: [webhooks-signatur]
+  - id: api-grenzen
+    title: Aufrufe der Schnittstelle begrenzen
+    project: 3.0 Schnittstellen
+    labels: [Schnittstelle, Sicherheit]
+    creator: priya.raman
+    description: Je Zugang sind 600 Aufrufe pro Minute erlaubt. Die Antwort nennt den verbleibenden Rest und den Zeitpunkt, ab dem es weitergeht.
+    created: -12
+    estimate: 480
+  - id: loeschfristen
+    title: Löschfristen für Kontaktdaten automatisch anwenden
+    project: 3.0 Kontaktakte
+    labels: [Neue Funktion, Sicherheit]
+    description: Nach Ablauf der Frist erscheinen Kontakte in einer Liste zur Prüfung. Erst nach der Bestätigung werden sie endgültig gelöscht.
+    created: -16
+    estimate: 1200
+    comments:
+      - by: andreas.falk
+        on: -10
+        text: Wartet auf das Fachkonzept {{kan:umsetzung/fk-einwilligungen}}. Bitte erst danach beginnen.
+  - id: berichte-zwischenspeicher
+    title: Ergebnisse großer Berichte zwischenspeichern
+    project: 3.0 Auswertungen
+    labels: [Technik]
+    creator: karim.haddad
+    description: Der Jahresbericht dauert bei großen Beständen bis zu 14 Sekunden. Ein Zwischenspeicher je Mandant und Rolle soll das auf unter eine Sekunde senken.
+    created: -10
+    estimate: 720
+  - id: kalender-abgleich
+    title: Termine mit dem Kalender abgleichen
+    project: 3.0 Schnittstellen
+    labels: [Schnittstelle]
+    description: Der Abgleich läuft in beide Richtungen und erkennt Änderungen an derselben Stelle. Private Termine erscheinen nur als belegt.
+    created: -15
+  - id: abschaltung-api-v2
+    title: Abschaltung der Schnittstelle v2 vorbereiten
+    project: 3.0 Schnittstellen
+    priority: LOW
+    labels: [Schnittstelle]
+    creator: priya.raman
+    description: 37 Kunden nutzen noch die alte Schnittstelle. Sie brauchen eine Übersicht der Unterschiede und mindestens sechs Monate Vorlauf.
+    created: -29
+  - id: protokoll-auslagern
+    title: Alte Protokolleinträge auslagern
+    project: 3.0 Plattform
+    priority: LOW
+    labels: [Datenbank]
+    creator: florian.seidel
+    description: Einträge, die älter als zwei Jahre sind, wandern in einen günstigen Speicher. Die Suche in der Oberfläche findet sie weiterhin.
+    created: -24
+
+  # Entwicklung
+  - id: umstellung-probelauf-3
+    title: Dritter Probelauf der Datenumstellung mit großem Bestand
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Datenbank]
+    assignee: florian.seidel
+    watchers: [andreas.falk]
+    description: |
+      Der Probelauf nutzt ein Abbild von Talwerk Energie mit 1,2 Millionen Kontakten. Ziel ist eine Laufzeit unter sechs Stunden.
+
+      | Probelauf | Bestand | Dauer | Abweichungen |
+      |---|---|---|---|
+      | 1 | Breitfeld, 38.000 | 0,4 h | 214 |
+      | 2 | Hollerbach, 160.000 | 1,7 h | 11 |
+      | 3 | Talwerk, 1.200.000 | offen | offen |
+
+      Den Speicher stellt der Betrieb bereit, siehe {{kan:betrieb/speicher-probelauf}}.
+    created: -15
+    due: 2
+    estimate: 1920
+    checklist:
+      - Abbild anonymisieren
+      - Absätze in Notizen erhalten
+      - Lauf mit halbem Bestand
+      - Lauf mit ganzem Bestand
+      - Stichprobe von 500 Kontakten vergleichen
+    checked: 3
+    flow: [[-6, Entwicklung]]
+    comments:
+      - by: florian.seidel
+        on: -4
+        text: Die Absätze in Notizen bleiben jetzt erhalten. Schuld war eine Bereinigung aus Version 2.4.
+      - by: florian.seidel
+        on: -1
+        text: Der Lauf mit halbem Bestand hat 2 Stunden 50 Minuten gebraucht. Hochgerechnet landen wir knapp unter sechs Stunden.
+      - by: andreas.falk
+        on: -1
+        text: "@florian.seidel bitte vor dem vollen Lauf mit @ines.carvalho klären, ob der Speicher reicht."
+    time:
+      - { on: -6, minutes: 360, note: Abbild anonymisiert }
+      - { on: -4, minutes: 420, note: Absätze in Notizen }
+      - { on: -2, minutes: 390, note: Lauf mit halbem Bestand }
+  - id: regeln-ausfuehrung
+    title: Regeln bei einem Wechsel der Phase ausführen
+    project: 3.0 Automatisierung
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: julia.wendt
+    description: |
+      Wechselt eine Verkaufschance die Phase, prüft der Dienst alle passenden Regeln und legt Folgeaufgaben an.
+
+      **Grenzen**
+      - Eine Regel löst höchstens zehn Aktionen aus.
+      - Aktionen einer Regel starten keine weiteren Regeln.
+      - Jede Ausführung steht mit Ergebnis im Protokoll.
+    created: -18
+    due: 3
+    estimate: 1920
+    checklist:
+      - Auslöser Phasenwechsel
+      - Bedingungen auswerten
+      - Aktion Folgeaufgabe
+      - Aktion Zuständigkeit ändern
+      - Trefferliste für den Testlauf
+      - Protokoll je Ausführung
+    checked: 4
+    depends: [regeln-modell]
+    flow: [[-8, Entwicklung]]
+    comments:
+      - by: julia.wendt
+        on: -3
+        text: Die Ausführung schafft 400 Regeln pro Sekunde. Die Trefferliste für {{kan:frontend/regeln-editor}} folgt als Nächstes.
+    time:
+      - { on: -7, minutes: 390, note: Auslöser und Bedingungen }
+      - { on: -5, minutes: 420, note: Aktion Folgeaufgabe }
+      - { on: -3, minutes: 330, note: Messung und Protokoll }
+  - id: prognose-berechnung
+    title: Umsatzprognose berechnen
+    project: 3.0 Auswertungen
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: karim.haddad
+    description: Die Berechnung liefert je Monat sichere, wahrscheinliche und mögliche Umsätze. Grundlage sind Betrag, Abschlussdatum und Wahrscheinlichkeit der Phase.
+    created: -14
+    due: 4
+    estimate: 960
+    flow: [[-5, Entwicklung]]
+    blocked:
+      - { from: -2, reason: Gewichtung der Phasen ist noch nicht entschieden }
+    comments:
+      - by: karim.haddad
+        on: -2
+        text: Mit festen Werten je Phase ist die Berechnung fertig. Ob einzelne Chancen abweichen dürfen, entscheidet {{kan:umsetzung/fk-umsatzprognose}}.
+    time:
+      - { on: -4, minutes: 360, note: Berechnung mit festen Werten }
+  - id: rechte-ueber-teams
+    title: Rechte über Teams vererben
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Sicherheit]
+    assignee: theresa.boehm
+    description: Mitglieder eines Teams sehen die Daten des Teams und aller untergeordneten Teams. Eine Vertretung gilt für einen festen Zeitraum.
+    created: -12
+    due: 3
+    estimate: 960
+    flow: [[-4, Entwicklung]]
+    time:
+      - { on: -3, minutes: 390, note: Untergeordnete Teams }
+  - id: api-kontakte-schreiben
+    title: Kontakte über die Schnittstelle v3 anlegen und ändern
+    project: 3.0 Schnittstellen
+    labels: [Schnittstelle]
+    assignee: priya.raman
+    description: Jede Änderung nennt die zuletzt gelesene Version. So überschreiben sich zwei Systeme nicht gegenseitig.
+    created: -13
+    due: 6
+    estimate: 840
+    flow: [[-3, Entwicklung]]
+  - id: suche-rechte
+    title: Suchtreffer nach Berechtigung filtern
+    project: 3.0 Suche
+    priority: HIGH
+    labels: [Sicherheit]
+    assignee: andreas.falk
+    people: [karim.haddad]
+    description: Die Suche darf nicht verraten, dass ein gesperrter Kontakt existiert. Auch die Zahl der Treffer zählt nur sichtbare Einträge.
+    created: -9
+    due: 3
+    estimate: 720
+    flow: [[-2, Entwicklung]]
+    comments:
+      - by: andreas.falk
+        on: -1
+        text: Bei 1,2 Millionen Kontakten kostet der Filter 40 Millisekunden. Das ist vertretbar.
+
+  # Review
+  - id: dubletten-erkennung
+    title: Mögliche Dubletten erkennen
+    project: 3.0 Datenumstellung
+    labels: [Neue Funktion, Datenbank]
+    assignee: florian.seidel
+    description: Verglichen werden Name, Ort, E-Mail und Telefonnummer. Jeder Verdacht erhält einen Wert zwischen 0 und 100.
+    created: -20
+    due: 1
+    estimate: 1200
+    flow: [[-13, Entwicklung], [-1, Review]]
+    comments:
+      - by: florian.seidel
+        on: -7
+        text: Bei Hollerbach finden wir 1.900 Verdachtsfälle. Ab einem Wert von 90 war in der Stichprobe jeder Fall eine echte Dublette.
+    time:
+      - { on: -11, minutes: 420, note: Vergleich der Namen }
+      - { on: -8, minutes: 360, note: Stichprobe ausgewertet }
+  - id: webhooks-signatur
+    title: Webhooks signieren
+    project: 3.0 Schnittstellen
+    labels: [Schnittstelle, Sicherheit]
+    assignee: priya.raman
+    description: Jede Nachricht trägt eine Signatur, mit der Empfänger Herkunft und Inhalt prüfen. Ein Beispiel für drei Programmiersprachen liegt der Dokumentation bei.
+    created: -16
+    estimate: 600
+    flow: [[-7, Entwicklung], [-2, Review]]
+  - id: anhang-schadsoftware
+    title: Anhänge auf Schadsoftware prüfen
+    project: 3.0 Kontaktakte
+    labels: [Sicherheit]
+    assignee: theresa.boehm
+    description: Dateien sind erst nach der Prüfung abrufbar. Bei einem Fund erhält die hochladende Person eine Nachricht, die Datei wird gelöscht.
+    created: -18
+    estimate: 780
+    flow: [[-9, Entwicklung], [-4, Review]]
+    comments:
+      - by: andreas.falk
+        on: -3
+        text: Bitte noch festlegen, was bei einem Ausfall der Prüfung passiert. Ich bin für sperren und später nachholen.
+
+  # Test
+  - id: rollen-modell
+    title: Rollenmodell mit eigenen Rollen
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Neue Funktion, Sicherheit]
+    assignee: theresa.boehm
+    description: Neben vier festen Rollen legen Kunden eigene Rollen an. Jede Prüfung läuft über dieselbe Stelle, damit kein Zugriff vergessen wird.
+    created: -29
+    due: 1
+    estimate: 2400
+    checklist:
+      - Feste Rollen übernehmen
+      - Eigene Rollen speichern
+      - Prüfung an einer Stelle bündeln
+      - Wechsel ohne neue Anmeldung wirksam
+      - Zugriffe der Schnittstelle prüfen
+    checked: 4
+    flow: [[-13, Entwicklung], [-5, Review, andreas.falk], [-2, Test, andreas.falk]]
+    comments:
+      - by: theresa.boehm
+        on: -5
+        text: 212 Zugriffe laufen jetzt über die gemeinsame Prüfung. Drei Stellen waren vorher ungeschützt und sind behoben.
+    time:
+      - { on: -12, minutes: 420, note: Eigene Rollen speichern }
+      - { on: -10, minutes: 450, note: Prüfung gebündelt }
+      - { on: -7, minutes: 390, note: Tests für alle Zugriffe }
+      - { by: andreas.falk, on: -4, minutes: 180, note: Review der Rechte }
+  - id: import-hintergrund
+    title: Import großer Dateien im Hintergrund
+    project: 3.0 Datenumstellung
+    labels: [Neue Funktion]
+    assignee: florian.seidel
+    description: Der Import läuft weiter, auch wenn jemand die Seite schließt. Am Ende kommt eine Nachricht mit der Zahl der neuen und fehlerhaften Zeilen.
+    created: -23
+    estimate: 960
+    flow: [[-14, Entwicklung], [-8, Review, karim.haddad], [-3, Test, karim.haddad]]
+  - id: berichte-excel
+    title: Berichte als Excel-Datei ausgeben
+    project: 3.0 Auswertungen
+    labels: [Neue Funktion]
+    assignee: karim.haddad
+    description: Zahlen bleiben Zahlen und Datumswerte bleiben Datumswerte. Die Datei nennt Zeitraum, Filter und den Stand der Daten.
+    created: -19
+    due: 2
+    estimate: 600
+    flow: [[-8, Entwicklung], [-4, Review, julia.wendt], [-2, Test, julia.wendt]]
+
+  # Fertig
+  - id: suche-schreibweisen
+    title: Umlaute und Schreibvarianten in der Suche
+    project: 3.0 Suche
+    labels: [Neue Funktion]
+    assignee: karim.haddad
+    description: Müller, Mueller und Muller finden dieselben Kontakte. Dasselbe gilt für ß und ss.
+    created: -17
+    flow: [[-9, Entwicklung], [-6, Review, andreas.falk], [-4, Test, andreas.falk], [-2, Fertig]]
+  - id: aktivitaeten-kanalfilter
+    title: Aktivitäten nach Kanal abfragen und zählen
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Schnittstelle]
+    assignee: priya.raman
+    description: Eine Abfrage liefert die Aktivitäten und zugleich die Anzahl je Kanal. Das erspart der Oberfläche vier einzelne Aufrufe.
+    created: -14
+    flow: [[-9, Entwicklung], [-7, Review, julia.wendt], [-6, Test, julia.wendt], [-5, Fertig]]
+    comments:
+      - by: priya.raman
+        on: -5
+        text: Fertig und in der Testumgebung. Damit kann {{kan:frontend/kontaktakte-zeitleiste}} weitergehen.
+  - id: regeln-modell
+    title: Datenmodell für Regeln und Auslöser
+    project: 3.0 Automatisierung
+    priority: HIGH
+    labels: [Datenbank]
+    assignee: julia.wendt
+    description: Jede Regel speichert ihre Fassung. Laufende Folgeaufgaben beziehen sich auf die Fassung, mit der sie entstanden sind.
+    created: -24
+    flow: [[-18, Entwicklung], [-13, Review, andreas.falk], [-11, Test, andreas.falk], [-9, Fertig]]
+  - id: umstellung-probelauf-2
+    title: Zweiter Probelauf der Datenumstellung mit Hollerbach Logistik
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Datenbank]
+    assignee: florian.seidel
+    description: 160.000 Kontakte in 1,7 Stunden. Von 200 geprüften Kontakten wichen elf ab, meist fehlten Absätze in Notizen.
+    created: -26
+    flow: [[-19, Entwicklung], [-14, Review, andreas.falk], [-13, Test, andreas.falk], [-11, Fertig]]
+    attachments:
+      - name: probelauf-2-abweichungen.csv
+        on: -11
+        content: |
+          Art der Abweichung;Anzahl;Ursache;Stand
+          Absätze in Notizen verloren;8;Bereinigung aus Version 2.4;Karte angelegt
+          Ländervorwahl fehlt;2;Eingabe ohne Vorwahl;behoben
+          Zuständige Person leer;1;Konto in 2.8 gelöscht;mit Kunde geklärt
+    time:
+      - { on: -18, minutes: 420, note: Lauf vorbereitet }
+      - { on: -15, minutes: 360, note: Abweichungen untersucht }
+  - id: zweiter-faktor-pruefung
+    title: Zweiten Faktor prüfen und Ersatzcodes verwalten
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Sicherheit]
+    assignee: theresa.boehm
+    description: Codes gelten 30 Sekunden, Ersatzcodes genau einmal. Nach fünf Fehlversuchen ist die Anmeldung für 15 Minuten gesperrt.
+    created: -28
+    flow: [[-21, Entwicklung], [-16, Review, andreas.falk], [-14, Test, andreas.falk], [-12, Fertig]]
+  - id: api-kontakte-lesen
+    title: Kontakte über die Schnittstelle v3 lesen
+    project: 3.0 Schnittstellen
+    labels: [Schnittstelle]
+    assignee: priya.raman
+    description: Listen kommen seitenweise und lassen sich nach Änderungsdatum filtern. Fremde Systeme holen so nur, was neu ist.
+    created: -27
+    flow: [[-21, Entwicklung], [-16, Review, karim.haddad], [-15, Test, karim.haddad], [-13, Fertig]]
+  - id: aktivitaeten-zeitzone
+    title: Zeitzonen bei Aktivitäten richtig speichern
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Fehler]
+    assignee: julia.wendt
+    description: Alle Zeitpunkte liegen in Weltzeit vor. 4.300 Aktivitäten aus der Beta 1 sind korrigiert.
+    created: -20
+    flow: [[-19, Entwicklung], [-18, Review, priya.raman], [-17, Test, priya.raman], [-16, Fertig]]
+  - id: dokumente-ablage
+    title: Dokumente je Kontakt ablegen
+    project: 3.0 Kontaktakte
+    labels: [Neue Funktion]
+    assignee: priya.raman
+    description: Dateien bis 50 MB liegen verschlüsselt im Dateispeicher. Jeder Abruf prüft die Rechte am Kontakt.
+    created: -33
+    flow: [[-26, Entwicklung], [-21, Review, theresa.boehm], [-19, Test, theresa.boehm], [-17, Fertig]]
+  - id: berichte-abfragen
+    title: Abfragen für die acht Standardberichte
+    project: 3.0 Auswertungen
+    labels: [Datenbank]
+    assignee: karim.haddad
+    description: Alle Berichte verwenden dieselben Kennzahlen. Der langsamste braucht mit den Testdaten 1,3 Sekunden.
+    created: -38
+    flow: [[-30, Entwicklung], [-25, Review, florian.seidel], [-22, Test, florian.seidel], [-20, Fertig]]
+  - id: suche-index
+    title: Suchindex aktuell halten
+    project: 3.0 Suche
+    priority: HIGH
+    labels: [Technik]
+    assignee: karim.haddad
+    description: Änderungen erscheinen nach höchstens zwei Sekunden in der Suche. Ein vollständiger Neuaufbau läuft ohne Unterbrechung.
+    created: -39
+    flow: [[-32, Entwicklung], [-27, Review, andreas.falk], [-24, Test, andreas.falk], [-22, Fertig]]
+  - id: doppelte-aktivitaeten
+    title: Doppelte Aktivitäten aus E-Mails verhindern
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Fehler]
+    assignee: julia.wendt
+    description: Kam eine E-Mail an zwei Empfänger, entstand sie doppelt in der Zeitleiste. Entscheidend ist jetzt die Kennung der Nachricht.
+    created: -27
+    flow: [[-26, Entwicklung], [-25, Review, karim.haddad], [-25, Test, karim.haddad], [-24, Fertig]]
+  - id: aenderungen-protokollieren
+    title: Änderungen nachvollziehbar protokollieren
+    project: 3.0 Berechtigungen
+    labels: [Sicherheit]
+    assignee: theresa.boehm
+    description: Das Protokoll nennt Person, Zeitpunkt, alten und neuen Wert. Einträge lassen sich weder ändern noch löschen.
+    created: -45
+    flow: [[-37, Entwicklung], [-32, Review, andreas.falk], [-29, Test, andreas.falk], [-27, Fertig]]
+  - id: umstellung-probelauf-1
+    title: Erster Probelauf der Datenumstellung mit Breitfeld Maschinenbau
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Datenbank]
+    assignee: florian.seidel
+    description: 38.000 Kontakte in 25 Minuten, aber 214 Abweichungen. Die meisten betrafen selbst angelegte Auswahllisten.
+    created: -42
+    flow: [[-36, Entwicklung], [-32, Review, julia.wendt], [-31, Test, julia.wendt], [-29, Fertig]]
+  - id: bibliotheken-aktualisieren
+    title: Bibliotheken auf den aktuellen Stand bringen
+    project: 3.0 Plattform
+    priority: LOW
+    labels: [Technik]
+    assignee: priya.raman
+    description: 41 Pakete sind aktualisiert, drei nicht mehr benötigte entfernt. Ab jetzt schlägt ein wöchentlicher Lauf Aktualisierungen vor.
+    created: -37
+    flow: [[-34, Entwicklung], [-33, Review, theresa.boehm], [-32, Test, theresa.boehm], [-31, Fertig]]
+  - id: pipeline-phasen
+    title: Frei wählbare Phasen für die Pipeline speichern
+    project: 3.0 Vertriebspipeline
+    priority: HIGH
+    labels: [Neue Funktion, Datenbank]
+    assignee: julia.wendt
+    description: Jede Phase hat Name, Reihenfolge, Wahrscheinlichkeit und Pflichtangaben. Der Verlauf einer Verkaufschance bleibt beim Umbau erhalten.
+    created: -48
+    flow: [[-42, Entwicklung], [-37, Review, andreas.falk], [-35, Test, andreas.falk], [-33, Fertig]]
+  - id: umstellung-feldzuordnung
+    title: Felder aus 2.x automatisch zuordnen
+    project: 3.0 Datenumstellung
+    labels: [Datenbank]
+    assignee: florian.seidel
+    description: Die Zuordnung aus dem Fachkonzept ist als Tabelle hinterlegt. Unbekannte Felder werden gemeldet und nicht stillschweigend verworfen.
+    created: -53
+    flow: [[-46, Entwicklung], [-41, Review, karim.haddad], [-38, Test, karim.haddad], [-36, Fertig]]
+  - id: import-schnittstelle
+    title: Schnittstelle für den Import von Kontakten
+    project: 3.0 Datenumstellung
+    labels: [Schnittstelle]
+    assignee: priya.raman
+    description: Dateien im Format CSV und Excel werden gelesen und geprüft. Fehlerhafte Zeilen kommen mit Begründung zurück.
+    created: -56
+    flow: [[-49, Entwicklung], [-45, Review, florian.seidel], [-42, Test, florian.seidel], [-40, Fertig]]
+  - id: email-zuordnung
+    title: Eingehende E-Mails den Kontakten zuordnen
+    project: 3.0 Kontaktakte
+    labels: [Neue Funktion]
+    assignee: julia.wendt
+    description: Die Zuordnung erfolgt über die Adresse. Unbekannte Absender landen in einer Liste, aus der sich ein Kontakt anlegen lässt.
+    created: -59
+    flow: [[-53, Entwicklung], [-48, Review, priya.raman], [-45, Test, priya.raman], [-43, Fertig]]
+  - id: api-fehlerformat
+    title: Einheitliches Format für Fehler der Schnittstelle
+    project: 3.0 Schnittstellen
+    priority: LOW
+    labels: [Schnittstelle]
+    assignee: priya.raman
+    description: Jeder Fehler nennt Kennung, Erklärung und betroffenes Feld. Die Vorgangsnummer erleichtert Rückfragen beim Support.
+    created: -58
+    flow: [[-52, Entwicklung], [-50, Review, julia.wendt], [-49, Test, julia.wendt], [-47, Fertig]]
+  - id: aktivitaeten-modell
+    title: Datenmodell für Aktivitäten und Folgeaufgaben
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Datenbank]
+    assignee: andreas.falk
+    description: E-Mail, Anruf, Termin und Notiz teilen sich ein Modell. Neue Kanäle lassen sich ergänzen, ohne bestehende Daten umzubauen.
+    created: -65
+    flow: [[-60, Entwicklung], [-54, Review, florian.seidel], [-52, Test, florian.seidel], [-50, Fertig]]
+  - id: api-v3-grundlage
+    title: Grundlage der Schnittstelle v3
+    project: 3.0 Schnittstellen
+    priority: HIGH
+    labels: [Schnittstelle]
+    assignee: priya.raman
+    description: Anmeldung, seitenweises Lesen und Versionierung sind festgelegt. Die Beschreibung entsteht automatisch aus dem Programmcode.
+    created: -69
+    flow: [[-64, Entwicklung], [-58, Review, andreas.falk], [-56, Test, andreas.falk], [-54, Fertig]]
+  - id: beziehungen-modell
+    title: Beziehungen zwischen Kontakten und Firmen speichern
+    project: 3.0 Kontaktakte
+    labels: [Datenbank]
+    assignee: florian.seidel
+    description: Eine Beziehung hat Art, Richtung und Zeitraum. So bleibt sichtbar, wer früher für welche Firma gearbeitet hat.
+    created: -70
+    flow: [[-65, Entwicklung], [-61, Review, priya.raman], [-59, Test, priya.raman], [-57, Fertig]]
+  - id: mandanten-trennung
+    title: Daten der Mandanten strikt trennen
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Sicherheit, Datenbank]
+    assignee: theresa.boehm
+    description: Jede Abfrage trägt den Mandanten, die Datenbank erzwingt ihn zusätzlich. Ein Test versucht bei jeder Änderung, fremde Daten zu lesen.
+    created: -78
+    flow: [[-71, Entwicklung], [-65, Review, andreas.falk], [-63, Test, andreas.falk], [-61, Fertig]]
+    comments:
+      - by: andreas.falk
+        on: -64
+        text: Sehr gut gelöst. Der Test mit fremden Mandanten soll auch gegen die Umgebung der Pilotkunden laufen.
+  - id: umstellung-technik
+    title: Technisches Konzept für die Datenumstellung
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Datenbank]
+    assignee: florian.seidel
+    description: Die Umstellung liest aus 2.x, wandelt in Blöcken um und schreibt nach 3.0. Version 2.x bleibt bis zur Freigabe unverändert.
+    created: -80
+    flow: [[-75, Entwicklung], [-69, Review, andreas.falk], [-67, Test, andreas.falk], [-65, Fertig]]
+  - id: kontakte-modell
+    title: Datenmodell für Kontakte und Firmen
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Datenbank]
+    assignee: andreas.falk
+    description: Personen und Firmen sind getrennt gespeichert und frei verknüpfbar. Eigene Felder haben einen festen Typ statt freiem Text.
+    created: -85
+    flow: [[-79, Entwicklung], [-73, Review, florian.seidel], [-71, Test, florian.seidel], [-69, Fertig]]
+  - id: ereignisse-intern
+    title: Interne Ereignisse zuverlässig verarbeiten
+    project: 3.0 Plattform
+    labels: [Technik]
+    assignee: julia.wendt
+    description: Ereignisse werden gemeinsam mit der Änderung gespeichert. Fällt ein Dienst aus, holt er sie später in der richtigen Reihenfolge nach.
+    created: -87
+    flow: [[-82, Entwicklung], [-76, Review, andreas.falk], [-74, Test, andreas.falk], [-72, Fertig]]
+  - id: sitzungen
+    title: Sitzungen auf dem Server verwalten
+    project: 3.0 Berechtigungen
+    labels: [Sicherheit]
+    assignee: theresa.boehm
+    description: Eine Abmeldung beendet die Sitzung sofort auf allen Geräten. Gestohlene Zugriffe lassen sich gezielt sperren.
+    created: -89
+    flow: [[-84, Entwicklung], [-80, Review, julia.wendt], [-78, Test, julia.wendt], [-76, Fertig]]
+  - id: schema-ohne-unterbrechung
+    title: Schemaänderungen ohne Unterbrechung ausliefern
+    project: 3.0 Plattform
+    labels: [Datenbank, Technik]
+    assignee: florian.seidel
+    description: Jede Änderung läuft in zwei Schritten. Alte und neue Programmversion arbeiten dazwischen mit demselben Schema.
+    created: -93
+    flow: [[-88, Entwicklung], [-84, Review, andreas.falk], [-82, Test, andreas.falk], [-80, Fertig]]
+  - id: testdaten-erzeugen
+    title: Testdaten in jeder Größe erzeugen
+    project: 3.0 Plattform
+    priority: LOW
+    labels: [Technik]
+    assignee: karim.haddad
+    description: Ein Befehl erzeugt Bestände mit 100 bis 2 Millionen Kontakten. Grundlage sind die drei erfundenen Unternehmen aus dem Fachbereich.
+    created: -92
+    flow: [[-89, Entwicklung], [-87, Review, florian.seidel], [-86, Test, florian.seidel], [-84, Fertig]]
+  - id: anmeldung-konzept
+    title: Konzept für Anmeldung und Berechtigungen
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Sicherheit]
+    assignee: theresa.boehm
+    description: Anmeldung mit Passwort und zweitem Faktor oder über das Firmenkonto. Rechte entstehen aus Rolle und Team.
+    created: -101
+    flow: [[-96, Entwicklung], [-91, Review, andreas.falk], [-90, Test, andreas.falk], [-88, Fertig]]
+  - id: anwendungsgeruest
+    title: Grundgerüst der Anwendung für 3.0
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Technik]
+    assignee: andreas.falk
+    description: Aufbau, Prüfregeln, Protokollierung und Messwerte sind einheitlich. Ein neuer Bereich entsteht aus einer Vorlage.
+    created: -104
+    flow: [[-101, Entwicklung], [-96, Review, julia.wendt], [-95, Test, julia.wendt], [-93, Fertig]]
+  - id: suchtechnik-auswahl
+    title: Technik für die Suche auswählen
+    project: 3.0 Suche
+    labels: [Technik]
+    assignee: karim.haddad
+    description: Drei Suchdienste wurden mit einer Million Kontakten verglichen. Der gewählte Dienst antwortet in 35 Millisekunden und verzeiht Tippfehler.
+    created: -108
+    flow: [[-105, Entwicklung], [-100, Review, andreas.falk], [-99, Test, andreas.falk], [-97, Fertig]]
+  - id: architektur-3
+    title: Architektur für 3.0 festlegen
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Technik]
+    assignee: andreas.falk
+    description: Eine Anwendung mit klar getrennten Bereichen ersetzt die gewachsene Struktur aus 2.x. Einzelne Dienste folgen nur dort, wo die Last es verlangt.
+    created: -116
+    flow: [[-113, Entwicklung], [-107, Review, theresa.boehm], [-105, Test, theresa.boehm], [-103, Fertig]]
+  - id: api-v2-nutzung
+    title: Nutzung der Schnittstelle v2 auswerten
+    project: Version 2.x
+    priority: LOW
+    labels: [Schnittstelle]
+    assignee: priya.raman
+    description: Zwölf von 64 Funktionen decken 95 Prozent aller Aufrufe ab. Diese zwölf haben in v3 Vorrang.
+    created: -113
+    flow: [[-111, Entwicklung], [-108, Review, andreas.falk], [-107, Test, andreas.falk], [-106, Fertig]]
+  - id: engpaesse-2x
+    title: Engpässe in Version 2.x messen
+    project: Version 2.x
+    labels: [Technik]
+    assignee: karim.haddad
+    description: Drei Abfragen verursachen fast die Hälfte der Last. Alle drei hängen an der Suche über Kontakte.
+    created: -119
+    flow: [[-117, Entwicklung], [-113, Review, florian.seidel], [-112, Test, florian.seidel], [-111, Fertig]]
+  - id: export-28
+    title: Export großer Listen in 2.8 beschleunigen
+    project: Version 2.8
+    labels: [Fehler]
+    assignee: priya.raman
+    description: Ein Export mit 100.000 Zeilen dauert jetzt 40 Sekunden statt sechs Minuten.
+    created: -118
+    flow: [[-115, Entwicklung], [-111, Review, karim.haddad], [-110, Test, karim.haddad], [-109, Fertig]]
+  - id: kampagnen-versand-28
+    title: Versandfehler bei Kampagnen beheben
+    project: Version 2.8
+    priority: HIGH
+    labels: [Fehler]
+    assignee: julia.wendt
+    description: Brach der Versand ab, gingen einzelne Empfänger verloren. Der Versand merkt sich jetzt jeden Empfänger einzeln.
+    created: -125
+    flow: [[-122, Entwicklung], [-119, Review, priya.raman], [-118, Test, priya.raman], [-116, Fertig]]
+  - id: indizes-28
+    title: Fehlende Indizes für 2.8 ergänzen
+    project: Version 2.8
+    labels: [Datenbank]
+    assignee: florian.seidel
+    description: Fünf neue Indizes verkürzen das Öffnen der Kundenliste um zwei Drittel.
+    created: -127
+    flow: [[-124, Entwicklung], [-121, Review, karim.haddad], [-120, Test, karim.haddad], [-119, Fertig]]

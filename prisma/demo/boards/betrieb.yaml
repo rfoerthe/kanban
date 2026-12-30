@@ -1,0 +1,530 @@
+title: CRM Betrieb
+owner: markus.ziegler
+teams: { betrieb: EDITOR, backend: VIEWER }
+favorites: [betrieb]
+sleDays: 14
+archiveDays: 30
+definitionOfDone: |-
+  • Die Änderung ist als Code hinterlegt und lässt sich wiederholen.
+  • Überwachung und Alarme decken den neuen Teil ab.
+  • Der Rückweg ist beschrieben und einmal geübt.
+  • Das Betriebshandbuch ist aktualisiert.
+columns:
+  - title: Angefragt
+    category: TODO
+    entryPolicy: Anlass, gewünschter Termin und Ansprechperson sind genannt.
+  - title: Vorbereitung
+    category: IN_PROGRESS
+    wipLimit: 4
+    exitPolicy: Ablauf, Rückweg und Zeitfenster stehen fest.
+  - title: Durchführung
+    category: IN_PROGRESS
+    wipLimit: 4
+    entryPolicy: Bei Änderungen an der Produktion ist eine zweite Person erreichbar.
+  - title: Beobachtung
+    category: IN_PROGRESS
+    waiting: true
+    exitPolicy: Mindestens zwei Arbeitstage ohne Auffälligkeiten.
+  - title: Abgeschlossen
+    category: DONE
+labels:
+  Auslieferung: BLUE
+  Überwachung: VIOLET
+  Sicherheit: ROSE
+  Datensicherung: GREEN
+  Kosten: AMBER
+  Plattform: SLATE
+views:
+  - { title: Nach Person, by: markus.ziegler, filters: { lane: assignee } }
+  - { title: Auslieferungen, by: birgit.neumann, filters: { label: Auslieferung } }
+
+tasks:
+  # Angefragt
+  - id: lasttest-umgebung
+    title: Umgebung für den Lasttest bereitstellen
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Die Umgebung entspricht der Produktion und enthält ein anonymes Abbild von Talwerk Energie. Sie wird nur für die Dauer des Tests betrieben.
+    created: -7
+    planned: 3
+    due: 8
+    estimate: 960
+    checklist:
+      - Größe wie in der Produktion festlegen
+      - Abbild einspielen
+      - Messpunkte einrichten
+      - Abschaltung nach dem Test einplanen
+    comments:
+      - by: ines.carvalho
+        on: -3
+        text: Wir können das Abbild aus {{kan:backend/umstellung-probelauf-3}} übernehmen und sparen uns zwei Tage.
+  - id: bereitschaft-3
+    title: Bereitschaft für den Start von 3.0 planen
+    project: Einführung 3.0
+    labels: [Überwachung]
+    creator: stefan.ullrich
+    description: In den ersten vier Wochen ist die Bereitschaft doppelt besetzt. Frontend und Backend benennen je eine Person für schnelle Rückfragen.
+    created: -8
+    due: 34
+  - id: ablauf-release-candidate
+    title: Ablauf für den Release Candidate festlegen
+    project: 3.0 Plattform
+    labels: [Auslieferung]
+    creator: birgit.neumann
+    description: Ab dem Release Candidate gelangen nur noch geprüfte Fehlerbehebungen in die Ausgabe. Zu klären ist, wer Ausnahmen genehmigt.
+    created: -6
+    due: 22
+  - id: wiederherstellung-testen
+    title: Wiederherstellung der Datensicherung testen
+    project: Regelbetrieb
+    priority: HIGH
+    labels: [Datensicherung]
+    assignee: ines.carvalho
+    description: Eine Sicherung gilt erst als brauchbar, wenn sie sich einspielen lässt. Der Test läuft alle vier Wochen in einer eigenen Umgebung.
+    created: -110
+    due: 9
+    repeat: { days: 28, next: 9 }
+    checklist:
+      - Sicherung der letzten Nacht einspielen
+      - Zahl der Datensätze vergleichen
+      - Dauer messen
+      - Protokoll anhängen
+  - id: zertifikate-pruefen
+    title: Zertifikate und Zugangsschlüssel prüfen
+    project: Regelbetrieb
+    labels: [Sicherheit]
+    assignee: stefan.ullrich
+    description: Alles, was in den nächsten 60 Tagen abläuft, wird erneuert. Nicht mehr benötigte Schlüssel werden gelöscht.
+    created: -109
+    due: 6
+    repeat: { days: 35, next: 6 }
+  - id: zweiter-standort
+    title: Zweiten Standort für den Notfall vorbereiten
+    project: 3.0 Plattform
+    labels: [Datensicherung, Kosten]
+    description: Fällt ein Rechenzentrum aus, soll 3.0 innerhalb von vier Stunden am zweiten Standort laufen. Zuerst brauchen wir eine Schätzung der Kosten.
+    created: -21
+  - id: testumgebungen-nachts
+    title: Testumgebungen nachts abschalten
+    project: Regelbetrieb
+    priority: LOW
+    labels: [Kosten]
+    creator: ines.carvalho
+    description: Fünf Umgebungen laufen rund um die Uhr, obwohl sie nachts und am Wochenende niemand nutzt. Erwartete Ersparnis sind etwa 40 Prozent ihrer Kosten.
+    created: -13
+
+  # Vorbereitung
+  - id: auslieferung-beta-3
+    title: Auslieferung der Beta 3 vorbereiten
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: |
+      Die Beta 3 bringt eine größere Schemaänderung mit. Deshalb spielen wir den Ablauf vorher mit den Daten der Pilotkunden durch.
+
+      **Zeitplan am Tag der Auslieferung**
+      1. Sicherung und Prüfung der Sicherung
+      2. Schemaänderung, etwa zwölf Minuten
+      3. Neue Version für einen Pilotkunden, danach für alle
+      4. Zwei Stunden erhöhte Aufmerksamkeit
+    created: -9
+    due: 4
+    estimate: 720
+    checklist:
+      - Ablauf und Rückweg beschreiben
+      - Probelauf mit Daten der Pilotkunden
+      - Pilotkunden informieren
+      - Zweite Person einteilen
+    checked: 2
+    flow: [[-4, Vorbereitung]]
+    comments:
+      - by: birgit.neumann
+        on: -2
+        text: Der Probelauf dauerte elf Minuten, der Rückweg sechs. Beides passt in das Zeitfenster.
+    time:
+      - { on: -3, minutes: 240, note: Ablauf und Rückweg }
+      - { on: -2, minutes: 180, note: Probelauf }
+  - id: ueberwachung-regeln
+    title: Überwachung für Automatisierungen einrichten
+    project: 3.0 Automatisierung
+    labels: [Überwachung]
+    assignee: stefan.ullrich
+    description: Gemessen werden Rückstau, Dauer und Fehler je Regel. Ein Alarm kommt, wenn Folgeaufgaben mehr als fünf Minuten zu spät entstehen.
+    created: -12
+    due: 7
+    flow: [[-5, Vorbereitung]]
+  - id: datenbank-hauptversion
+    title: Datenbank auf die nächste Hauptversion bringen
+    project: 3.0 Plattform
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Die neue Hauptversion beschleunigt große Auswertungen spürbar. Der Wechsel muss vor dem Release Candidate abgeschlossen sein.
+    created: -18
+    due: 14
+    flow: [[-6, Vorbereitung]]
+    comments:
+      - by: ines.carvalho
+        on: -4
+        text: Im Vergleich läuft der Jahresbericht in 9 statt 14 Sekunden. Zwei Erweiterungen müssen wir vorher aktualisieren.
+
+  # Durchführung
+  - id: speicher-probelauf
+    title: Speicher für den dritten Probelauf erweitern
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Der Probelauf mit 1,2 Millionen Kontakten braucht vorübergehend 2 Terabyte. Danach wird der Speicher wieder verkleinert.
+    created: -8
+    due: 1
+    checklist:
+      - Speicher bestellen
+      - Umgebung erweitern
+      - Geschwindigkeit messen
+      - Rückbau nach dem Probelauf eintragen
+    checked: 3
+    flow: [[-7, Vorbereitung], [-3, Durchführung]]
+  - id: zugriffe-produktion
+    title: Zugriffe auf die Produktion neu ordnen
+    project: Regelbetrieb
+    priority: HIGH
+    labels: [Sicherheit]
+    assignee: markus.ziegler
+    description: Dauerhafte Zugriffe entfallen. Wer in die Produktion muss, beantragt den Zugang für höchstens vier Stunden und begründet ihn.
+    created: -24
+    due: 2
+    flow: [[-9, Vorbereitung], [-4, Durchführung]]
+    blocked:
+      - { from: -1, reason: Freigabe der Informationssicherheit steht noch aus }
+    comments:
+      - by: markus.ziegler
+        on: -1
+        text: Das Antragsverfahren läuft in der Testumgebung. Für die Produktion fehlt die Freigabe, der Termin dafür ist angefragt.
+  - id: protokolle-zentral
+    title: Protokolle an einer Stelle auswerten
+    project: 3.0 Plattform
+    labels: [Überwachung]
+    assignee: stefan.ullrich
+    description: Alle Dienste schreiben in denselben Speicher. Über die Vorgangsnummer lässt sich ein Fehler von der Oberfläche bis zur Datenbank verfolgen.
+    created: -22
+    due: 3
+    flow: [[-11, Vorbereitung], [-6, Durchführung]]
+    time:
+      - { on: -8, minutes: 300, note: Oberfläche und Anwendung angebunden }
+      - { on: -5, minutes: 330, note: Suchdienst angebunden }
+
+  # Beobachtung
+  - id: auslieferung-284
+    title: Version 2.8.4 ausliefern und beobachten
+    project: Version 2.x
+    priority: HIGH
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Die Ausgabe enthält sechs Korrekturen aus der Wartung. Seit der Auslieferung ist die Fehlerrate unverändert niedrig.
+    created: -10
+    due: 1
+    flow: [[-8, Vorbereitung], [-4, Durchführung], [-3, Beobachtung]]
+    comments:
+      - by: birgit.neumann
+        on: -3
+        text: Um 6 Uhr ausgeliefert, keine Unterbrechung. Wir beobachten noch bis zum Monatsabschluss von Talwerk Energie.
+  - id: zwischenspeicher-umzug
+    title: Zwischenspeicher auf neue Server umziehen
+    project: 3.0 Plattform
+    labels: [Plattform, Kosten]
+    assignee: ines.carvalho
+    description: Die neuen Server sind schneller und kosten ein Fünftel weniger. Der Umzug lief Dienst für Dienst.
+    created: -21
+    flow: [[-12, Vorbereitung], [-8, Durchführung], [-4, Beobachtung]]
+  - id: alarmschwellen
+    title: Neue Schwellen für Alarme erproben
+    project: Regelbetrieb
+    labels: [Überwachung]
+    assignee: stefan.ullrich
+    description: Im letzten Monat kamen 58 Alarme, aber nur neun waren wichtig. Die neuen Schwellen sollen die Zahl halbieren, ohne etwas zu übersehen.
+    created: -25
+    flow: [[-14, Vorbereitung], [-10, Durchführung], [-6, Beobachtung]]
+    comments:
+      - by: stefan.ullrich
+        on: -2
+        text: Bisher elf Alarme in vier Tagen, davon drei unnötige. Die Schwelle für den Speicher stelle ich noch etwas höher.
+
+  # Abgeschlossen
+  - id: mailzustellung-beta
+    title: Zustellung von E-Mails aus der Beta absichern
+    project: Beta 3.0
+    labels: [Plattform]
+    assignee: stefan.ullrich
+    description: E-Mails aus der Beta landeten bei zwei Pilotkunden im Spam. Absender und Domäne sind jetzt vollständig bestätigt.
+    created: -14
+    flow: [[-13, Vorbereitung], [-11, Durchführung], [-10, Beobachtung], [-7, Abgeschlossen]]
+  - id: auslieferung-beta-2
+    title: Beta 2 ausliefern
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Alle drei Pilotkunden arbeiten mit der Beta 2. Die Auslieferung dauerte 18 Minuten und verlief ohne Unterbrechung.
+    created: -20
+    flow: [[-16, Vorbereitung], [-12, Durchführung], [-11, Beobachtung], [-9, Abgeschlossen]]
+  - id: wiederherstellung-letzter-lauf
+    title: Wiederherstellung der Datensicherung testen
+    project: Regelbetrieb
+    priority: HIGH
+    labels: [Datensicherung]
+    creator: Automation
+    assignee: ines.carvalho
+    description: Die Sicherung der Produktion ließ sich vollständig einspielen. Das Protokoll hängt an.
+    created: -13
+    checklist:
+      - Sicherung der letzten Nacht einspielen
+      - Zahl der Datensätze vergleichen
+      - Dauer messen
+      - Protokoll anhängen
+    flow: [[-12, Vorbereitung], [-11, Durchführung], [-11, Beobachtung], [-10, Abgeschlossen]]
+    attachments:
+      - name: protokoll-wiederherstellung.txt
+        on: -11
+        content: |
+          Wiederherstellungstest Produktion 2.8
+          Umgebung       eigene Testumgebung ohne Zugang von außen
+          Sicherung      letzte Nacht, 412 GB
+          Einspielen     1 h 52 min
+          Prüfung        18 min
+
+          Tabelle              Sicherung     Wiederhergestellt
+          Kontakte             8.214.553     8.214.553
+          Aktivitäten         61.027.118    61.027.118
+          Verkaufschancen      1.309.442     1.309.442
+
+          Ergebnis       bestanden
+          Ziel           unter 4 h, erreicht
+  - id: zertifikate-letzter-lauf
+    title: Zertifikate und Zugangsschlüssel prüfen
+    project: Regelbetrieb
+    labels: [Sicherheit]
+    creator: Automation
+    assignee: stefan.ullrich
+    description: Zwei Zertifikate sind erneuert, vier alte Schlüssel gelöscht.
+    created: -19
+    flow: [[-18, Vorbereitung], [-18, Durchführung], [-18, Beobachtung], [-15, Abgeschlossen]]
+  - id: suchdienst-beta
+    title: Suchdienst für die Beta bereitstellen
+    project: 3.0 Suche
+    priority: HIGH
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Drei Server teilen sich die Last. Fällt einer aus, antwortet die Suche weiterhin ohne spürbare Verzögerung.
+    created: -34
+    flow: [[-29, Vorbereitung], [-25, Durchführung], [-22, Beobachtung], [-19, Abgeschlossen]]
+  - id: auslieferung-283
+    title: Version 2.8.3 ausliefern
+    project: Version 2.x
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Fünf Korrekturen sind ausgeliefert, darunter der Abmeldelink in Kampagnen.
+    created: -36
+    flow: [[-34, Vorbereitung], [-31, Durchführung], [-30, Beobachtung], [-27, Abgeschlossen]]
+  - id: auslieferung-beta-1
+    title: Beta 1 ausliefern
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Breitfeld Maschinenbau arbeitet als erster Pilotkunde mit 3.0. Die Umgebung ist von der Produktion vollständig getrennt.
+    created: -40
+    flow: [[-36, Vorbereitung], [-31, Durchführung], [-30, Beobachtung], [-28, Abgeschlossen]]
+    comments:
+      - by: birgit.neumann
+        on: -28
+        text: Danke an alle. Ein Punkt für das nächste Mal. Die Pilotkunden sollten den Termin eine Woche früher erfahren.
+  - id: umgebung-probelaeufe
+    title: Umgebung für Probeläufe der Datenumstellung
+    project: 3.0 Datenumstellung
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Die Umgebung entsteht auf Knopfdruck und verschwindet nach sieben Tagen. Personenbezogene Daten werden beim Einspielen unkenntlich gemacht.
+    created: -45
+    flow: [[-42, Vorbereitung], [-38, Durchführung], [-35, Beobachtung], [-32, Abgeschlossen]]
+  - id: schwachstellensuche
+    title: Regelmäßige Suche nach Schwachstellen einrichten
+    project: Regelbetrieb
+    labels: [Sicherheit]
+    assignee: stefan.ullrich
+    description: Jede Nacht werden Server und Pakete geprüft. Kritische Funde erzeugen sofort eine Meldung.
+    created: -50
+    flow: [[-46, Vorbereitung], [-42, Durchführung], [-39, Beobachtung], [-36, Abgeschlossen]]
+  - id: statusseite
+    title: Statusseite für Kunden in Betrieb nehmen
+    project: Regelbetrieb
+    labels: [Überwachung]
+    assignee: stefan.ullrich
+    description: Kunden sehen Störungen und geplante Wartungen auf einer eigenen Seite. Sie läuft getrennt vom CRM und bleibt bei einem Ausfall erreichbar.
+    created: -54
+    flow: [[-50, Vorbereitung], [-46, Durchführung], [-43, Beobachtung], [-40, Abgeschlossen]]
+  - id: umgebung-pilotkunden
+    title: Eigene Umgebung für Pilotkunden
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Die Umgebung verarbeitet echte Daten und ist deshalb genauso geschützt wie die Produktion.
+    created: -58
+    flow: [[-55, Vorbereitung], [-50, Durchführung], [-47, Beobachtung], [-44, Abgeschlossen]]
+  - id: zugangsdaten-verwaltung
+    title: Zugangsdaten zentral verwalten
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Sicherheit]
+    assignee: markus.ziegler
+    description: Passwörter und Schlüssel stehen nicht mehr in Konfigurationsdateien. Dienste holen sie beim Start und erneuern sie automatisch.
+    created: -64
+    flow: [[-60, Vorbereitung], [-55, Durchführung], [-52, Beobachtung], [-49, Abgeschlossen]]
+  - id: auslieferung-ohne-ausfall
+    title: Auslieferung ohne Unterbrechung erproben
+    project: 3.0 Plattform
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Alte und neue Version laufen kurz nebeneinander. In drei Probeläufen hat keine einzige Anfrage einen Fehler erhalten.
+    created: -67
+    flow: [[-63, Vorbereitung], [-59, Durchführung], [-56, Beobachtung], [-53, Abgeschlossen]]
+  - id: ueberwachung-3
+    title: Überwachung für 3.0 aufbauen
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Überwachung]
+    assignee: stefan.ullrich
+    description: Vier Werte stehen im Mittelpunkt. Antwortzeit, Fehlerrate, Auslastung und Rückstau.
+    created: -73
+    flow: [[-69, Vorbereitung], [-64, Durchführung], [-61, Beobachtung], [-58, Abgeschlossen]]
+  - id: sicherungen-verschluesseln
+    title: Datensicherungen verschlüsseln
+    project: Regelbetrieb
+    labels: [Datensicherung, Sicherheit]
+    assignee: ines.carvalho
+    description: Sicherungen sind mit einem eigenen Schlüssel geschützt, der getrennt aufbewahrt wird. Zwei Personen können ihn gemeinsam wiederherstellen.
+    created: -77
+    flow: [[-73, Vorbereitung], [-69, Durchführung], [-66, Beobachtung], [-63, Abgeschlossen]]
+  - id: netze-trennen
+    title: Netze für Test und Produktion trennen
+    project: 3.0 Plattform
+    labels: [Sicherheit, Plattform]
+    assignee: markus.ziegler
+    description: Aus einer Testumgebung führt kein Weg mehr in die Produktion. Ausnahmen gibt es nicht.
+    created: -82
+    flow: [[-78, Vorbereitung], [-74, Durchführung], [-71, Beobachtung], [-68, Abgeschlossen]]
+  - id: container-basis
+    title: Einheitliche Basis für alle Container
+    project: 3.0 Plattform
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Alle Dienste bauen auf demselben kleinen Abbild auf. Sicherheitsupdates gelten dadurch überall mit einem Schritt.
+    created: -85
+    flow: [[-81, Vorbereitung], [-77, Durchführung], [-75, Beobachtung], [-72, Abgeschlossen]]
+  - id: auslieferung-282
+    title: Version 2.8.2 ausliefern
+    project: Version 2.x
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Die Sammelkorrektur ist ausgeliefert. Zwei Kunden mit eigener Installation haben das Update selbst eingespielt.
+    created: -88
+    flow: [[-85, Vorbereitung], [-82, Durchführung], [-81, Beobachtung], [-78, Abgeschlossen]]
+  - id: auslieferung-automatisch
+    title: Automatische Auslieferung für 3.0 einrichten
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Jede geprüfte Änderung erreicht die Testumgebung nach zwölf Minuten. Für alle weiteren Umgebungen genügt eine Freigabe.
+    created: -90
+    flow: [[-86, Vorbereitung], [-82, Durchführung], [-79, Beobachtung], [-77, Abgeschlossen]]
+  - id: kostenuebersicht
+    title: Kosten der Umgebungen aufschlüsseln
+    project: Regelbetrieb
+    priority: LOW
+    labels: [Kosten]
+    assignee: markus.ziegler
+    description: Die Übersicht zeigt Kosten je Umgebung und Dienst. Größter Posten sind die Testumgebungen und nicht die Produktion.
+    created: -94
+    flow: [[-91, Vorbereitung], [-88, Durchführung], [-86, Beobachtung], [-83, Abgeschlossen]]
+  - id: betriebshandbuch
+    title: Betriebshandbuch für 3.0 anlegen
+    project: 3.0 Plattform
+    labels: [Plattform]
+    assignee: stefan.ullrich
+    description: Für jeden Alarm gibt es eine Anleitung mit Ursache, Prüfung und Behebung. Neue Alarme ohne Anleitung sind nicht erlaubt.
+    created: -98
+    flow: [[-95, Vorbereitung], [-91, Durchführung], [-89, Beobachtung], [-87, Abgeschlossen]]
+  - id: umgebungen-als-code
+    title: Umgebungen als Code beschreiben
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Eine neue Umgebung entsteht in 20 Minuten statt in zwei Tagen. Jede Änderung ist nachvollziehbar und wird geprüft.
+    created: -103
+    flow: [[-100, Vorbereitung], [-96, Durchführung], [-93, Beobachtung], [-91, Abgeschlossen]]
+  - id: testumgebung-3
+    title: Erste Testumgebung für 3.0 bereitstellen
+    project: 3.0 Plattform
+    priority: HIGH
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Frontend und Backend haben eine gemeinsame Umgebung, die jede Nacht mit frischen Testdaten startet.
+    created: -106
+    flow: [[-104, Vorbereitung], [-100, Durchführung], [-98, Beobachtung], [-96, Abgeschlossen]]
+  - id: auslieferung-281
+    title: Version 2.8.1 ausliefern
+    project: Version 2.x
+    priority: HIGH
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Die drei Abweichungen aus der Abnahme von 2.8 sind behoben und ausgeliefert.
+    created: -109
+    flow: [[-107, Vorbereitung], [-104, Durchführung], [-103, Beobachtung], [-100, Abgeschlossen]]
+  - id: standort-3
+    title: Standort der Server für 3.0 festlegen
+    project: 3.0 Plattform
+    labels: [Plattform, Kosten]
+    assignee: markus.ziegler
+    description: Alle Daten bleiben in Deutschland. Drei Anbieter wurden nach Kosten, Zertifizierung und Abstand der Rechenzentren verglichen.
+    created: -117
+    flow: [[-114, Vorbereitung], [-109, Durchführung], [-107, Beobachtung], [-105, Abgeschlossen]]
+  - id: dateispeicher-28
+    title: Engpass beim Dateispeicher beheben
+    project: Version 2.x
+    priority: HIGH
+    labels: [Plattform]
+    assignee: ines.carvalho
+    description: Der Speicher war zu 94 Prozent belegt. Er ist vergrößert und meldet sich künftig ab 80 Prozent.
+    created: -116
+    flow: [[-116, Vorbereitung], [-115, Durchführung], [-114, Beobachtung], [-110, Abgeschlossen]]
+  - id: auslieferung-28
+    title: Version 2.8 ausliefern
+    project: Version 2.x
+    priority: HIGH
+    labels: [Auslieferung]
+    assignee: birgit.neumann
+    description: Version 2.8 läuft bei allen Kunden. Die Auslieferung war nach 70 Minuten abgeschlossen.
+    created: -126
+    flow: [[-122, Vorbereitung], [-116, Durchführung], [-115, Beobachtung], [-112, Abgeschlossen]]
+  - id: rueckweg-28
+    title: Rückweg für die Auslieferung von 2.8 testen
+    project: Version 2.x
+    priority: HIGH
+    labels: [Auslieferung, Datensicherung]
+    assignee: stefan.ullrich
+    description: Der Weg zurück auf 2.7 dauert 25 Minuten und verliert keine Daten, solange er am selben Tag beginnt.
+    created: -127
+    flow: [[-125, Vorbereitung], [-121, Durchführung], [-120, Beobachtung], [-118, Abgeschlossen]]
+  - id: wartungsfenster-28
+    title: Wartungsfenster für 2.8 mit Kunden abstimmen
+    project: Version 2.x
+    labels: [Auslieferung]
+    assignee: markus.ziegler
+    description: Alle Kunden sind informiert. Zwei Kunden mit Schichtbetrieb erhalten ein eigenes Zeitfenster.
+    created: -129
+    flow: [[-127, Vorbereitung], [-124, Durchführung], [-122, Beobachtung], [-119, Abgeschlossen]]

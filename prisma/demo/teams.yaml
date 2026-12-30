@@ -1,0 +1,44 @@
+# Alle Personen sind erfunden. "job" erscheint nur in den Dateien mit den Zugangsdaten.
+- id: strategie
+  title: Strategie
+  people:
+    - { firstName: Katharina, lastName: Vogt, username: katharina.vogt, job: Leitung Strategie }
+    - { firstName: Henrik, lastName: Paulsen, username: henrik.paulsen, job: Markt und Preise }
+    - { firstName: Miriam, lastName: Adler, username: miriam.adler, job: Kundenforschung }
+    - { firstName: Tobias, lastName: Lindner, username: tobias.lindner, job: Portfolio und Partner }
+
+- id: umsetzung
+  title: Umsetzung
+  people:
+    - { firstName: Sabine, lastName: Krüger, username: sabine.krueger, job: Leitung Umsetzung }
+    - { firstName: Oliver, lastName: Brandt, username: oliver.brandt, job: Fachkonzept Vertrieb }
+    - { firstName: Nadine, lastName: Weiß, username: nadine.weiss, job: Fachkonzept Service }
+    - { firstName: Emre, lastName: Yildiz, username: emre.yildiz, job: Pilotkunden und Abnahme }
+    - { firstName: Claudia, lastName: Reimann, username: claudia.reimann, job: Schulung }
+
+- id: frontend
+  title: Frontend
+  people:
+    - { firstName: Jonas, lastName: Reuter, username: jonas.reuter, job: Leitung Frontend }
+    - { firstName: Lea, lastName: Hoffmann, username: lea.hoffmann, job: Entwicklung }
+    - { firstName: Daniel, lastName: Okafor, username: daniel.okafor, job: Entwicklung }
+    - { firstName: Svenja, lastName: Petersen, username: svenja.petersen, job: Designsystem und Barrierefreiheit }
+    - { firstName: Mateusz, lastName: Nowak, username: mateusz.nowak, job: Mobile Oberfläche }
+
+- id: backend
+  title: Backend
+  people:
+    - { firstName: Andreas, lastName: Falk, username: andreas.falk, job: Leitung Backend und Architektur }
+    - { firstName: Priya, lastName: Raman, username: priya.raman, job: Schnittstellen }
+    - { firstName: Florian, lastName: Seidel, username: florian.seidel, job: Daten und Umstellung }
+    - { firstName: Julia, lastName: Wendt, username: julia.wendt, job: Automatisierung }
+    - { firstName: Karim, lastName: Haddad, username: karim.haddad, job: Suche und Auswertungen }
+    - { firstName: Theresa, lastName: Böhm, username: theresa.boehm, job: Sicherheit und Berechtigungen }
+
+- id: betrieb
+  title: Betrieb
+  people:
+    - { firstName: Markus, lastName: Ziegler, username: markus.ziegler, job: Leitung Betrieb }
+    - { firstName: Ines, lastName: Carvalho, username: ines.carvalho, job: Plattform und Datenbanken }
+    - { firstName: Stefan, lastName: Ullrich, username: stefan.ullrich, job: Überwachung und Bereitschaft }
+    - { firstName: Birgit, lastName: Neumann, username: birgit.neumann, job: Auslieferung und Wartung }

@@ -1,0 +1,100 @@
+# Ideen ohne Board. Alle angemeldeten Personen sehen sie in der Aufgabenliste.
+- id: sprachnotizen
+  title: Sprachnotizen nach einem Termin in Text umwandeln
+  project: Nach 3.0
+  creator: emre.yildiz
+  description: Außendienstler diktieren lieber, als zu tippen. Der Text soll danach dem richtigen Kontakt zugeordnet sein.
+  created: -7
+  comments:
+    - by: miriam.adler
+      on: -5
+      text: In den Interviews kam das viermal vor. Ich nehme es in die nächste Befragung auf.
+- id: karte-besuche
+  title: Besuche auf einer Landkarte planen
+  project: Nach 3.0
+  creator: oliver.brandt
+  description: Eine Karte zeigt offene Verkaufschancen in der Nähe des nächsten Termins. So lassen sich Fahrten zusammenlegen.
+  created: -11
+- id: visitenkarten
+  title: Visitenkarten mit der Kamera erfassen
+  project: Nach 3.0
+  priority: LOW
+  creator: mateusz.nowak
+  description: Name, Firma und Telefonnummer werden erkannt und als Vorschlag für einen neuen Kontakt angezeigt.
+  created: -19
+- id: telefonanlage
+  title: Anrufe aus der Telefonanlage automatisch erfassen
+  project: Nach 3.0
+  creator: nadine.weiss
+  description: Eingehende Anrufe öffnen die passende Kontaktakte. Nach dem Gespräch genügt eine kurze Notiz.
+  created: -24
+- id: messenger
+  title: Nachrichten aus Messengern in die Zeitleiste übernehmen
+  project: Nach 3.0
+  creator: tobias.lindner
+  description: Viele Kunden schreiben inzwischen über Messenger. Rechtliche Fragen und der Aufwand für die Anbindung sind offen.
+  created: -28
+- id: elektronische-unterschrift
+  title: Angebote elektronisch unterschreiben lassen
+  project: Nach 3.0
+  priority: HIGH
+  creator: oliver.brandt
+  description: Zwischen Angebot und Auftrag vergehen im Schnitt elf Tage. Eine Unterschrift am Bildschirm könnte zwei bis drei davon sparen.
+  created: -33
+  comments:
+    - by: henrik.paulsen
+      on: -30
+      text: Drei Wettbewerber bieten das als Zusatzpaket an. Das passt gut zu den Überlegungen für die neuen Preise.
+- id: tastenkuerzel
+  title: Tastenkürzel für häufige Aktionen
+  project: Nach 3.0
+  priority: LOW
+  creator: svenja.petersen
+  description: Neue Aktivität, nächster Kontakt und Suche sollen ohne Maus erreichbar sein. Eine Übersicht zeigt alle Kürzel.
+  created: -36
+- id: testdaten-bibliothek
+  title: Beispieldaten für Vorführungen bereitstellen
+  project: Einführung 3.0
+  creator: claudia.reimann
+  description: Vertrieb und Schulung bauen ihre Vorführungen jedes Mal neu auf. Ein fertiger Bestand mit einer kleinen Geschichte würde helfen.
+  created: -40
+- id: energieverbrauch
+  title: Energieverbrauch der Server auswerten
+  project: Regelbetrieb
+  priority: LOW
+  creator: ines.carvalho
+  description: Zwei Kunden fragen für ihren Nachhaltigkeitsbericht nach dem Verbrauch. Zu prüfen ist, welche Zahlen der Anbieter liefert.
+  created: -44
+- id: spracheinstellung-kunde
+  title: Angebote in der Sprache des Kunden erstellen
+  project: Nach 3.0
+  creator: nadine.weiss
+  description: Die Sprache steht am Kontakt und gilt für Angebote, Erinnerungen und E-Mails. Vorlagen brauchen dafür Übersetzungen.
+  created: -47
+- id: gesichtserkennung
+  title: Kontaktfotos automatisch Personen zuordnen
+  project: Nach 3.0
+  priority: LOW
+  creator: mateusz.nowak
+  description: Beim Hochladen eines Gruppenfotos erkennt das System bekannte Personen und schlägt eine Zuordnung vor.
+  created: -52
+  cancelled: -46
+  comments:
+    - by: theresa.boehm
+      on: -49
+      text: Das wären biometrische Daten. Ohne ausdrückliche Einwilligung aller Personen auf dem Bild geht das nicht.
+    - by: mateusz.nowak
+      on: -46
+      text: Überzeugt. Der Nutzen rechtfertigt das nicht, ich ziehe die Idee zurück.
+- id: eigene-desktop-app
+  title: Eigene Anwendung für Windows und macOS
+  project: Nach 3.0
+  priority: LOW
+  creator: daniel.okafor
+  description: Eine installierte Anwendung könnte Benachrichtigungen zuverlässiger anzeigen als der Browser.
+  created: -60
+  cancelled: -51
+  comments:
+    - by: tobias.lindner
+      on: -52
+      text: Mit der Entscheidung für die Web-App ist das erledigt. Benachrichtigungen kann inzwischen auch der Browser.

@@ -1,0 +1,397 @@
+title: CRM 3.0 – Release
+owner: sabine.krueger
+managers: [andreas.falk]
+teams: { strategie: EDITOR, umsetzung: EDITOR, frontend: EDITOR, backend: EDITOR, betrieb: EDITOR }
+favorites: [strategie, umsetzung, frontend, backend, betrieb]
+sleDays: 60
+definitionOfDone: |-
+  • Alle beteiligten Teams haben ihre Karten abgeschlossen.
+  • Die Umsetzung hat die Abnahme bestätigt.
+  • Der Betrieb kennt Ablauf und Rückweg.
+columns:
+  - title: Geplant
+    category: TODO
+    entryPolicy: Beteiligte Teams und Zieltermin sind genannt.
+  - title: In Arbeit
+    category: IN_PROGRESS
+    wipLimit: 5
+  - title: Integration
+    category: IN_PROGRESS
+    entryPolicy: Frontend und Backend laufen gemeinsam in der Testumgebung.
+  - title: Abnahme
+    category: IN_PROGRESS
+    waiting: true
+    entryPolicy: Die Funktion ist bei mindestens einem Pilotkunden verfügbar.
+  - title: Ausgeliefert
+    category: DONE
+    allowedFrom: [Abnahme]
+    requireReady: true
+labels:
+  Meilenstein: VIOLET
+  Thema: BLUE
+  Risiko: ROSE
+rules:
+  - { trigger: BLOCKED, action: PRIORITY, value: HIGH }
+views:
+  - { title: Blockierte Themen, by: sabine.krueger, filters: { due: blocked } }
+  - { title: Meilensteine, by: katharina.vogt, filters: { label: Meilenstein } }
+  - { title: Nach Zuständigkeit, by: andreas.falk, filters: { lane: assignee } }
+
+tasks:
+  # Geplant
+  - id: sicherheitspruefung
+    title: Externe Sicherheitsprüfung durchführen
+    project: Version 3.0
+    priority: HIGH
+    labels: [Risiko]
+    creator: andreas.falk
+    assignee: theresa.boehm
+    description: |
+      Ein externes Unternehmen prüft Anmeldung, Rechte und Schnittstellen. Kritische Funde müssen vor dem Release Candidate behoben sein.
+
+      Voraussetzung ist das neue Rollenmodell aus {{kan:backend/rollen-modell}}.
+    created: -24
+    planned: 12
+    due: 22
+    checklist:
+      - Prüfunternehmen beauftragen
+      - Umfang und Zugänge abstimmen
+      - Prüfung begleiten
+      - Funde beheben und nachprüfen lassen
+    checked: 1
+    depends: [berechtigungen]
+    blocked:
+      - { from: -4, reason: Das Prüfunternehmen hat noch keinen Termin bestätigt }
+    comments:
+      - by: theresa.boehm
+        on: -4
+        text: Zugesagt war eine Bestätigung bis gestern. Ich frage parallel bei einem zweiten Anbieter an.
+      - by: sabine.krueger
+        on: -3
+        text: Ohne Termin bis nächste Woche verschiebt sich der Release Candidate. Bitte früh melden, @theresa.boehm.
+  - id: lasttest
+    title: Lasttest mit dem Bestand eines großen Kunden
+    project: Version 3.0
+    priority: HIGH
+    labels: [Risiko]
+    creator: andreas.falk
+    assignee: markus.ziegler
+    people: [karim.haddad]
+    description: |
+      Simuliert werden 400 gleichzeitige Anwender mit dem Bestand von Talwerk Energie. 95 von 100 Anfragen sollen in unter 800 Millisekunden beantwortet sein.
+
+      Die Umgebung entsteht in {{kan:betrieb/lasttest-umgebung}}.
+    created: -18
+    planned: 9
+    due: 16
+    depends: [datenumstellung]
+  - id: release-candidate
+    title: Release Candidate ausliefern
+    project: Version 3.0
+    priority: HIGH
+    labels: [Meilenstein]
+    assignee: birgit.neumann
+    description: Ab hier ändern sich nur noch Fehler. Alle drei Pilotkunden arbeiten eine Woche lang ausschließlich mit dem Release Candidate.
+    created: -40
+    planned: 30
+    due: 40
+    depends: [beta-3, lasttest, sicherheitspruefung]
+  - id: umstieg-bestandskunden
+    title: Umstieg der Bestandskunden in Wellen planen
+    project: Einführung 3.0
+    labels: [Thema]
+    assignee: emre.yildiz
+    people: [tobias.lindner]
+    description: |
+      Zuerst wechseln Kunden mit wenigen eigenen Feldern, große Kunden folgen ab der dritten Welle.
+
+      | Welle | Kunden | Beginn |
+      |---|---|---|
+      | 1 | 10 kleine Kunden | zwei Wochen nach dem Start |
+      | 2 | 60 mittlere Kunden | sechs Wochen nach dem Start |
+      | 3 | alle übrigen | nach Freigabe durch die Umsetzung |
+    created: -16
+    due: 45
+    comments:
+      - by: tobias.lindner
+        on: -8
+        text: Für die zweite Welle brauchen wir zwei Partner, die Einführungen selbständig übernehmen.
+  - id: ankuendigung
+    title: Ankündigung von Version 3.0 abstimmen
+    project: Einführung 3.0
+    labels: [Thema]
+    assignee: katharina.vogt
+    people: [claudia.reimann]
+    description: Bestandskunden erfahren den Termin sechs Wochen vorher. Die Nachricht nennt Nutzen, Ablauf des Umstiegs und das Pflegeende von 2.x.
+    created: -11
+    due: 30
+  - id: version-3
+    title: Version 3.0 ausliefern
+    project: Version 3.0
+    priority: HIGH
+    labels: [Meilenstein]
+    description: Version 3.0 steht allen Neukunden offen. Bestandskunden wechseln danach in Wellen.
+    created: -75
+    due: 60
+    depends: [release-candidate, umstieg-bestandskunden, ankuendigung]
+
+  # In Arbeit
+  - id: beta-3
+    title: Beta 3 ausliefern
+    project: Version 3.0
+    priority: HIGH
+    labels: [Meilenstein]
+    assignee: birgit.neumann
+    watchers: [katharina.vogt, sabine.krueger]
+    description: |
+      Beta 3 enthält Regeln für Folgeaufgaben, eigene Rollen und den Import mit Zuordnung der Felder. Den Ablauf der Auslieferung führt {{kan:betrieb/auslieferung-beta-3}}.
+
+      **Kommt nur mit, wenn rechtzeitig fertig**
+      - Umsatzprognose
+      - Rechte auf einzelne Felder
+    created: -26
+    due: 5
+    checklist:
+      - Umfang bestätigt
+      - Ablauf der Auslieferung geprobt
+      - Bekannte Fehler zusammengestellt
+      - Pilotkunden informiert
+    checked: 2
+    flow: [[-9, In Arbeit]]
+    comments:
+      - by: sabine.krueger
+        on: -4
+        text: Der Umfang ist beschlossen. Rollen und Automatisierung sind Pflicht, die Prognose nicht.
+      - by: birgit.neumann
+        on: -2
+        text: Letzter Zeitpunkt für neue Funktionen ist zwei Arbeitstage vor der Auslieferung.
+      - by: julia.wendt
+        on: -1
+        text: Die Automatisierung schafft es. Die zeitgesteuerten Regeln kommen erst danach.
+  - id: automatisierung
+    title: "Automatisierung: Regeln für Folgeaufgaben"
+    project: Version 3.0
+    priority: HIGH
+    labels: [Thema]
+    assignee: julia.wendt
+    people: [lea.hoffmann, oliver.brandt]
+    description: |
+      Anwender legen Regeln selbst an, das System erledigt die Folgeaufgaben.
+
+      - Fachkonzept {{kan:umsetzung/fk-regeln}}
+      - Editor {{kan:frontend/regeln-editor}}
+      - Ausführung {{kan:backend/regeln-ausfuehrung}}
+      - Überwachung {{kan:betrieb/ueberwachung-regeln}}
+    created: -38
+    due: 3
+    parent: beta-3
+    flow: [[-18, In Arbeit]]
+    comments:
+      - by: lea.hoffmann
+        on: -2
+        text: Editor und Ausführung sprechen seit heute miteinander. Es fehlt noch der Testlauf mit Trefferliste.
+  - id: umsatzprognose
+    title: "Auswertungen: Umsatzprognose aus der Pipeline"
+    project: Version 3.0
+    priority: HIGH
+    labels: [Thema, Risiko]
+    assignee: karim.haddad
+    people: [nadine.weiss, daniel.okafor]
+    description: |
+      Die Prognose zeigt je Monat sichere, wahrscheinliche und mögliche Umsätze. Berechnung und Diagramm sind mit festen Werten fertig.
+
+      Offen ist die fachliche Entscheidung in {{kan:umsetzung/fk-umsatzprognose}}.
+    created: -30
+    due: 5
+    flow: [[-13, In Arbeit]]
+    blocked:
+      - { from: -2, reason: Pilotkunden wünschen gegensätzliche Regeln für die Gewichtung }
+    comments:
+      - by: nadine.weiss
+        on: -1
+        text: Wir entscheiden das in der nächsten Runde mit den Pilotkunden. Für die Beta 3 wird es damit sehr knapp.
+      - by: katharina.vogt
+        on: -1
+        text: Dann bitte ohne Prognose ausliefern. Der Termin geht vor.
+  - id: version-29
+    title: Version 2.9 ausliefern
+    project: Version 2.x
+    priority: HIGH
+    labels: [Meilenstein]
+    assignee: nadine.weiss
+    description: |
+      Version 2.9 ist die letzte Ausgabe der alten Linie. Neu ist vor allem die Vorprüfung für den Umstieg.
+
+      - Vorprüfung {{kan:wartung/umstieg-vorpruefung}}
+      - Hinweis auf den Umstieg {{kan:frontend/hinweis-umstieg}}
+      - Korrekturen aus der Wartung
+    created: -28
+    due: 18
+    checklist:
+      - Umfang festgelegt
+      - Vorprüfung mit drei Kunden erprobt
+      - Hilfetexte angepasst
+      - Termin mit dem Betrieb abgestimmt
+    checked: 1
+    flow: [[-12, In Arbeit]]
+
+  # Integration
+  - id: datenumstellung
+    title: "Datenumstellung: Probelauf von 2.x nach 3.0"
+    project: Version 3.0
+    priority: HIGH
+    labels: [Thema, Risiko]
+    assignee: florian.seidel
+    people: [emre.yildiz, ines.carvalho]
+    description: |
+      Drei Probeläufe mit wachsenden Beständen zeigen, ob die Umstellung vollständig und schnell genug ist.
+
+      | Probelauf | Pilotkunde | Stand |
+      |---|---|---|
+      | 1 | Breitfeld Maschinenbau | abgeschlossen |
+      | 2 | Hollerbach Logistik | elf Abweichungen, alle Ursachen geklärt |
+      | 3 | Bestand von Talwerk Energie | halber Bestand erfolgreich |
+
+      Aktueller Stand in {{kan:backend/umstellung-probelauf-3}} und {{kan:umsetzung/abnahme-datenumstellung}}.
+    created: -62
+    due: 8
+    flow: [[-42, In Arbeit], [-11, Integration]]
+    comments:
+      - by: ines.carvalho
+        on: -3
+        text: Der zusätzliche Speicher ist seit heute verfügbar.
+      - by: florian.seidel
+        on: -1
+        text: Der Lauf mit halbem Bestand war erfolgreich. Der volle Lauf startet, sobald die Umgebung frei ist.
+  - id: berechtigungen
+    title: "Berechtigungen: eigene Rollen und Teams"
+    project: Version 3.0
+    priority: HIGH
+    labels: [Thema]
+    assignee: theresa.boehm
+    people: [lea.hoffmann]
+    description: |
+      Kunden legen eigene Rollen an und vergeben Rechte über Teams. Für die Beta 3 genügen Rollen und Teams, Rechte auf einzelne Felder folgen.
+
+      - Fachkonzept {{kan:umsetzung/fk-rollen}}
+      - Rollenmodell {{kan:backend/rollen-modell}}
+      - Oberfläche {{kan:frontend/rollen-oberflaeche}}
+    created: -45
+    due: 3
+    parent: beta-3
+    flow: [[-29, In Arbeit], [-4, Integration]]
+
+  # Abnahme
+  - id: kontaktakte
+    title: Kontaktakte mit Zeitleiste und Dokumenten
+    project: Version 3.0
+    priority: HIGH
+    labels: [Thema]
+    assignee: jonas.reuter
+    people: [priya.raman, emre.yildiz]
+    description: |
+      Die Kontaktakte bündelt alles, was ein Team über einen Kunden weiß. 21 von 24 Testfällen sind bestanden.
+
+      Der Stand der Abnahme steht in {{kan:umsetzung/abnahme-kontaktakte}}.
+    created: -85
+    due: 3
+    flow: [[-60, In Arbeit], [-32, Integration], [-12, Abnahme]]
+    comments:
+      - by: emre.yildiz
+        on: -3
+        text: Es fehlt nur noch der Filter der Zeitleiste. Er ist seit dieser Woche im Test.
+  - id: pipeline
+    title: Konfigurierbare Vertriebspipeline
+    project: Version 3.0
+    priority: HIGH
+    labels: [Thema]
+    assignee: daniel.okafor
+    people: [julia.wendt, oliver.brandt]
+    description: Jedes Team bildet seine eigenen Phasen ab. Breitfeld und Hollerbach prüfen das gerade mit echten Verkaufschancen, siehe {{kan:umsetzung/abnahme-pipeline}}.
+    created: -78
+    due: 2
+    flow: [[-50, In Arbeit], [-24, Integration], [-6, Abnahme]]
+
+  # Ausgeliefert
+  - id: beta-2
+    title: Beta 2 ausliefern
+    project: Version 3.0
+    priority: HIGH
+    labels: [Meilenstein]
+    assignee: birgit.neumann
+    description: Mit der Beta 2 kommen Suche, Dashboards und zweiter Faktor. Seebrück Versicherung ist als dritter Pilotkunde dabei.
+    created: -48
+    checklist:
+      - Umfang bestätigt
+      - Pilotkunden informiert
+      - Support vorbereitet
+      - Rückweg geprobt
+    depends: [suche, dashboards]
+    flow: [[-27, In Arbeit], [-15, Integration], [-12, Abnahme], [-9, Ausgeliefert]]
+    comments:
+      - by: birgit.neumann
+        on: -9
+        text: Ausgeliefert ohne Unterbrechung. Danke an alle Beteiligten.
+      - by: sabine.krueger
+        on: -8
+        text: Die ersten Rückmeldungen sind gut. Besonders die Suche kommt an.
+  - id: suche
+    title: Globale Suche
+    project: Version 3.0
+    labels: [Thema]
+    assignee: karim.haddad
+    people: [daniel.okafor]
+    description: Ein Suchfeld findet Kontakte, Firmen, Verkaufschancen und Dokumente. Pilotkunden finden damit im Schnitt nach vier Sekunden den richtigen Eintrag.
+    created: -70
+    flow: [[-38, In Arbeit], [-20, Integration], [-14, Abnahme], [-10, Ausgeliefert]]
+  - id: dashboards
+    title: Dashboards mit Standardberichten
+    project: Version 3.0
+    labels: [Thema]
+    assignee: karim.haddad
+    people: [daniel.okafor]
+    description: Acht Standardberichte ersetzen 31 alte. Jede Person stellt sich daraus eine eigene Startseite zusammen.
+    created: -74
+    flow: [[-48, In Arbeit], [-29, Integration], [-17, Abnahme], [-10, Ausgeliefert]]
+  - id: beta-1
+    title: Beta 1 ausliefern
+    project: Version 3.0
+    priority: HIGH
+    labels: [Meilenstein]
+    assignee: birgit.neumann
+    description: Breitfeld Maschinenbau arbeitet als erstes Unternehmen mit 3.0. Enthalten sind Kontaktakte, Pipeline und Import.
+    created: -72
+    checklist:
+      - Umgebung für Pilotkunden bereit
+      - Testfälle durchlaufen
+      - Rückweg geprobt
+    depends: [alpha]
+    flow: [[-44, In Arbeit], [-34, Integration], [-31, Abnahme], [-28, Ausgeliefert]]
+  - id: alpha
+    title: Interne Alpha abschließen
+    project: Version 3.0
+    priority: HIGH
+    labels: [Meilenstein]
+    assignee: andreas.falk
+    people: [jonas.reuter]
+    description: Alle fünf Teams haben vier Wochen lang mit der Alpha gearbeitet. 58 Hinweise sind umgesetzt, zwölf wurden bewusst zurückgestellt.
+    created: -100
+    flow: [[-76, In Arbeit], [-68, Integration], [-50, Abnahme], [-45, Ausgeliefert]]
+    comments:
+      - by: andreas.falk
+        on: -45
+        text: Abgeschlossen. Die größte Erkenntnis war, dass die Suche für die Beta 1 noch zu langsam ist.
+  - id: version-28
+    title: Version 2.8 ausliefern
+    project: Version 2.x
+    priority: HIGH
+    labels: [Meilenstein]
+    assignee: birgit.neumann
+    description: Version 2.8 bringt das Kampagnenmodul und eine überarbeitete Aufgabenliste. Sie ist die Grundlage für den späteren Umstieg.
+    created: -130
+    checklist:
+      - Abnahme abgeschlossen
+      - Wartungsfenster abgestimmt
+      - Rückweg geprobt
+      - Schulungsunterlagen aktualisiert
+    flow: [[-128, In Arbeit], [-120, Integration], [-116, Abnahme], [-112, Ausgeliefert]]

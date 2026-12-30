@@ -1,0 +1,661 @@
+title: CRM Umsetzung
+owner: sabine.krueger
+teams: { umsetzung: EDITOR, strategie: VIEWER, frontend: VIEWER, backend: VIEWER }
+favorites: [umsetzung]
+sleDays: 25
+archiveDays: 60
+definitionOfDone: |-
+  • Das Ergebnis ist mit mindestens einem Pilotkunden oder Fachbereich abgestimmt.
+  • Offene Punkte stehen als eigene Karten auf dem passenden Board.
+  • Die Hilfetexte und Schulungsunterlagen sind angepasst oder eingeplant.
+columns:
+  - title: Anforderungen
+    category: TODO
+    entryPolicy: Das Problem ist aus Sicht der Anwender beschrieben.
+  - title: Fachkonzept
+    category: IN_PROGRESS
+    wipLimit: 5
+    exitPolicy: Ablauf, Regeln und Ausnahmen sind beschrieben. Beispiele liegen vor.
+  - title: Abstimmung
+    category: IN_PROGRESS
+    waiting: true
+    exitPolicy: Entwicklung und Pilotkunden haben zugestimmt.
+  - title: Pilot & Abnahme
+    category: IN_PROGRESS
+    wipLimit: 6
+    entryPolicy: Die Funktion läuft in der Umgebung für Pilotkunden.
+    exitPolicy: Ein Abnahmeprotokoll mit Ergebnis je Testfall liegt vor.
+  - title: Abgeschlossen
+    category: DONE
+labels:
+  Fachkonzept: BLUE
+  Abnahme: GREEN
+  Schulung: AMBER
+  Einführung: VIOLET
+  Klärung: ROSE
+rules:
+  - { trigger: MOVED, column: Pilot & Abnahme, action: LABEL, value: Abnahme }
+views:
+  - { title: Abnahmen, by: emre.yildiz, filters: { label: Abnahme } }
+  - { title: Nach Person, by: sabine.krueger, filters: { lane: assignee } }
+
+tasks:
+  # Anforderungen
+  - id: pilotrunde
+    title: Runde mit den Pilotkunden vorbereiten
+    project: Beta 3.0
+    labels: [Einführung]
+    assignee: emre.yildiz
+    description: Alle zwei Wochen sprechen wir eine Stunde mit den Pilotkunden. Die Karte legt sich für jede Runde neu an.
+    created: -26
+    due: 6
+    repeat: { days: 14, next: 6 }
+    checklist:
+      - Offene Meldungen aus der Beta zusammenstellen
+      - Neuerungen seit der letzten Runde zeigen
+      - Zwei Fragen für die Diskussion auswählen
+      - Ergebnisse an die Teams weitergeben
+  - id: schulung-administration
+    title: Schulung für Administratoren von 3.0 vorbereiten
+    project: Einführung 3.0
+    priority: HIGH
+    labels: [Schulung]
+    assignee: claudia.reimann
+    description: |
+      Administratoren richten mit 3.0 Rollen, Regeln und Pipelines selbst ein. Die Schulung dauert einen halben Tag und nutzt eine Umgebung mit Beispieldaten.
+
+      **Inhalte**
+      1. Rollen und Teams anlegen
+      2. Phasen der Pipeline ändern
+      3. Regeln für Folgeaufgaben erstellen und testen
+      4. Daten importieren und Dubletten prüfen
+    created: -12
+    planned: 6
+    due: 25
+    estimate: 2400
+    checklist:
+      - Übungsaufgaben schreiben
+      - Umgebung mit Beispieldaten bestellen
+      - Probelauf mit dem Support
+      - Termine veröffentlichen
+  - id: fk-dubletten
+    title: "Fachkonzept: Dubletten beim Import zusammenführen"
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Fachkonzept]
+    creator: nadine.weiss
+    description: Beim Import erkennt das System mögliche Dubletten. Festzulegen ist, welcher Wert gewinnt, wenn sich zwei Einträge widersprechen, und wer das entscheiden darf.
+    created: -10
+    due: 14
+    comments:
+      - by: emre.yildiz
+        on: -6
+        text: Bei Hollerbach Logistik gibt es 1.900 Verdachtsfälle. Einzeln prüfen kann das niemand. Wir brauchen eine Vorauswahl nach Ähnlichkeit.
+  - id: umstiegsleitfaden
+    title: Leitfaden für den Umstieg von 2.x auf 3.0 schreiben
+    project: Einführung 3.0
+    priority: HIGH
+    labels: [Einführung, Schulung]
+    assignee: claudia.reimann
+    description: Der Leitfaden begleitet Kunden von der Vorprüfung in 2.9 bis zum ersten Arbeitstag mit 3.0. Er nennt je Schritt Dauer, Zuständigkeit und Rückweg.
+    created: -14
+    planned: 10
+    due: 32
+    estimate: 1920
+  - id: fk-einwilligungen
+    title: "Fachkonzept: Einwilligungen und Löschfristen verwalten"
+    project: 3.0 Kontaktakte
+    labels: [Fachkonzept, Klärung]
+    creator: nadine.weiss
+    description: Kontakte können der Ansprache per E-Mail oder Telefon einzeln zustimmen. Nach Ablauf einer Frist schlägt das System die Löschung vor.
+    created: -21
+    due: 28
+  - id: fk-kalender
+    title: "Fachkonzept: Termine mit dem Kalender abgleichen"
+    project: 3.0 Schnittstellen
+    labels: [Fachkonzept]
+    creator: oliver.brandt
+    description: Termine aus der Kontaktakte sollen im Kalender erscheinen und umgekehrt. Zu klären ist, welche privaten Termine sichtbar werden und wer Änderungen gewinnt.
+    created: -17
+  - id: einfuehrung-breitfeld
+    title: Einführung bei Breitfeld Maschinenbau planen
+    project: Einführung 3.0
+    labels: [Einführung]
+    creator: emre.yildiz
+    description: Breitfeld möchte als erstes Unternehmen produktiv mit 3.0 arbeiten. Geplant sind 85 Anwender an drei Standorten und eine Betreuung vor Ort am ersten Tag.
+    created: -8
+    due: 38
+    fields: { Pilotkunde: Breitfeld Maschinenbau, Anwender: "85" }
+  - id: vorlage-fachkonzept
+    title: "Vorlage: Fachkonzept"
+    project: Vorlagen
+    priority: LOW
+    labels: [Fachkonzept]
+    description: |
+      Kopiere diese Karte für jedes neue Fachkonzept und fülle die Abschnitte aus.
+
+      **Ausgangslage**
+      Wer hat welches Problem?
+
+      **Ablauf**
+      Was passiert Schritt für Schritt?
+
+      **Regeln und Ausnahmen**
+      Was gilt immer, was nur in Sonderfällen?
+
+      **Beispiele**
+      Mindestens zwei Fälle mit echten Zahlen.
+    created: -80
+    template: true
+    checklist:
+      - Ausgangslage mit Beispielen beschreiben
+      - Ablauf und Regeln festlegen
+      - Rechte und Datenschutz prüfen
+      - Mit Frontend und Backend durchsprechen
+      - Testfälle für die Abnahme ableiten
+
+  # Fachkonzept
+  - id: fk-feldrechte
+    title: "Fachkonzept: Rechte auf einzelne Felder"
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Fachkonzept]
+    assignee: oliver.brandt
+    description: |
+      Manche Angaben darf nicht jede Person sehen, zum Beispiel Einkaufspreise oder private Telefonnummern. Je Rolle wird ein Feld angezeigt, gesperrt oder ganz verborgen.
+
+      **Regeln**
+      - Ohne Angabe gilt das Recht der Rolle auf den ganzen Datensatz.
+      - Verborgene Felder erscheinen auch nicht in Suche, Export und Auswertungen.
+      - Pflichtfelder lassen sich nicht verbergen.
+
+      Umsetzung in {{kan:backend/feldrechte-pruefung}} und {{kan:frontend/feldrechte-anzeige}}.
+    created: -24
+    due: 1
+    estimate: 1440
+    checklist:
+      - Rechte je Rolle in einer Tabelle beschreiben
+      - Verhalten in Suche und Export klären
+      - Beispiele mit Seebrück Versicherung abstimmen
+      - Testfälle ableiten
+    checked: 2
+    flow: [[-11, Fachkonzept]]
+    comments:
+      - by: oliver.brandt
+        on: -7
+        text: Offen ist, ob ein Pflichtfeld für bestimmte Rollen gesperrt sein darf. Beispiel ist der Rabatt, den nur die Vertriebsleitung ändert.
+      - by: nadine.weiss
+        on: -6
+        text: Im Service gibt es denselben Fall bei der Vertragslaufzeit. Gesperrt ja, verborgen nein.
+    time:
+      - { on: -10, minutes: 360, note: Regeln und Tabelle der Rechte }
+      - { on: -6, minutes: 240, note: Suche und Export geklärt }
+      - { on: -2, minutes: 180, note: Beispiele ausgearbeitet }
+  - id: fk-angebotsfreigabe
+    title: "Fachkonzept: Freigabe von Angeboten ab einer Rabattgrenze"
+    project: 3.0 Vertriebspipeline
+    labels: [Fachkonzept]
+    assignee: oliver.brandt
+    description: Angebote mit mehr als 15 Prozent Rabatt brauchen eine zweite Person. Die Grenze legen die Kunden selbst fest.
+    created: -20
+    due: 9
+    flow: [[-8, Fachkonzept]]
+    comments:
+      - by: sabine.krueger
+        on: -5
+        text: "@oliver.brandt bitte auch den Fall beschreiben, dass die freigebende Person im Urlaub ist."
+  - id: fk-reaktionszeiten
+    title: "Fachkonzept: Reaktionszeiten im Service"
+    project: 3.0 Service
+    labels: [Fachkonzept]
+    assignee: nadine.weiss
+    description: Serviceverträge sagen eine Antwort innerhalb von vier oder acht Stunden zu. Das System soll rechtzeitig warnen und Wochenenden sowie Feiertage berücksichtigen.
+    created: -15
+    due: 11
+    checklist:
+      - Vertragsarten sammeln
+      - Berechnung der Arbeitszeit beschreiben
+      - Warnstufen festlegen
+    checked: 1
+    flow: [[-6, Fachkonzept]]
+    time:
+      - { on: -5, minutes: 210, note: Vertragsarten ausgewertet }
+  - id: lernpfad-vertrieb
+    title: Lernpfad für Vertriebsteams entwerfen
+    project: Einführung 3.0
+    labels: [Schulung]
+    assignee: claudia.reimann
+    description: Fünf kurze Videos zeigen die häufigsten Abläufe. Jedes dauert höchstens drei Minuten und endet mit einer Übung in der eigenen Umgebung.
+    created: -11
+    due: 16
+    checklist:
+      - Drehbuch Termin vorbereiten
+      - Drehbuch Verkaufschance anlegen
+      - Drehbuch Folgeaufgabe planen
+      - Drehbuch Angebot erstellen
+      - Drehbuch Auswertung lesen
+    checked: 2
+    flow: [[-4, Fachkonzept]]
+
+  # Abstimmung
+  - id: fk-regeln
+    title: "Fachkonzept: Regeln für Folgeaufgaben"
+    project: 3.0 Automatisierung
+    priority: HIGH
+    labels: [Fachkonzept]
+    assignee: oliver.brandt
+    watchers: [sabine.krueger]
+    description: |
+      Eine Regel besteht aus Auslöser, Bedingung und Aktion. Damit lassen sich vergessene Nachfragen vermeiden, ohne dass jemand programmieren muss.
+
+      **Beispiel**
+      Wechselt eine Verkaufschance in die Phase Angebot, legt das System nach fünf Arbeitstagen eine Aufgabe zum Nachfassen an.
+
+      **Grenzen in 3.0**
+      - Eine Regel löst höchstens zehn Aktionen aus.
+      - Regeln starten keine anderen Regeln.
+      - Gelöschte Personen werden durch die Vertretung ersetzt.
+    created: -36
+    due: -1
+    checklist:
+      - Auslöser und Aktionen auflisten
+      - Grenzen festlegen
+      - Beispiele aus den Interviews übernehmen
+      - Rückmeldung der Pilotkunden einarbeiten
+    checked: 3
+    flow: [[-17, Fachkonzept], [-5, Abstimmung]]
+    comments:
+      - by: oliver.brandt
+        on: -5
+        text: Die Fassung für die Abstimmung ist fertig. Breitfeld und Hollerbach haben sie heute bekommen.
+      - by: emre.yildiz
+        on: -2
+        text: Breitfeld ist einverstanden. Hollerbach wünscht sich zusätzlich eine Regel für stehen gebliebene Verkaufschancen.
+      - by: oliver.brandt
+        on: -1
+        text: Das geht mit einer zeitgesteuerten Regel und braucht keinen neuen Auslöser. Ich ergänze ein Beispiel.
+    time:
+      - { on: -16, minutes: 420, note: Auslöser und Aktionen beschrieben }
+      - { on: -12, minutes: 300, note: Grenzen mit dem Backend besprochen }
+      - { on: -6, minutes: 180, note: Fassung für die Abstimmung }
+  - id: fk-umsatzprognose
+    title: "Fachkonzept: Umsatzprognose aus der Pipeline"
+    project: 3.0 Auswertungen
+    priority: HIGH
+    labels: [Fachkonzept, Klärung]
+    assignee: nadine.weiss
+    people: [oliver.brandt]
+    description: |
+      Die Prognose gewichtet jede Verkaufschance mit der Wahrscheinlichkeit ihrer Phase. Strittig ist, ob Vertriebsleitungen den Wert von Hand ändern dürfen.
+
+      Ohne diese Entscheidung ruhen {{kan:backend/prognose-berechnung}} und {{kan:frontend/prognose-diagramm}}.
+    created: -28
+    due: 1
+    flow: [[-13, Fachkonzept], [-3, Abstimmung]]
+    blocked:
+      - { from: -2, reason: Seebrück Versicherung und Breitfeld wünschen gegensätzliche Regeln }
+    comments:
+      - by: nadine.weiss
+        on: -2
+        text: Breitfeld will feste Prozentwerte je Phase. Seebrück möchte jede Chance einzeln bewerten. Beides zusammen macht die Summe schwer erklärbar.
+      - by: sabine.krueger
+        on: -1
+        text: Vorschlag für die Runde mit den Pilotkunden. Feste Werte als Standard, Abweichungen nur mit Begründung und sichtbar markiert.
+  - id: auftragsverarbeitung-beta
+    title: Vereinbarung zur Auftragsverarbeitung für die Beta ergänzen
+    project: Beta 3.0
+    labels: [Klärung]
+    assignee: sabine.krueger
+    description: Die Pilotkunden arbeiten mit echten Daten. Die bestehende Vereinbarung nennt die Umgebung für die Beta und den neuen Suchdienst noch nicht.
+    created: -16
+    due: -2
+    flow: [[-10, Fachkonzept], [-4, Abstimmung]]
+    comments:
+      - by: sabine.krueger
+        on: -3
+        text: Die Rechtsberatung prüft den Nachtrag. Bis dahin arbeitet Seebrück nur mit erfundenen Daten.
+
+  # Pilot & Abnahme
+  - id: abnahme-kontaktakte
+    title: Abnahme der Kontaktakte mit den Pilotkunden
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Abnahme]
+    assignee: emre.yildiz
+    people: [oliver.brandt]
+    description: |
+      Beide Pilotkunden prüfen die Kontaktakte anhand von 24 Testfällen. 21 sind bestanden.
+
+      **Noch offen**
+      - Zeitleiste nach Kanal filtern, siehe {{kan:frontend/kontaktakte-zeitleiste}}
+      - Beziehungen zwischen Mutter- und Tochterfirma drucken
+      - Notizen aus 2.x behalten ihre Absätze
+    created: -22
+    due: 3
+    estimate: 1200
+    checklist:
+      - Testfälle mit beiden Pilotkunden abstimmen
+      - Durchlauf bei Breitfeld Maschinenbau
+      - Durchlauf bei Hollerbach Logistik
+      - Abweichungen nachtesten
+      - Protokoll unterschreiben lassen
+    checked: 3
+    flow: [[-18, Fachkonzept], [-15, Abstimmung], [-12, Pilot & Abnahme]]
+    comments:
+      - by: emre.yildiz
+        on: -8
+        text: Breitfeld ist durch. Zwei Abweichungen, beide klein. Die Suche innerhalb der Akte wurde mehrfach gelobt.
+      - by: emre.yildiz
+        on: -3
+        text: Hollerbach vermisst Absätze in alten Notizen. Das liegt an der Datenumstellung und nicht an der Akte selbst.
+    time:
+      - { on: -11, minutes: 240, note: Durchlauf bei Breitfeld vorbereitet }
+      - { on: -8, minutes: 390, note: Durchlauf bei Breitfeld }
+      - { on: -3, minutes: 420, note: Durchlauf bei Hollerbach }
+    attachments:
+      - name: abnahme-kontaktakte-breitfeld.md
+        on: -8
+        content: |
+          # Abnahme der Kontaktakte bei Breitfeld Maschinenbau
+
+          Umgebung Beta 2, vier Teilnehmende aus Vertrieb und Innendienst
+
+          | Nr. | Testfall | Ergebnis |
+          |---|---|---|
+          | 1 | Kontakt über die Suche öffnen | bestanden |
+          | 2 | Aktivität mit Folgeaufgabe anlegen | bestanden |
+          | 3 | Dokument hochladen und wiederfinden | bestanden |
+          | 4 | Beziehung zur Muttergesellschaft anzeigen | bestanden, Druck fehlt |
+          | 5 | Zeitleiste nach Kanal filtern | offen |
+
+          Fazit: Die Akte ist im Alltag benutzbar. Die offenen Punkte verhindern den Pilotbetrieb nicht.
+  - id: abnahme-datenumstellung
+    title: Abnahme der umgestellten Daten von Hollerbach Logistik
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Abnahme]
+    assignee: emre.yildiz
+    description: Hollerbach vergleicht 200 zufällig gewählte Kontakte aus 2.8 und 3.0. Abgenommen wird, wenn höchstens zwei Abweichungen bleiben.
+    created: -19
+    due: 4
+    flow: [[-14, Fachkonzept], [-12, Abstimmung], [-9, Pilot & Abnahme]]
+    comments:
+      - by: emre.yildiz
+        on: -5
+        text: Nach dem zweiten Probelauf waren es noch elf Abweichungen. Acht davon sind verlorene Absätze in Notizen.
+      - by: emre.yildiz
+        on: -2
+        text: Wir warten mit dem nächsten Vergleich auf den dritten Probelauf in {{kan:backend/umstellung-probelauf-3}}.
+  - id: abnahme-pipeline
+    title: Abnahme der konfigurierbaren Vertriebspipeline
+    project: 3.0 Vertriebspipeline
+    priority: HIGH
+    labels: [Abnahme]
+    assignee: oliver.brandt
+    description: Jeder Pilotkunde bildet seine eigenen Phasen ab und verschiebt damit einen Tag lang echte Verkaufschancen.
+    created: -13
+    due: 2
+    checklist:
+      - Phasen von Breitfeld anlegen
+      - Phasen von Hollerbach anlegen
+      - Arbeitstag begleiten
+      - Protokoll schreiben
+    checked: 2
+    flow: [[-9, Fachkonzept], [-8, Abstimmung], [-6, Pilot & Abnahme]]
+  - id: pilot-seebrueck
+    title: Pilotbetrieb bei Seebrück Versicherung begleiten
+    project: Beta 3.0
+    labels: [Abnahme, Einführung]
+    assignee: emre.yildiz
+    people: [claudia.reimann]
+    description: Seebrück testet 3.0 mit 40 Personen im Außendienst. Im Mittelpunkt stehen Smartphones, viele gleichzeitige Zugriffe und strenge Rechte.
+    created: -17
+    due: 13
+    fields: { Pilotkunde: Seebrück Versicherung, Anwender: "40" }
+    flow: [[-15, Fachkonzept], [-11, Abstimmung], [-10, Pilot & Abnahme]]
+    comments:
+      - by: claudia.reimann
+        on: -7
+        text: Die Einführung per Videokonferenz hat gut funktioniert. Größtes Hindernis war die Anmeldung mit zweitem Faktor auf älteren Geräten.
+      - by: emre.yildiz
+        on: -4
+        text: 31 von 40 Personen haben sich diese Woche angemeldet.
+
+  # Abgeschlossen
+  - id: rueckmeldungen-beta-2
+    title: Rückmeldungen zur Beta 2 auswerten
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Klärung]
+    assignee: emre.yildiz
+    description: Aus 63 Rückmeldungen wurden 14 Karten für Frontend und Backend. Neun Wünsche sind für die Zeit nach 3.0 vorgemerkt.
+    created: -9
+    flow: [[-8, Fachkonzept], [-5, Abstimmung], [-3, Abgeschlossen]]
+    attachments:
+      - name: rueckmeldungen-beta-2.csv
+        on: -4
+        content: |
+          Thema;Meldungen;Karten;Später
+          Kontaktakte;18;4;3
+          Pipeline;14;3;2
+          Suche;11;3;1
+          Import;9;2;1
+          Auswertungen;7;1;2
+          Anmeldung;4;1;0
+  - id: fk-besuchsbericht
+    title: "Fachkonzept: Besuchsbericht unterwegs erfassen"
+    project: 3.0 Mobile
+    labels: [Fachkonzept]
+    assignee: oliver.brandt
+    description: Nach einem Termin genügen vier Angaben. Ergebnis, nächster Schritt, Datum und ein freier Text, der sich auch diktieren lässt.
+    created: -30
+    flow: [[-22, Fachkonzept], [-11, Abstimmung], [-7, Abgeschlossen]]
+  - id: support-beta-2
+    title: Support auf die Beta 2 vorbereiten
+    project: Beta 3.0
+    labels: [Schulung]
+    assignee: claudia.reimann
+    description: Der Support kennt die Neuerungen, die bekannten Fehler und den Weg für Meldungen aus der Beta.
+    created: -18
+    flow: [[-15, Fachkonzept], [-13, Abstimmung], [-11, Abgeschlossen]]
+  - id: fk-listen
+    title: "Fachkonzept: Listen und gespeicherte Ansichten"
+    project: 3.0 Kontaktakte
+    labels: [Fachkonzept]
+    assignee: nadine.weiss
+    description: Jede Liste merkt sich Spalten, Filter und Sortierung. Ansichten lassen sich benennen und mit dem Team teilen.
+    created: -43
+    flow: [[-31, Fachkonzept], [-20, Abstimmung], [-15, Abgeschlossen]]
+  - id: pilotstart-hollerbach
+    title: Pilotbetrieb bei Hollerbach Logistik starten
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Abnahme, Einführung]
+    assignee: emre.yildiz
+    description: Hollerbach arbeitet mit einem Abbild der eigenen Daten. Zwölf Personen aus Vertrieb und Disposition nehmen teil.
+    created: -34
+    fields: { Pilotkunde: Hollerbach Logistik, Anwender: "12" }
+    flow: [[-30, Fachkonzept], [-27, Abstimmung], [-23, Pilot & Abnahme], [-19, Abgeschlossen]]
+  - id: fk-import
+    title: "Fachkonzept: Import mit Zuordnung der Felder"
+    project: 3.0 Datenumstellung
+    labels: [Fachkonzept]
+    assignee: nadine.weiss
+    description: Der Import schlägt für jede Spalte ein Feld vor und zeigt fünf Beispielzeilen. Fehlerhafte Zeilen landen in einer Datei zum Nachbessern.
+    created: -48
+    flow: [[-37, Fachkonzept], [-26, Abstimmung], [-22, Abgeschlossen]]
+  - id: hilfetexte-kontaktakte
+    title: Hilfetexte für die Kontaktakte schreiben
+    project: 3.0 Kontaktakte
+    labels: [Schulung]
+    assignee: claudia.reimann
+    description: Neun kurze Texte erklären die Bereiche der Akte. Sie erscheinen direkt neben dem jeweiligen Abschnitt.
+    created: -36
+    flow: [[-32, Fachkonzept], [-27, Abstimmung], [-24, Abgeschlossen]]
+  - id: pilotstart-breitfeld
+    title: Pilotbetrieb bei Breitfeld Maschinenbau starten
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Abnahme, Einführung]
+    assignee: emre.yildiz
+    description: Acht Personen aus dem Vertrieb nutzen die Beta 1 neben Version 2.8. Meldungen gehen direkt an das Projekt und nicht an den normalen Support.
+    created: -42
+    fields: { Pilotkunde: Breitfeld Maschinenbau, Anwender: "8" }
+    flow: [[-38, Fachkonzept], [-35, Abstimmung], [-30, Pilot & Abnahme], [-27, Abgeschlossen]]
+  - id: testfaelle-beta-1
+    title: Testfälle für die Beta 1 zusammenstellen
+    project: Beta 3.0
+    labels: [Abnahme]
+    assignee: oliver.brandt
+    description: 68 Testfälle decken Kontaktakte, Pipeline und Suche ab. Jeder Fall nennt Ausgangslage, Schritte und erwartetes Ergebnis.
+    created: -44
+    flow: [[-40, Fachkonzept], [-35, Abstimmung], [-33, Pilot & Abnahme], [-31, Abgeschlossen]]
+  - id: fk-rollen
+    title: "Fachkonzept: Rollen und Teams"
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Fachkonzept]
+    assignee: oliver.brandt
+    description: Eine Rolle beschreibt, was jemand tun darf. Ein Team beschreibt, wessen Daten jemand sieht. Beides lässt sich unabhängig voneinander vergeben.
+    created: -58
+    flow: [[-51, Fachkonzept], [-40, Abstimmung], [-35, Abgeschlossen]]
+    comments:
+      - by: oliver.brandt
+        on: -39
+        text: Die Trennung von Rolle und Team hat allen eingeleuchtet. Vertretungen im Urlaub regeln wir über das Team.
+  - id: fk-suche
+    title: "Fachkonzept: Globale Suche"
+    project: 3.0 Suche
+    labels: [Fachkonzept]
+    assignee: nadine.weiss
+    description: Ein Suchfeld findet Kontakte, Firmen, Verkaufschancen und Dokumente. Treffer erscheinen nach zwei Zeichen und verzeihen Tippfehler.
+    created: -61
+    flow: [[-55, Fachkonzept], [-45, Abstimmung], [-41, Abgeschlossen]]
+  - id: fk-dashboards
+    title: "Fachkonzept: Dashboards und Standardberichte"
+    project: 3.0 Auswertungen
+    labels: [Fachkonzept]
+    assignee: nadine.weiss
+    description: Acht Standardberichte stehen als Kacheln bereit. Jede Person stellt sich daraus eine eigene Startseite zusammen.
+    created: -66
+    flow: [[-60, Fachkonzept], [-50, Abstimmung], [-46, Abgeschlossen]]
+  - id: fk-pipeline
+    title: "Fachkonzept: Konfigurierbare Vertriebspipeline"
+    project: 3.0 Vertriebspipeline
+    priority: HIGH
+    labels: [Fachkonzept]
+    assignee: oliver.brandt
+    description: Jedes Team legt eigene Phasen mit Name, Wahrscheinlichkeit und Pflichtangaben fest. Laufende Verkaufschancen behalten beim Umbau ihren Verlauf.
+    created: -70
+    flow: [[-64, Fachkonzept], [-54, Abstimmung], [-50, Abgeschlossen]]
+  - id: glossar
+    title: Einheitliche Begriffe für 3.0 festlegen
+    project: Version 3.0
+    priority: LOW
+    labels: [Klärung]
+    assignee: claudia.reimann
+    description: 46 Begriffe sind mit kurzer Erklärung festgelegt. Oberfläche, Hilfe und Schulung verwenden dieselben Wörter.
+    created: -65
+    flow: [[-61, Fachkonzept], [-57, Abstimmung], [-54, Abgeschlossen]]
+  - id: fk-feldzuordnung
+    title: "Fachkonzept: Zuordnung der Felder für die Datenumstellung"
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Fachkonzept]
+    assignee: nadine.weiss
+    description: Für 312 Felder aus 2.x steht fest, wohin ihre Inhalte wandern. 27 selten genutzte Felder werden als Notiz übernommen.
+    created: -77
+    flow: [[-72, Fachkonzept], [-61, Abstimmung], [-57, Abgeschlossen]]
+  - id: fk-kontaktakte
+    title: "Fachkonzept: Kontaktakte"
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Fachkonzept]
+    assignee: oliver.brandt
+    description: Kopfbereich, Zeitleiste, Dokumente und Beziehungen bilden die Akte. Der nächste Schritt steht immer oben.
+    created: -83
+    flow: [[-78, Fachkonzept], [-67, Abstimmung], [-62, Abgeschlossen]]
+  - id: anforderungen-barrierefreiheit
+    title: Anforderungen an die Barrierefreiheit festhalten
+    project: Version 3.0
+    labels: [Klärung]
+    assignee: nadine.weiss
+    description: Maßstab ist WCAG 2.2 in der Stufe AA. Für die Abnahme zählen Bedienung mit der Tastatur, Vorlesbarkeit und Kontraste.
+    created: -78
+    flow: [[-74, Fachkonzept], [-70, Abstimmung], [-67, Abgeschlossen]]
+  - id: ablaeufe-service
+    title: Abläufe in drei Serviceteams aufnehmen
+    project: 3.0 Service
+    labels: [Klärung]
+    assignee: nadine.weiss
+    description: In allen drei Teams führen Listen in Tabellen ein Eigenleben, weil Rückrufe im CRM leicht untergehen.
+    created: -86
+    flow: [[-82, Fachkonzept], [-74, Abstimmung], [-70, Abgeschlossen]]
+  - id: ablauf-angebot-auftrag
+    title: Ablauf vom Angebot bis zum Auftrag aufnehmen
+    project: 3.0 Vertriebspipeline
+    labels: [Klärung]
+    assignee: oliver.brandt
+    description: Zwischen Angebot und Auftrag vergehen im Schnitt elf Tage. Die meiste Zeit kostet das Warten auf eine interne Freigabe.
+    created: -90
+    flow: [[-86, Fachkonzept], [-78, Abstimmung], [-74, Abgeschlossen]]
+  - id: test-klickprototyp
+    title: Klickprototyp der Kontaktakte mit Anwendern testen
+    project: 3.0 Kontaktakte
+    labels: [Abnahme]
+    assignee: emre.yildiz
+    description: Sieben von acht Testpersonen fanden den nächsten Schritt ohne Hilfe. Die Reihenfolge von Dokumenten und Beziehungen wurde danach getauscht.
+    created: -92
+    flow: [[-89, Fachkonzept], [-86, Abstimmung], [-83, Pilot & Abnahme], [-79, Abgeschlossen]]
+  - id: anforderungen-3
+    title: Anforderungen an 3.0 ordnen und gewichten
+    project: Version 3.0
+    priority: HIGH
+    labels: [Klärung]
+    assignee: sabine.krueger
+    description: 140 Wünsche sind in Muss, Soll und Später eingeteilt. Als Muss gelten 38 Anforderungen.
+    created: -104
+    flow: [[-100, Fachkonzept], [-90, Abstimmung], [-85, Abgeschlossen]]
+  - id: rueckmeldungen-28
+    title: Rückmeldungen zur Version 2.8 sammeln
+    project: Version 2.x
+    labels: [Klärung]
+    assignee: emre.yildiz
+    description: Support, Vertrieb und Kundenbefragung ergeben zusammen 96 Hinweise. 22 davon hat die Wartung übernommen.
+    created: -103
+    flow: [[-99, Fachkonzept], [-93, Abstimmung], [-90, Abgeschlossen]]
+  - id: testdaten-fachlich
+    title: Fachliche Testdaten beschreiben
+    project: Version 3.0
+    labels: [Klärung]
+    assignee: nadine.weiss
+    description: Drei erfundene Unternehmen mit Kontakten, Verkaufschancen und Servicefällen bilden die Grundlage für alle Tests.
+    created: -107
+    flow: [[-103, Fachkonzept], [-97, Abstimmung], [-94, Abgeschlossen]]
+  - id: einfuehrung-28-talwerk
+    title: Version 2.8 bei Talwerk Energie einführen
+    project: Version 2.x
+    labels: [Abnahme, Einführung]
+    assignee: emre.yildiz
+    description: Talwerk Energie ist mit 210 Anwendern unser größter Kunde. Die Einführung lief an zwei Wochenenden ohne Ausfall.
+    created: -114
+    fields: { Kunde: Talwerk Energie, Anwender: "210" }
+    flow: [[-111, Fachkonzept], [-108, Abstimmung], [-104, Pilot & Abnahme], [-98, Abgeschlossen]]
+  - id: schulung-28
+    title: Schulungsunterlagen für Version 2.8 aktualisieren
+    project: Version 2.x
+    priority: LOW
+    labels: [Schulung]
+    assignee: claudia.reimann
+    description: Neu sind Kapitel zum Kampagnenmodul und zur überarbeiteten Aufgabenliste. Alle Bilder zeigen die Oberfläche von 2.8.
+    created: -121
+    flow: [[-117, Fachkonzept], [-109, Abstimmung], [-106, Abgeschlossen]]
+  - id: abnahme-28
+    title: Fachliche Abnahme der Version 2.8 abschließen
+    project: Version 2.x
+    priority: HIGH
+    labels: [Abnahme]
+    assignee: sabine.krueger
+    description: Alle 112 Testfälle sind durchlaufen. Drei kleine Abweichungen bei Kampagnen gehen als Korrektur in Version 2.8.1.
+    created: -130
+    flow: [[-128, Fachkonzept], [-125, Abstimmung], [-121, Pilot & Abnahme], [-113, Abgeschlossen]]

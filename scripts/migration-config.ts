@@ -1,5 +1,18 @@
 import type { Config } from "@libsql/client";
 
+// A hosted database whose address contains neither credentials nor options.
+export function isRemote(url: string) {
+  const target = URL.parse(url);
+  return (
+    !!target?.hostname &&
+    ["libsql:", "https:", "wss:"].includes(target.protocol) &&
+    !target.username &&
+    !target.password &&
+    !target.search &&
+    !target.hash
+  );
+}
+
 export function migrationConfig(
   env: Record<string, string | undefined>,
   vercelBuild: boolean
@@ -27,15 +40,7 @@ export function migrationConfig(
 
   if (vercelBuild) {
     // A file: database would be discarded when Vercel removes the build container.
-    const target = URL.parse(url);
-    if (
-      !target?.hostname ||
-      !["libsql:", "https:", "wss:"].includes(target.protocol) ||
-      target.username ||
-      target.password ||
-      target.search ||
-      target.hash
-    ) {
+    if (!isRemote(url)) {
       throw new Error("Use a remote TURSO_DATABASE_URL without credentials or query parameters.");
     }
     if (!authToken?.trim()) throw new Error("Set TURSO_AUTH_TOKEN for Vercel Production.");
