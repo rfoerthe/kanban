@@ -1,44 +1,100 @@
 # Database
 
-The authoritative data model lives in [schema.prisma](../prisma/schema.prisma). Use the [release procedure](setup.md) for all schema changes. The app uses Prisma with the libSQL adapter for local SQLite and remote Turso.
+The data model is defined in [schema.prisma](../prisma/schema.prisma). Kanban uses Prisma with the libSQL adapter, for a local SQLite file as well as for Turso. How to change the schema is described under [migrations](setup.md#migrations).
 
-## Users
+## Tables
 
-The stored role is ADMIN, USER or VIEWER. Sessions belong to a user and are revoked server-side. The database enforces role, status and priority domains through CHECK constraints in addition to the Prisma enums and input schemas. Removing a user clears nullable task assignee, creator and editor references.
+| Area | Tables | Purpose |
+|---|---|---|
+| Accounts | `User`, `Session`, `LoginAttempt`, `Identity`, `ApiToken` | Profile and role, sign-ins, failed attempts, connected providers, API and calendar tokens |
+| Access | `BoardMember`, `Team`, `TeamMember`, `BoardTeam`, `Invitation` | Direct roles, teams with their boards, open invitations |
+| Boards | `Board`, `Column`, `BoardTemplate`, `Automation`, `SavedView`, `Favorite` | Workflow settings, stages and rules, templates, automation, personal and shared views |
+| Tasks | `Task`, `Ticket`, `ChecklistItem`, `TaskLink`, `TaskPerson`, `Label`, `TaskLabel` | The task, its KAN number, checklist, relations, additional assignees and watchers, labels |
+| Discussion and files | `TaskComment`, `Attachment`, `WorkLog` | Comments, files and logged time |
+| Flow | `StageVisit`, `BlockPeriod`, `TaskHistory` | Time in each stage, blocked periods and every change |
+| Messages | `Notice`, `Integration`, `Delivery` | Inbox, connected destinations and the queue of outbound events |
+| Operation | `Audit`, `Pulse` | Audit log and counters for live updates |
+
+The migration script keeps its own records in `_prisma_migrations`. Attachments are stored as bytes in the database, which makes them part of every backup.
+
+The application checks all input. CHECK constraints repeat the most important rules in the database:
+
+- Roles, statuses, priorities, stages, visibilities and label colors accept only known values.
+- A task has a completion time exactly when its status is DONE.
+- A task in a column cannot be cancelled.
+- An archived task has no position, and an active one always has one.
+- Only tasks without a column can be limited to administrators.
+- A task in the trash is archived as well.
 
 ## Task lifecycle
 
-Tasks are shared between the task list and boards. A task belongs to at most one column. The board is reached through the column. Priorities are LOW, MEDIUM and HIGH.
+A task is in one column or in none. The board follows from the column. The stage of the column determines the status, whatever the column is called.
 
-| Condition | Stored status | Display |
+| Situation | Stored status | Shown as |
 |---|---|---|
-| Open task without a board | OPEN | Open |
+| Without a board, not started | OPEN | Open |
 | In a TODO column | OPEN | Planned |
-| In an IN_PROGRESS column or started outside a board | OPEN | In progress |
+| In an IN_PROGRESS column, or started without a board | OPEN | In progress |
 | In a DONE column | DONE | Done |
-| Completed outside a board | DONE | Done |
-| Cancelled outside a board | CANCELLED | Cancelled |
+| Completed without a board | DONE | Done |
+| Cancelled without a board | CANCELLED | Cancelled |
 
-Moving a task into a DONE column records its completion time. Moving it back to another stage reopens it. Changing a column's stage updates its active tasks atomically. Free-form column titles do not control workflow. Direct status edits are available off-board. Explicit detachment and board deletion preserve the lifecycle and history, remove the column reference and reset active positions to zero. Archived positions remain null. A non-empty column cannot be deleted independently. Rules, allowed transitions and capacity groups referencing a column must be updated before deletion.
+- Moving a task into a DONE column records the completion time and ends an active block. Moving it back reopens the task.
+- Changing the stage of a column updates all active tasks in it in the same transaction.
+- The status can be edited directly only while the task has no board.
+- Deleting a board keeps its tasks, their status and their history. Active tasks get position zero, archived ones stay without a position.
+- A column can be deleted only when it holds no tasks, archived ones included, and when no transition rule, capacity group or automation refers to it.
 
-StageVisit records the actual board, column, phase and waiting flag at the time of each transition. The start of an active cycle is separate from task creation. BlockPeriod tracks each explicit block. A migration starts observing an existing card without fabricating a cycle start. Ticket assigns stable, non-reused numeric references. Unplaced cards use backlogRank for their manual order. Archived cards and trash have no active rank. The [user guide](kanban.md) defines the metrics and restore behavior.
+### Measured times
 
-The migration infers stages from the old default column names and common German equivalents. Review custom stages after upgrading. Existing completed tasks use the last edit time as the best available completion time. Legacy NEW and PLANNED values outside a board become OPEN. REVOKED becomes CANCELLED.
+`StageVisit` stores board, column name, stage and the waiting mark at the time of each move. Later changes to the workflow therefore do not alter past figures. The start of work is separate from the creation date. `BlockPeriod` stores each block with its reason. The [user guide](kanban.md#kennzahlen-lesen) (German) defines the metrics.
+
+### Numbers and order in the backlog
+
+A trigger gives every new task a `Ticket`. Its number never changes and is never used again. Tasks without a board are ordered by `backlogRank`, independently of the positions in columns.
 
 ## Ordering and concurrency
 
-Column positions are unique and contiguous per board. Active card positions are unique and contiguous per column. Position starts at zero. The backlog orders unplaced tasks independently of their column positions. Migration uses stable ID tie-breakers when compacting existing gaps or ties. A transaction adjusts sibling positions through a temporary disjoint range, avoiding transient collisions with SQLite's immediate unique constraints.
+Columns have consecutive positions within a board, and active cards within a column. Both start at zero, and a unique constraint prevents duplicates. SQLite checks it after every single row. To insert or remove an item, the transaction first moves the affected positions into a free range and then to their targets.
 
-Each task write checks the version read by the editor. Edits and moves increment it. A stale write fails and leaves the stored record unchanged. Reindexing unrelated siblings does not count as a content edit. Mutations and their history entries commit together. Deleting a task permanently also deletes its history.
+Every task has a version. An edit or a move increases it, while renumbering the neighbors does not. A write must name the version it is based on:
 
-## Structured task history
+- If the version is outdated, nothing is written, and the user gets the current state.
+- Comments have their own version. Board access has one as well, called `accessVersion`.
+- Rules that run after a move belong to the same transaction and the same version.
 
-Each event stores its task, event type, actor ID, username snapshot, timestamp and optional JSON values before and after the change. Placement snapshots contain board and column IDs, names and the position. Assignment snapshots contain the user ID and username. Dates use the calendar date in UTC. The UI formats event codes at read time. No-op edits leave versions and history untouched.
+Changes and their history entries are saved together or not at all.
 
-The migration preserves all historical names, change types, details, IDs and timestamps. Unknown codes become LEGACY. Old entries deliberately have no actor ID because a username could have been reused. Removing a user nulls actor references and keeps the original display names.
+## History
 
-## Access and collaboration
+Each entry in `TaskHistory` stores the task, the kind of event, the user, the user's name at that time, the time and, where useful, the values before and after. A placement contains the IDs and names of board and column and the position. Due dates are calendar dates in UTC. The texts are created only when the page is shown. An edit without a change creates neither a version nor an entry.
 
-BoardMember uses a composite primary key of board and user. The board visibility determines the default access. The optional column remains the source of board membership for active and archived tasks. The adminOnly flag is restricted to unplaced tasks. Archived tasks keep a null rank, enforced with a CHECK constraint. The active task query uses an index on archive time, creation time and ID.
+Comments appear in the history only with their ID, so a deleted text is really gone. If an account is deleted, its entries keep the name and lose the reference.
 
-TaskComment points to a task and optionally a user. TaskLabel connects a task to a reusable Label with a normalized key unique within its catalog and an enumerated color. See [collaboration](collaboration.md) for role, deletion and restoration semantics.
+Entries from the first version keep their names, times and details. Kinds that are no longer known are stored as LEGACY, and these entries have no user ID because a name could have been used again.
+
+## Labels
+
+A label belongs to a catalog, and its name is unique there without regard to case. The field `scope` contains the catalog:
+
+| Value | Used for |
+|---|---|
+| `team` | Team boards and ordinary tasks without a board |
+| `board:<id>` | One restricted board |
+| `admins` | Tasks that only administrators can see |
+
+When a task changes the catalog, matching labels are reused and missing ones are copied. Labels without tasks are removed.
+
+## What is deleted together
+
+| Deleted | Also removed | Kept |
+|---|---|---|
+| Task, for good | Comments, attachments, checklist, relations, logged time, notifications and history | Its number is not reused |
+| Board | Columns, roles, views, rules, invitations and outbound connections | Tasks with comments and history |
+| Account | Sessions, tokens, connected providers, roles, notifications, favorites and views | Comments, history and logged time |
+
+Tasks of a deleted restricted board become visible only to administrators.
+
+## Live updates
+
+Triggers increase a counter in `Pulse` whenever boards, columns, tasks, history, notifications, favorites or saved views change. The counters are kept per scope: `b:<board>`, `u:<user>`, `team` and `admins`. They contain no content. [State and routing](state-management.md#live-updates) describes how the browser uses them.
