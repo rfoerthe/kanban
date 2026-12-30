@@ -98,3 +98,5 @@ Für die Produktion trägst du in `.env.prod` zusätzlich `TURSO_DATABASE_URL` u
 | `fields` | eigene Felder, Zahlen in Anführungszeichen |
 
 Prüfe Änderungen mit `npm run db:demo -- --check`. Die Meldung nennt Board, Karte und Fehler. Geprüft wird auch, was die Anwendung sonst beim Arbeiten verhindert, zum Beispiel fehlende Rechte, verbotene Spaltenwechsel oder abgeschlossene Karten mit offener Checkliste.
+
+Die Screenshots der Dokumentation zeigen diese Daten. Nimm sie nach größeren Änderungen mit `npm run screenshots` neu auf. Näheres steht unter [Screenshots](../../doc/setup.md#screenshots) (englisch).
