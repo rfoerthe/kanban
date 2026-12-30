@@ -1,0 +1,656 @@
+title: CRM Frontend
+owner: jonas.reuter
+teams: { frontend: EDITOR, backend: VIEWER, umsetzung: VIEWER }
+favorites: [frontend]
+sleDays: 10
+archiveDays: 45
+definitionOfDone: |-
+  • Bedienung mit Tastatur und Vorleseprogramm ist geprüft.
+  • Texte liegen auf Deutsch und Englisch vor.
+  • Automatische Tests decken den Normalfall und den wichtigsten Fehlerfall ab.
+  • Die Änderung läuft in Chrome, Firefox, Safari und auf einem Smartphone.
+columns:
+  - title: Bereit
+    category: TODO
+    entryPolicy: Beschreibung und Entwurf sind vollständig. Abhängigkeiten sind benannt.
+  - title: Entwicklung
+    category: IN_PROGRESS
+    wipLimit: 5
+    exitPolicy: Alle Tests sind grün. Die Änderung ist in der Testumgebung sichtbar.
+  - title: Review
+    category: IN_PROGRESS
+    wipLimit: 4
+    entryPolicy: Eine zweite Person prüft Code und Bedienung.
+  - title: Test
+    category: IN_PROGRESS
+    wipLimit: 4
+    exitPolicy: Die Umsetzung hat das Ergebnis in der Testumgebung gesehen.
+  - title: Fertig
+    category: DONE
+groups:
+  - { title: Qualitätssicherung, limit: 7, hard: false, columns: [Review, Test] }
+labels:
+  Neue Funktion: BLUE
+  Fehler: ROSE
+  Barrierefreiheit: VIOLET
+  Designsystem: GREEN
+  Mobil: AMBER
+  Technik: SLATE
+views:
+  - { title: Nach Person, by: jonas.reuter, filters: { lane: assignee } }
+  - { title: Diese Woche fällig, by: jonas.reuter, filters: { due: week } }
+  - { title: Barrierefreiheit, by: svenja.petersen, filters: { label: Barrierefreiheit } }
+
+tasks:
+  # Bereit
+  - id: feldrechte-anzeige
+    title: Gesperrte Felder in Formularen kennzeichnen
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Neue Funktion]
+    description: |
+      Gesperrte Felder zeigen ein Schloss und den Grund. Verborgene Felder fehlen ganz, ohne dass eine Lücke im Formular entsteht.
+
+      Die Rechte liefert {{kan:backend/feldrechte-pruefung}}. Vorher muss das Fachkonzept {{kan:umsetzung/fk-feldrechte}} fertig sein.
+    created: -9
+    due: 12
+    estimate: 960
+  - id: regeln-bedingungen
+    title: Bedingungen im Regeleditor verschachteln
+    project: 3.0 Automatisierung
+    priority: HIGH
+    labels: [Neue Funktion]
+    description: Zwei Bedingungen lassen sich mit Und oder Oder verbinden. Mehr als zwei Ebenen sind nicht vorgesehen, damit eine Regel lesbar bleibt.
+    created: -12
+    due: 9
+    estimate: 840
+    depends: [regeln-editor]
+  - id: umstellung-fortschritt
+    title: Fortschritt der Datenumstellung anzeigen
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Neue Funktion]
+    description: Administratoren sehen, wie viele Datensätze übernommen, übersprungen oder fehlerhaft sind. Nach einem Abbruch lässt sich die Umstellung von hier aus fortsetzen.
+    created: -11
+    due: 10
+    estimate: 720
+    comments:
+      - by: jonas.reuter
+        on: -6
+        text: Die Oberfläche kann mit Beispieldaten starten. Die Schnittstelle kommt aus {{kan:backend/umstellung-fortsetzen}}.
+  - id: hinweis-umstieg
+    title: Hinweis auf den Umstieg in 2.9 einblenden
+    project: Version 2.9
+    labels: [Neue Funktion]
+    description: Administratoren von 2.9 sehen einen Hinweis mit Link zur Vorprüfung. Er lässt sich für 14 Tage ausblenden und erscheint nie für andere Rollen.
+    created: -7
+    due: 10
+    estimate: 300
+  - id: besuchsbericht-formular
+    title: Besuchsbericht auf dem Smartphone erfassen
+    project: 3.0 Mobile
+    labels: [Neue Funktion, Mobil]
+    description: Das Formular hat vier Felder und passt ohne Blättern auf den Bildschirm. Ein Entwurf bleibt erhalten, wenn die Verbindung abbricht.
+    created: -6
+    due: 19
+    estimate: 1080
+    depends: [mobile-navigation]
+  - id: dashboard-teilen
+    title: Dashboards mit Teams teilen
+    project: 3.0 Auswertungen
+    labels: [Neue Funktion]
+    description: Wer ein Dashboard teilt, entscheidet zwischen Ansehen und Bearbeiten. Empfänger sehen nur Zahlen, für die sie selbst Rechte haben.
+    created: -10
+    estimate: 720
+    depends: [dashboard-kacheln]
+  - id: suche-tastatur
+    title: Suche vollständig mit der Tastatur bedienen
+    project: 3.0 Suche
+    labels: [Barrierefreiheit]
+    creator: svenja.petersen
+    description: Pfeiltasten wechseln zwischen Treffern, Enter öffnet und Escape schließt. Vorleseprogramme nennen die Zahl der Treffer.
+    created: -8
+    estimate: 480
+  - id: diagramme-dunkel
+    title: Farben der Diagramme an das dunkle Design anpassen
+    project: 3.0 Auswertungen
+    priority: LOW
+    labels: [Designsystem]
+    creator: svenja.petersen
+    description: Zwei Farben der Diagramme sind auf dunklem Grund kaum zu unterscheiden. Die neue Reihe funktioniert auch bei Rot-Grün-Schwäche.
+    created: -15
+    estimate: 360
+  - id: pipeline-druck
+    title: Druckansicht für die Pipeline
+    project: 3.0 Vertriebspipeline
+    priority: LOW
+    labels: [Neue Funktion]
+    description: Für die Vertriebsrunde soll die Pipeline auf eine Seite im Querformat passen. Lange Titel werden gekürzt, Summen stehen unter jeder Phase.
+    created: -23
+
+  # Entwicklung
+  - id: regeln-editor
+    title: Regeleditor für Folgeaufgaben
+    project: 3.0 Automatisierung
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: lea.hoffmann
+    watchers: [jonas.reuter]
+    description: |
+      Im Editor stellt man Auslöser, Bedingung und Aktion in drei Schritten zusammen. Eine Vorschau erklärt die fertige Regel in einem Satz.
+
+      **Akzeptanzkriterien**
+      - Jeder Schritt zeigt nur Angaben, die zum vorherigen passen.
+      - Ungültige Regeln lassen sich speichern, aber nicht einschalten.
+      - Ein Testlauf zeigt, welche Verkaufschancen die Regel gestern getroffen hätte.
+
+      Ausgeführt werden die Regeln in {{kan:backend/regeln-ausfuehrung}}.
+    created: -21
+    due: 3
+    estimate: 2400
+    checklist:
+      - Schritt Auslöser
+      - Schritt Bedingung
+      - Schritt Aktion
+      - Vorschau als Satz
+      - Testlauf mit Trefferliste
+      - Bedienung mit der Tastatur
+    checked: 4
+    flow: [[-8, Entwicklung]]
+    comments:
+      - by: lea.hoffmann
+        on: -4
+        text: Die Vorschau als Satz hilft enorm. Zwei Testpersonen haben ihre eigenen Regeln erst dadurch als falsch erkannt.
+      - by: svenja.petersen
+        on: -3
+        text: Bitte Fehlermeldungen direkt am Schritt zeigen und beim Speichern den ersten Fehler ansteuern.
+      - by: lea.hoffmann
+        on: -1
+        text: Eingebaut. Für den Testlauf fehlt mir noch die Trefferliste vom Backend, die kommt laut @julia.wendt diese Woche.
+    time:
+      - { on: -7, minutes: 390, note: Schritte Auslöser und Bedingung }
+      - { on: -5, minutes: 420, note: Schritt Aktion und Vorschau }
+      - { on: -2, minutes: 360, note: Fehlermeldungen je Schritt }
+  - id: prognose-diagramm
+    title: Umsatzprognose als Diagramm darstellen
+    project: 3.0 Auswertungen
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: daniel.okafor
+    description: Ein Balken je Monat zeigt sichere, wahrscheinliche und mögliche Umsätze. Ein Klick auf den Balken öffnet die zugehörigen Verkaufschancen.
+    created: -14
+    due: 5
+    estimate: 960
+    flow: [[-5, Entwicklung]]
+    blocked:
+      - { from: -2, reason: Berechnung der Prognose ist fachlich noch offen }
+    comments:
+      - by: daniel.okafor
+        on: -2
+        text: Das Diagramm steht mit Beispieldaten. Ohne die Entscheidung aus {{kan:umsetzung/fk-umsatzprognose}} weiß ich nicht, ob geänderte Werte markiert werden.
+    time:
+      - { on: -4, minutes: 330, note: Diagramm mit Beispieldaten }
+      - { on: -3, minutes: 240, note: Klick auf Balken }
+  - id: mobile-navigation
+    title: Navigation für schmale Bildschirme
+    project: 3.0 Mobile
+    labels: [Mobil]
+    assignee: mateusz.nowak
+    description: Die vier wichtigsten Bereiche liegen am unteren Rand und sind mit dem Daumen erreichbar. Alles andere steht im Menü.
+    created: -16
+    due: 1
+    estimate: 960
+    checklist:
+      - Leiste am unteren Rand
+      - Menü mit den übrigen Bereichen
+      - Verhalten bei geöffneter Tastatur
+      - Test auf älteren Geräten von Seebrück
+    checked: 2
+    flow: [[-6, Entwicklung]]
+    time:
+      - { on: -5, minutes: 360, note: Leiste und Menü }
+      - { on: -2, minutes: 270, note: Verhalten bei geöffneter Tastatur untersucht }
+  - id: pipeline-phasen-ordnen
+    title: Phasen der Pipeline durch Ziehen ordnen
+    project: 3.0 Vertriebspipeline
+    labels: [Neue Funktion]
+    assignee: jonas.reuter
+    description: Administratoren ziehen Phasen an die gewünschte Stelle. Ein Hinweis erscheint, wenn dadurch laufende Verkaufschancen rückwärts wandern.
+    created: -13
+    due: 4
+    estimate: 720
+    flow: [[-3, Entwicklung]]
+    time:
+      - { on: -1, minutes: 300, note: Reihenfolge und Hinweis }
+  - id: listen-spalten
+    title: Spalten in Listen auswählen und speichern
+    project: 3.0 Kontaktakte
+    labels: [Neue Funktion]
+    assignee: svenja.petersen
+    description: Jede Person wählt Spalten und Reihenfolge selbst. Der Name bleibt immer sichtbar, damit Zeilen erkennbar bleiben.
+    created: -19
+    due: 6
+    estimate: 600
+    flow: [[-2, Entwicklung]]
+
+  # Review
+  - id: rollen-oberflaeche
+    title: Oberfläche für Rollen und Teams
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: lea.hoffmann
+    description: Links stehen die Rollen, rechts ihre Rechte nach Bereichen. Geänderte Rechte sind bis zum Speichern hervorgehoben.
+    created: -24
+    due: 1
+    estimate: 1680
+    checklist:
+      - Rollen anlegen und kopieren
+      - Rechte nach Bereichen gruppieren
+      - Änderungen vor dem Speichern zeigen
+      - Warnung, wenn sich jemand selbst aussperrt
+    checked: 4
+    flow: [[-12, Entwicklung], [-2, Review]]
+    comments:
+      - by: jonas.reuter
+        on: -1
+        text: Sieht gut aus. Zwei Anmerkungen im Code. Die Warnung beim Aussperren sollte sagen, wer danach noch Rechte verwalten kann.
+    time:
+      - { on: -10, minutes: 420, note: Rollen anlegen und kopieren }
+      - { on: -8, minutes: 390, note: Rechte nach Bereichen }
+      - { on: -4, minutes: 300, note: Warnungen und Tests }
+  - id: fehlerseiten
+    title: Verständliche Fehlerseiten mit Vorgangsnummer
+    project: 3.0 Oberfläche
+    labels: [Technik]
+    assignee: daniel.okafor
+    description: Die Seite sagt, was passiert ist und was man jetzt tun kann. Die Vorgangsnummer führt den Support direkt zum passenden Protokolleintrag.
+    created: -17
+    estimate: 420
+    flow: [[-7, Entwicklung], [-1, Review]]
+  - id: suche-hervorheben
+    title: Treffer in der Suche hervorheben
+    project: 3.0 Suche
+    labels: [Neue Funktion]
+    assignee: svenja.petersen
+    description: Die gesuchten Wörter sind im Treffer fett. Bei langen Texten erscheint der passende Ausschnitt statt des Anfangs.
+    created: -15
+    estimate: 480
+    flow: [[-5, Entwicklung], [-1, Review]]
+
+  # Test
+  - id: kontaktakte-zeitleiste
+    title: Zeitleiste der Kontaktakte nach Kanal filtern
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Neue Funktion, Barrierefreiheit]
+    assignee: jonas.reuter
+    description: |
+      Vertrieb und Service sehen alle Aktivitäten eines Kontakts in einer Liste. Der gewählte Filter bleibt pro Person gespeichert.
+
+      **Akzeptanzkriterien**
+      - Filter für E-Mail, Telefon, Termin und Notiz lassen sich kombinieren.
+      - Die Zahl der Treffer steht neben jedem Filter.
+      - Ohne Treffer erscheint ein Hinweis mit der Möglichkeit, alle Filter zu löschen.
+    created: -20
+    due: 1
+    estimate: 900
+    checklist:
+      - Filter in der Kopfzeile
+      - Zahl der Treffer je Kanal
+      - Auswahl je Person speichern
+      - Ansage für Vorleseprogramme
+    checked: 4
+    flow: [[-7, Entwicklung], [-3, Review, svenja.petersen], [-1, Test, svenja.petersen]]
+    blocked:
+      - { from: -6, to: -5, reason: Wartet auf Schnittstelle }
+    comments:
+      - by: jonas.reuter
+        on: -6
+        text: Die Zählung je Kanal kommt aus {{kan:backend/aktivitaeten-kanalfilter}}. Bis dahin arbeite ich an der Speicherung der Auswahl.
+      - by: svenja.petersen
+        on: -2
+        text: Fokus und Ansage sind in Ordnung. Der Kontrast des aktiven Filters lag bei 3,9 zu 1 und ist korrigiert.
+    time:
+      - { on: -7, minutes: 240, note: Filter in der Kopfzeile }
+      - { on: -4, minutes: 360, note: Zählung und Speicherung }
+      - { by: svenja.petersen, on: -2, minutes: 90, note: Prüfung mit Vorleseprogramm }
+  - id: import-zuordnung
+    title: Felder beim Import zuordnen
+    project: 3.0 Datenumstellung
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: mateusz.nowak
+    description: Für jede Spalte der Datei schlägt die Oberfläche ein Feld vor. Fünf Beispielzeilen zeigen sofort, ob der Vorschlag passt.
+    created: -26
+    due: -1
+    estimate: 1200
+    flow: [[-14, Entwicklung], [-5, Review, lea.hoffmann], [-3, Test, lea.hoffmann]]
+    comments:
+      - by: mateusz.nowak
+        on: -3
+        text: Laut Strategie brechen viele Anwender genau an dieser Stelle ab. Ich habe deshalb eine Schaltfläche zum Übernehmen aller Vorschläge ergänzt.
+      - by: lea.hoffmann
+        on: -1
+        text: Beim Test mit 60 Spalten springt die Seite nach jeder Auswahl nach oben. Das sollten wir vor der Beta 3 beheben.
+    time:
+      - { on: -12, minutes: 420, note: Vorschläge und Beispielzeilen }
+      - { on: -9, minutes: 390, note: Zuordnung speichern }
+      - { on: -6, minutes: 240, note: Alle Vorschläge übernehmen }
+  - id: dashboard-kacheln
+    title: Kacheln im Dashboard frei anordnen
+    project: 3.0 Auswertungen
+    labels: [Neue Funktion]
+    assignee: daniel.okafor
+    description: Kacheln lassen sich verschieben und in drei Größen anzeigen. Mit der Tastatur geht beides über ein Menü an der Kachel.
+    created: -22
+    due: 2
+    estimate: 960
+    flow: [[-12, Entwicklung], [-7, Review, jonas.reuter], [-2, Test, jonas.reuter]]
+
+  # Fertig
+  - id: statusfarben-kontrast
+    title: Kontrast der Statusfarben verbessern
+    project: 3.0 Oberfläche
+    labels: [Barrierefreiheit, Designsystem]
+    creator: svenja.petersen
+    assignee: svenja.petersen
+    description: Alle Statusfarben erreichen mindestens 4,5 zu 1. Zusätzlich trägt jeder Status ein eigenes Symbol.
+    created: -11
+    flow: [[-6, Entwicklung], [-3, Review, lea.hoffmann], [-2, Test, lea.hoffmann], [-1, Fertig]]
+  - id: dashboard-zeitraum
+    title: Zeitraum im Dashboard umschalten
+    project: 3.0 Auswertungen
+    labels: [Neue Funktion]
+    assignee: daniel.okafor
+    description: Woche, Monat, Quartal und Jahr gelten für alle Kacheln zugleich. Der Vergleich mit dem Vorjahr ist abschaltbar.
+    created: -18
+    flow: [[-15, Entwicklung], [-11, Review, mateusz.nowak], [-9, Test, mateusz.nowak], [-8, Fertig]]
+  - id: kontaktakte-dokumente
+    title: Dokumente in der Kontaktakte ablegen
+    project: 3.0 Kontaktakte
+    labels: [Neue Funktion]
+    assignee: jonas.reuter
+    description: Dateien lassen sich hineinziehen, umbenennen und einer Verkaufschance zuordnen. Bilder und PDF zeigen eine Vorschau.
+    created: -25
+    flow: [[-13, Entwicklung], [-9, Review, daniel.okafor], [-7, Test, daniel.okafor], [-5, Fertig]]
+    time:
+      - { on: -12, minutes: 390, note: Hochladen und Vorschau }
+      - { on: -10, minutes: 330, note: Zuordnung zu Verkaufschancen }
+  - id: pipeline-verlustgrund
+    title: Verlustgrund beim Schließen abfragen
+    project: 3.0 Vertriebspipeline
+    labels: [Neue Funktion]
+    assignee: lea.hoffmann
+    description: Beim Verschieben nach Verloren erscheint eine kurze Auswahl. Eigene Gründe legen die Administratoren an.
+    created: -23
+    flow: [[-14, Entwicklung], [-12, Review, svenja.petersen], [-10, Test, svenja.petersen], [-7, Fertig]]
+  - id: zweiter-faktor
+    title: Zweiten Faktor bei der Anmeldung abfragen
+    project: 3.0 Berechtigungen
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: mateusz.nowak
+    description: Nach dem Passwort folgt ein sechsstelliger Code. Zehn Ersatzcodes lassen sich ausdrucken oder speichern.
+    created: -27
+    flow: [[-16, Entwicklung], [-12, Review, jonas.reuter], [-11, Test, jonas.reuter], [-9, Fertig]]
+    comments:
+      - by: mateusz.nowak
+        on: -10
+        text: Auf älteren Geräten war das Eingabefeld von der Tastatur verdeckt. Behoben und auf drei Smartphones geprüft.
+  - id: fehlerhinweise-formulare
+    title: Fehlerhinweise direkt am Feld anzeigen
+    project: 3.0 Oberfläche
+    labels: [Barrierefreiheit, Designsystem]
+    assignee: svenja.petersen
+    description: Jeder Hinweis nennt das Problem und ein Beispiel für eine gültige Eingabe. Beim Speichern springt der Fokus auf das erste fehlerhafte Feld.
+    created: -28
+    flow: [[-18, Entwicklung], [-15, Review, lea.hoffmann], [-14, Test, lea.hoffmann], [-12, Fertig]]
+  - id: suche-kopfzeile
+    title: Suchfeld mit Vorschlägen in der Kopfzeile
+    project: 3.0 Suche
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: daniel.okafor
+    description: Nach zwei Zeichen erscheinen Vorschläge, getrennt nach Kontakten, Firmen und Verkaufschancen. Die letzten fünf Suchen bleiben gespeichert.
+    created: -31
+    flow: [[-23, Entwicklung], [-18, Review, jonas.reuter], [-16, Test, jonas.reuter], [-14, Fertig]]
+  - id: zeitleiste-uhrzeit
+    title: Falsche Uhrzeit in der Zeitleiste korrigieren
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Fehler]
+    assignee: jonas.reuter
+    description: Aktivitäten aus dem Ausland erschienen in der Zeitzone des Servers. Angezeigt wird jetzt die Zeitzone der angemeldeten Person.
+    created: -19
+    flow: [[-18, Entwicklung], [-17, Review, daniel.okafor], [-16, Test, daniel.okafor], [-15, Fertig]]
+  - id: listen-ansichten
+    title: Gespeicherte Ansichten für Listen
+    project: 3.0 Kontaktakte
+    labels: [Neue Funktion]
+    assignee: lea.hoffmann
+    description: Filter und Sortierung lassen sich benennen, teilen und als Startansicht festlegen.
+    created: -35
+    flow: [[-26, Entwicklung], [-22, Review, mateusz.nowak], [-20, Test, mateusz.nowak], [-18, Fertig]]
+  - id: kontaktakte-beziehungen
+    title: Beziehungen zwischen Kontakten anzeigen
+    project: 3.0 Kontaktakte
+    labels: [Neue Funktion]
+    assignee: mateusz.nowak
+    description: Eine kleine Übersicht zeigt Mutterfirma, Töchter und Ansprechpersonen. Jede Verbindung führt zur jeweiligen Akte.
+    created: -39
+    flow: [[-31, Entwicklung], [-25, Review, svenja.petersen], [-23, Test, svenja.petersen], [-21, Fertig]]
+  - id: ladezustand-listen
+    title: Platzhalter beim Laden großer Listen
+    project: 3.0 Oberfläche
+    priority: LOW
+    labels: [Designsystem]
+    assignee: svenja.petersen
+    description: Beim Laden behält die Liste ihre Höhe. Dadurch springt der Inhalt nicht mehr, wenn Daten eintreffen.
+    created: -33
+    flow: [[-27, Entwicklung], [-25, Review, daniel.okafor], [-24, Test, daniel.okafor], [-23, Fertig]]
+  - id: pipeline-aktivitaet
+    title: Karten der Pipeline um die nächste Aktivität ergänzen
+    project: 3.0 Vertriebspipeline
+    labels: [Neue Funktion]
+    assignee: daniel.okafor
+    description: Jede Karte zeigt, was als Nächstes ansteht und wann. Fehlt ein nächster Schritt, erscheint ein Hinweis.
+    created: -37
+    flow: [[-31, Entwicklung], [-28, Review, lea.hoffmann], [-26, Test, lea.hoffmann], [-25, Fertig]]
+  - id: absturz-drucken-safari
+    title: Absturz beim Drucken in Safari beheben
+    project: Beta 3.0
+    priority: HIGH
+    labels: [Fehler]
+    assignee: mateusz.nowak
+    description: Der Druck der Kontaktakte brach in Safari ab, sobald mehr als 200 Aktivitäten vorhanden waren. Die Seite wird jetzt abschnittsweise aufgebaut.
+    created: -28
+    flow: [[-28, Entwicklung], [-27, Review, jonas.reuter], [-27, Test, jonas.reuter], [-26, Fertig]]
+  - id: dashboard-grundlage
+    title: Dashboard mit acht Standardberichten
+    project: 3.0 Auswertungen
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: daniel.okafor
+    description: Jeder Bericht ist eine Kachel mit Kennzahl, Verlauf und Link zu den Einzelwerten.
+    created: -47
+    flow: [[-41, Entwicklung], [-34, Review, jonas.reuter], [-32, Test, jonas.reuter], [-30, Fertig]]
+  - id: sprache-umschalten
+    title: Zwischen Deutsch und Englisch umschalten
+    project: 3.0 Oberfläche
+    labels: [Neue Funktion]
+    assignee: svenja.petersen
+    description: Die Sprache gilt je Person und wechselt ohne neue Anmeldung. Datum, Zahlen und Währung folgen der Auswahl.
+    created: -45
+    flow: [[-40, Entwicklung], [-37, Review, lea.hoffmann], [-35, Test, lea.hoffmann], [-34, Fertig]]
+  - id: pipeline-board
+    title: Pipeline als Board mit frei wählbaren Phasen
+    project: 3.0 Vertriebspipeline
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: jonas.reuter
+    description: Verkaufschancen lassen sich zwischen den Phasen ziehen. Summe und Anzahl je Phase aktualisieren sich sofort.
+    created: -56
+    flow: [[-48, Entwicklung], [-43, Review, daniel.okafor], [-42, Entwicklung], [-41, Review, daniel.okafor], [-40, Test, daniel.okafor], [-38, Fertig]]
+    comments:
+      - by: daniel.okafor
+        on: -42
+        text: Beim Ziehen über den Rand hinaus blättert das Board nicht mit. Bitte vor dem Test ergänzen.
+  - id: aktivitaet-anlegen
+    title: Aktivitäten direkt in der Kontaktakte anlegen
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: lea.hoffmann
+    description: Notiz, Anruf und Termin entstehen ohne Seitenwechsel. Eine Folgeaufgabe lässt sich im selben Schritt planen.
+    created: -55
+    flow: [[-49, Entwicklung], [-45, Review, svenja.petersen], [-43, Test, svenja.petersen], [-42, Fertig]]
+  - id: import-assistent
+    title: Assistent für den Import von Kontakten
+    project: 3.0 Datenumstellung
+    labels: [Neue Funktion]
+    assignee: mateusz.nowak
+    description: Vier Schritte führen von der Datei bis zum Ergebnis. Vor dem Start zeigt eine Vorschau, wie viele Kontakte neu sind.
+    created: -59
+    flow: [[-52, Entwicklung], [-48, Review, lea.hoffmann], [-46, Test, lea.hoffmann], [-45, Fertig]]
+  - id: tastaturfokus
+    title: Sichtbarer Fokus auf allen Bedienelementen
+    project: 3.0 Oberfläche
+    labels: [Barrierefreiheit, Designsystem]
+    assignee: svenja.petersen
+    description: Ein einheitlicher Rahmen zeigt, welches Element gerade ausgewählt ist. Er ist auf hellem und dunklem Grund gut zu sehen.
+    created: -57
+    flow: [[-52, Entwicklung], [-50, Review, mateusz.nowak], [-49, Test, mateusz.nowak], [-48, Fertig]]
+  - id: kontaktakte-kopfbereich
+    title: Kopfbereich der Kontaktakte mit nächstem Schritt
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: lea.hoffmann
+    description: Name, Firma, zuständige Person und nächster Schritt bleiben beim Blättern sichtbar.
+    created: -63
+    flow: [[-58, Entwicklung], [-55, Review, jonas.reuter], [-54, Test, jonas.reuter], [-52, Fertig]]
+  - id: lange-tabellen
+    title: Lange Tabellen flüssig blättern
+    project: 3.0 Oberfläche
+    labels: [Technik]
+    assignee: daniel.okafor
+    description: Auch Listen mit 50.000 Zeilen reagieren sofort, weil nur der sichtbare Ausschnitt gezeichnet wird.
+    created: -67
+    flow: [[-63, Entwicklung], [-59, Review, jonas.reuter], [-57, Test, jonas.reuter], [-56, Fertig]]
+  - id: designsystem-formulare
+    title: Bausteine für Formulare im Designsystem
+    project: 3.0 Oberfläche
+    labels: [Designsystem]
+    assignee: svenja.petersen
+    description: Eingabefelder, Auswahllisten und Datumsfelder sehen überall gleich aus und bringen Beschriftung und Fehlerhinweis mit.
+    created: -71
+    flow: [[-67, Entwicklung], [-63, Review, lea.hoffmann], [-61, Test, lea.hoffmann], [-60, Fertig]]
+  - id: designsystem-dialoge
+    title: Bausteine für Dialoge und Menüs im Designsystem
+    project: 3.0 Oberfläche
+    labels: [Designsystem]
+    assignee: svenja.petersen
+    description: Dialoge halten den Fokus, schließen mit Escape und kehren danach zum auslösenden Element zurück.
+    created: -75
+    flow: [[-71, Entwicklung], [-67, Review, mateusz.nowak], [-65, Test, mateusz.nowak], [-64, Fertig]]
+  - id: kontaktakte-geruest
+    title: Grundgerüst der Kontaktakte
+    project: 3.0 Kontaktakte
+    priority: HIGH
+    labels: [Neue Funktion]
+    assignee: jonas.reuter
+    description: Aufteilung, Navigation innerhalb der Akte und Laden der Stammdaten sind fertig. Alle weiteren Bereiche docken daran an.
+    created: -79
+    flow: [[-76, Entwicklung], [-71, Review, lea.hoffmann], [-69, Test, lea.hoffmann], [-68, Fertig]]
+  - id: hauptnavigation
+    title: Neue Hauptnavigation
+    project: 3.0 Oberfläche
+    labels: [Neue Funktion]
+    assignee: mateusz.nowak
+    description: Aus elf Menüpunkten werden sechs. Selten genutzte Bereiche stehen unter Verwaltung.
+    created: -83
+    flow: [[-80, Entwicklung], [-76, Review, svenja.petersen], [-74, Test, svenja.petersen], [-73, Fertig]]
+  - id: designsystem-farben
+    title: Farben und Schriften im Designsystem festlegen
+    project: 3.0 Oberfläche
+    labels: [Designsystem]
+    assignee: svenja.petersen
+    description: Helles und dunkles Design verwenden dieselben Namen für Farben. Damit genügt ein Wechsel an einer Stelle.
+    created: -89
+    flow: [[-85, Entwicklung], [-81, Review, jonas.reuter], [-79, Test, jonas.reuter], [-78, Fertig]]
+  - id: browsertests
+    title: Automatische Browsertests einrichten
+    project: 3.0 Oberfläche
+    labels: [Technik]
+    assignee: daniel.okafor
+    description: Bei jeder Änderung laufen 40 Abläufe in drei Browsern. Ein Fehlschlag liefert ein Bild und den Verlauf der Schritte.
+    created: -93
+    flow: [[-90, Entwicklung], [-84, Review, mateusz.nowak], [-83, Test, mateusz.nowak], [-82, Fertig]]
+  - id: klickprototyp-kontaktakte
+    title: Klickprototyp der Kontaktakte bauen
+    project: 3.0 Kontaktakte
+    labels: [Neue Funktion]
+    assignee: lea.hoffmann
+    description: Der Prototyp enthält sechs Bildschirme mit erfundenen Daten. Er dient nur dem Test mit Anwendern und wird danach verworfen.
+    created: -97
+    flow: [[-95, Entwicklung], [-89, Review, jonas.reuter], [-88, Test, jonas.reuter], [-87, Fertig]]
+  - id: anmeldeseite
+    title: Neue Anmeldeseite
+    project: 3.0 Berechtigungen
+    labels: [Neue Funktion]
+    assignee: mateusz.nowak
+    description: Die Seite unterstützt Passwortmanager und zeigt verständliche Hinweise, ohne zu verraten, ob ein Konto existiert.
+    created: -99
+    flow: [[-96, Entwicklung], [-93, Review, daniel.okafor], [-91, Test, daniel.okafor], [-90, Fertig]]
+  - id: daten-auf-dem-server
+    title: Daten auf dem Server laden statt im Browser
+    project: 3.0 Oberfläche
+    priority: HIGH
+    labels: [Technik]
+    assignee: jonas.reuter
+    description: Der erste Aufbau einer Seite dauert dadurch 0,9 statt 2,4 Sekunden, gemessen in der Testumgebung mit gedrosselter Verbindung.
+    created: -106
+    flow: [[-103, Entwicklung], [-97, Review, daniel.okafor], [-96, Test, daniel.okafor], [-95, Fertig]]
+  - id: projektgeruest-oberflaeche
+    title: Projektgerüst für die Oberfläche von 3.0
+    project: 3.0 Oberfläche
+    priority: HIGH
+    labels: [Technik]
+    assignee: jonas.reuter
+    description: Aufbau, Prüfregeln und Vorschau je Änderung sind eingerichtet. Neue Teammitglieder starten mit einem einzigen Befehl.
+    created: -110
+    flow: [[-108, Entwicklung], [-104, Review, lea.hoffmann], [-103, Test, lea.hoffmann], [-102, Fertig]]
+  - id: bibliothek-bedienelemente
+    title: Bibliothek für Bedienelemente auswählen
+    project: 3.0 Oberfläche
+    labels: [Technik, Barrierefreiheit]
+    assignee: svenja.petersen
+    description: Verglichen wurden vier Bibliotheken. Ausschlaggebend waren Bedienung mit der Tastatur, freie Gestaltung und ein aktives Projekt dahinter.
+    created: -117
+    flow: [[-115, Entwicklung], [-110, Review, jonas.reuter], [-109, Test, jonas.reuter], [-108, Fertig]]
+  - id: kampagnen-vorschau-28
+    title: Vorschau von Kampagnen auf dem Smartphone
+    project: Version 2.8
+    labels: [Mobil, Fehler]
+    assignee: mateusz.nowak
+    description: Bilder in Kampagnen waren auf schmalen Bildschirmen abgeschnitten. Die Vorschau entspricht jetzt dem späteren Versand.
+    created: -122
+    flow: [[-119, Entwicklung], [-117, Review, daniel.okafor], [-116, Test, daniel.okafor], [-115, Fertig]]
+  - id: browsertest-28
+    title: Abschlusstest der Oberfläche für 2.8
+    project: Version 2.8
+    labels: [Technik]
+    assignee: daniel.okafor
+    description: Alle Abläufe sind in Chrome, Firefox und Safari geprüft. Zwei Abweichungen in Safari sind behoben.
+    created: -123
+    flow: [[-120, Entwicklung], [-117, Review, svenja.petersen], [-116, Test, svenja.petersen], [-114, Fertig]]
+  - id: kampagneneditor-28
+    title: Letzte Korrekturen am Kampagneneditor
+    project: Version 2.8
+    priority: HIGH
+    labels: [Fehler]
+    assignee: lea.hoffmann
+    description: Der Editor speichert Entwürfe wieder zuverlässig, auch wenn zwei Personen dieselbe Kampagne geöffnet haben.
+    created: -126
+    flow: [[-124, Entwicklung], [-121, Review, jonas.reuter], [-119, Test, jonas.reuter], [-117, Fertig]]

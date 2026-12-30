@@ -4,7 +4,7 @@ Diese Anleitung beschreibt die optionalen Dienste für die Kanban-Anwendung. Das
 
 ## Installation und Upgrade
 
-Nutze Node.js 24 und die [Installationsanleitung](setup.md). Sichere bei bestehenden Installationen zuerst die Datenbank. Die neuen Migrationen ergänzen das Datenmodell, übernehmen die bisherigen Rollen und vergeben Kartenkennungen. Führe für ein bestehendes System keine Demo-Befüllung aus.
+Nutze Node.js 24 und die [Installationsanleitung](setup.md). Sichere bei bestehenden Installationen zuerst die Datenbank. Die neuen Migrationen ergänzen das Datenmodell, übernehmen die bisherigen Rollen und vergeben Kartenkennungen. `npm run db:seed` ist nur für neue lokale Datenbanken bestimmt. Für Testsysteme gibt es [Beispieldaten](../prisma/demo/README.md), die sich wieder entfernen lassen.
 
 ```sh
 npm ci

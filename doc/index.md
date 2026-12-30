@@ -7,6 +7,7 @@ The application combines Kanban boards and a searchable task list in one Next.js
 | [Kanban im Team einsetzen](kanban.md) | German user guide for boards, tasks, planning and analytics |
 | [Betrieb, Anmeldung und Schnittstellen](integrations.md) | German operations guide, API, scheduled work, SSO and outbound integrations |
 | [Setup and upgrades](setup.md) | Node.js, database, migrations, releases and bootstrap |
+| [Beispieldaten: Entwicklung eines CRM-Systems](../prisma/demo/README.md) | German guide to the CRM demo data, its sign-ins and file format |
 | [Architecture](architecture.md) | Feature boundaries, services and queries |
 | [Database](database.md) | Task lifecycle, ordering, concurrency and events |
 | [Authentication](authentication.md) | Server sessions, password handling and global roles |

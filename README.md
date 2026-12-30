@@ -18,7 +18,7 @@ npm run db:seed
 npm run dev
 ```
 
-Sign in as `admin`. Remove the seed password from the environment after setup. To upgrade an existing installation, back up the database and run only the migrations.
+Sign in as `admin`. Remove the seed password from the environment after setup. To explore a filled workspace, run `npm run db:demo`. It adds a German-language [CRM project](prisma/demo/README.md) with 24 users and stores their passwords in `.env.dev`. To upgrade an existing installation, back up the database and run only the migrations.
 
 ## Vercel deployments
 

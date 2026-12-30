@@ -16,6 +16,12 @@ The [Vercel build command](../vercel.json) runs `npm run build` first. Only afte
 
 Back up the database before schema changes. The previous application can still receive requests during the migration. Keep changes compatible with it and split incompatible changes across releases. A staged production build also runs migrations. Promoting or rolling back an existing build does not undo database changes. If two builds compete for a migration, check the first build's result before retrying the other.
 
+## CRM demo data
+
+`npm run db:demo` adds a fictional CRM project with 24 users, 5 teams, 7 boards and 312 tasks to the local database. `npm run db:demo:prod` adds it to the remote database named in `.env.prod`. Both commands need an existing administrator. They store the generated passwords in the ignored files `.env.dev` and `.env.prod`. Add `-- --remove` to delete the demo data again.
+
+Use the production command only while the installation serves for testing. The demo users can sign in, open every team board and edit its tasks. The [German guide](../prisma/demo/README.md) describes all options and side effects.
+
 ## Optional services and scheduled work
 
 Review the [integration guide](integrations.md) and [.env.example](../.env.example). Configure `CRON_SECRET` before deploying the daily production maintenance job. The endpoint rejects unconfigured requests. For local checks, use the administrator maintenance button or a bearer-authenticated request against an isolated installation.

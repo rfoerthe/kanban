@@ -1,0 +1,612 @@
+title: CRM 2.x – Wartung
+owner: birgit.neumann
+managers: [nadine.weiss]
+teams: { umsetzung: EDITOR, frontend: EDITOR, backend: EDITOR, betrieb: EDITOR, strategie: VIEWER }
+favorites: [betrieb, umsetzung]
+sleDays: 8
+archiveDays: 30
+definitionOfDone: |-
+  • Die Ursache steht auf der Karte.
+  • Ein Test verhindert, dass der Fehler zurückkommt.
+  • Der Kunde hat eine Antwort erhalten.
+  • Es ist geprüft, ob Version 3.0 denselben Fehler hat.
+columns:
+  - title: Eingang
+    category: TODO
+    entryPolicy: Kunde, Version und Schritte zum Nachstellen sind bekannt.
+  - title: Analyse
+    category: IN_PROGRESS
+    wipLimit: 4
+    exitPolicy: Die Ursache ist gefunden und der Aufwand geschätzt.
+  - title: Behebung
+    category: IN_PROGRESS
+    wipLimit: 4
+  - title: Freigabe
+    category: IN_PROGRESS
+    waiting: true
+    entryPolicy: Die Korrektur ist geprüft. Dringendes geht sofort hinaus, alles andere mit der nächsten Ausgabe.
+  - title: Ausgerollt
+    category: DONE
+    allowedFrom: [Freigabe]
+labels:
+  Störung: ROSE
+  Kundenwunsch: BLUE
+  Sicherheit: AMBER
+  Datenkorrektur: GREEN
+  Rückfall: VIOLET
+rules:
+  # Dringende Meldungen erhalten eine Frist von drei Tagen.
+  - { trigger: CREATED, column: Eingang, priority: HIGH, action: DUE, value: "3" }
+views:
+  - { title: Dringende Meldungen, by: birgit.neumann, filters: { priority: HIGH } }
+  - { title: Sicherheit, by: birgit.neumann, filters: { label: Sicherheit } }
+  - { title: Nach Dringlichkeit, by: nadine.weiss, filters: { lane: priority } }
+
+tasks:
+  # Eingang
+  - id: termine-doppelt
+    title: Termine erscheinen nach dem Abgleich doppelt
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung]
+    creator: nadine.weiss
+    description: |
+      Nach einer Terminverschiebung im Kalender bleibt der alte Termin im CRM stehen. Betroffen sind bisher sieben Personen bei Falkenried Medizintechnik.
+
+      **Nachstellen**
+      1. Termin im CRM anlegen und abgleichen
+      2. Termin im Kalender auf einen anderen Tag ziehen
+      3. Erneut abgleichen
+    created: -1
+    due: 2
+    fields: { Kunde: Falkenried Medizintechnik, Version: 2.8.4, Meldung: S-4417 }
+  - id: serienmail-sonderzeichen
+    title: Sonderzeichen in Serienmails werden falsch dargestellt
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    description: In Betreffzeilen erscheint statt eines Gedankenstrichs ein Fragezeichen. Im Text der E-Mail ist alles richtig.
+    created: -2
+    fields: { Kunde: Hollerbach Logistik, Version: 2.8.4, Meldung: S-4409 }
+  - id: erinnerung-uhrzeit
+    title: Erinnerungen kommen eine Stunde zu früh
+    project: Version 2.8
+    labels: [Störung]
+    creator: claudia.reimann
+    description: Betroffen sind Erinnerungen, die auf Reisen in einer anderen Zeitzone angelegt wurden. Alle anderen kommen pünktlich.
+    created: -4
+    fields: { Kunde: Breitfeld Maschinenbau, Version: 2.8.3, Meldung: S-4398 }
+    comments:
+      - by: julia.wendt
+        on: -3
+        text: Das kennen wir aus der Beta. Die Ursache ist dieselbe wie bei den Zeitzonen der Aktivitäten, die Korrektur lässt sich übertragen.
+  - id: rechnungsadresse-angebot
+    title: Abweichende Rechnungsadresse fehlt im Angebot
+    project: Version 2.9
+    labels: [Kundenwunsch]
+    creator: oliver.brandt
+    description: Kunden mit eigener Rechnungsadresse korrigieren jedes Angebot von Hand. Die Adresse soll automatisch erscheinen, wenn sie hinterlegt ist.
+    created: -8
+    fields: { Kunde: Talwerk Energie, Version: 2.8.3, Meldung: S-4371 }
+  - id: export-spalten
+    title: Export lässt ausgeblendete Spalten weg
+    project: Version 2.9
+    priority: LOW
+    labels: [Kundenwunsch]
+    creator: nadine.weiss
+    description: Manche Kunden erwarten im Export alle Spalten, andere nur die sichtbaren. Eine Auswahl beim Export würde beides abdecken.
+    created: -12
+    fields: { Kunde: Seebrück Versicherung, Version: 2.8.3, Meldung: S-4352 }
+  - id: vorlage-stoerung
+    title: "Vorlage: Störungsanalyse"
+    project: Vorlagen
+    priority: LOW
+    labels: [Störung]
+    description: |
+      Kopiere diese Karte für größere Störungen und halte die Antworten fest.
+
+      - Wer ist betroffen und seit wann?
+      - Was hat sich kurz davor geändert?
+      - Wie lässt sich der Fehler nachstellen?
+      - Welche Zwischenlösung hilft sofort?
+      - Was verhindert eine Wiederholung?
+    created: -95
+    template: true
+    checklist:
+      - Betroffene Kunden ermitteln
+      - Fehler nachstellen
+      - Zwischenlösung mitteilen
+      - Ursache beheben
+      - Version 3.0 prüfen
+
+  # Analyse
+  - id: anmeldung-vereinzelt
+    title: Anmeldung schlägt vereinzelt fehl
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: stefan.ullrich
+    people: [theresa.boehm]
+    watchers: [birgit.neumann]
+    description: Morgens zwischen 7:30 und 8 Uhr scheitert etwa jede fünfzigste Anmeldung. Beim zweiten Versuch klappt es immer.
+    created: -3
+    due: 0
+    fields: { Kunde: mehrere, Version: 2.8.4, Meldung: S-4402 }
+    flow: [[-2, Analyse]]
+    comments:
+      - by: stefan.ullrich
+        on: -2
+        text: In dieser Zeit sind alle Verbindungen zur Datenbank belegt. Verdächtig ist ein nächtlicher Bericht, der bis in den Morgen läuft.
+      - by: theresa.boehm
+        on: -1
+        text: An der Anmeldung selbst liegt es nicht. Ich habe die Protokolle von drei Tagen durchgesehen.
+      - by: birgit.neumann
+        on: -1
+        text: "@stefan.ullrich bitte den Bericht heute Nacht versuchsweise zwei Stunden früher starten."
+    time:
+      - { on: -2, minutes: 210, note: Protokolle ausgewertet }
+      - { by: theresa.boehm, on: -1, minutes: 120, note: Anmeldung geprüft }
+  - id: kundenliste-langsam
+    title: Kundenliste lädt bei großen Beständen langsam
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung]
+    creator: emre.yildiz
+    assignee: karim.haddad
+    description: Bei Talwerk Energie dauert das Öffnen der Liste bis zu elf Sekunden. Mit eingeschaltetem Filter nach Region geht es schnell.
+    created: -5
+    due: 1
+    fields: { Kunde: Talwerk Energie, Version: 2.8.3, Meldung: S-4391 }
+    flow: [[-3, Analyse]]
+    comments:
+      - by: karim.haddad
+        on: -1
+        text: Die Sortierung nach letztem Kontakt nutzt keinen Index. Ich messe gerade, ob ein neuer Index das Speichern bremst.
+  - id: import-doppelte-kontakte
+    title: Import legt bekannte Kontakte erneut an
+    project: Version 2.8
+    labels: [Störung]
+    creator: claudia.reimann
+    assignee: priya.raman
+    description: Steht in der Datei ein Leerzeichen hinter der E-Mail-Adresse, erkennt der Import den vorhandenen Kontakt nicht.
+    created: -4
+    fields: { Kunde: Falkenried Medizintechnik, Version: 2.8.3, Meldung: S-4395 }
+    flow: [[-1, Analyse]]
+
+  # Behebung
+  - id: rabatt-rundung
+    title: Rundungsfehler bei gestaffelten Rabatten
+    project: Version 2.9
+    priority: HIGH
+    labels: [Störung]
+    creator: oliver.brandt
+    assignee: julia.wendt
+    description: Bei zwei Rabatten nacheinander weicht die Summe um einen Cent ab. Gerundet werden darf erst am Ende.
+    created: -7
+    due: -3
+    fields: { Kunde: Hollerbach Logistik, Version: 2.8.3, Meldung: S-4376 }
+    checklist:
+      - Rechenweg mit dem Fachkonzept abgleichen
+      - Rundung an das Ende verschieben
+      - Test mit 500 alten Angeboten
+    checked: 2
+    flow: [[-6, Analyse], [-4, Behebung]]
+    comments:
+      - by: julia.wendt
+        on: -3
+        text: Die Frist reicht nicht, weil auch gespeicherte Angebote betroffen sind. Alte Angebote behalten ihren Betrag, nur neue werden richtig gerechnet.
+      - by: oliver.brandt
+        on: -2
+        text: Einverstanden. Alles andere wäre bei bereits verschickten Angeboten nicht erklärbar.
+    time:
+      - { on: -5, minutes: 150, note: Rechenweg nachvollzogen }
+      - { on: -3, minutes: 240, note: Rundung verschoben }
+  - id: umstieg-vorpruefung
+    title: Vorprüfung für den Umstieg in 2.9 einbauen
+    project: Version 2.9
+    priority: HIGH
+    labels: [Kundenwunsch]
+    creator: sabine.krueger
+    assignee: florian.seidel
+    people: [daniel.okafor]
+    description: |
+      Die Vorprüfung zeigt schon in 2.9, was beim Umstieg auf 3.0 zu tun ist. Geprüft werden eigene Felder, gelöschte Konten und sehr große Anhänge.
+
+      Das Ergebnis ist eine Liste mit drei Stufen. Muss behoben werden, sollte geprüft werden, in Ordnung.
+    created: -15
+    due: 7
+    estimate: 1440
+    fields: { Version: "2.9" }
+    checklist:
+      - Prüfung der eigenen Felder
+      - Prüfung gelöschter Konten
+      - Prüfung großer Anhänge
+      - Ergebnis als Seite und als Datei
+    checked: 2
+    flow: [[-9, Analyse], [-6, Behebung]]
+    time:
+      - { on: -7, minutes: 240, note: Regeln der Prüfung }
+      - { on: -5, minutes: 360, note: Eigene Felder und Konten }
+  - id: anhaenge-abbruch
+    title: Anhänge über 10 MB brechen beim Hochladen ab
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: ines.carvalho
+    description: Die Verbindung wird nach 30 Sekunden getrennt. Bei langsamen Leitungen reicht das für große Dateien nicht aus.
+    created: -8
+    fields: { Kunde: Breitfeld Maschinenbau, Version: 2.8.3, Meldung: S-4369 }
+    flow: [[-6, Analyse], [-3, Behebung]]
+  - id: filter-zurueck
+    title: Filter geht beim Zurückblättern verloren
+    project: Version 2.9
+    labels: [Störung]
+    creator: claudia.reimann
+    assignee: lea.hoffmann
+    description: Wer aus einem Kontakt zur Liste zurückkehrt, muss den Filter neu setzen. Der Filter steht künftig in der Adresse der Seite.
+    created: -6
+    fields: { Kunde: mehrere, Version: 2.8.3, Meldung: S-4380 }
+    flow: [[-4, Analyse], [-2, Behebung]]
+  - id: monatsbericht-letzter-tag
+    title: Monatsbericht zählt den letzten Tag nicht mit
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: karim.haddad
+    description: Der Bericht endet um Mitternacht zu Beginn des letzten Tages. Umsätze dieses Tages fehlen dadurch.
+    created: -5
+    fields: { Kunde: Talwerk Energie, Version: 2.8.3, Meldung: S-4388 }
+    flow: [[-4, Analyse], [-1, Behebung]]
+
+  # Freigabe
+  - id: pdf-bibliothek
+    title: Sicherheitslücke in der PDF-Bibliothek schließen
+    project: Version 2.8
+    priority: HIGH
+    labels: [Sicherheit]
+    creator: stefan.ullrich
+    assignee: theresa.boehm
+    description: Eine präparierte Datei könnte die Vorschau zum Absturz bringen. Die nächtliche Prüfung hat den Fund gemeldet, ein Angriff ist nicht bekannt.
+    created: -4
+    due: 0
+    fields: { Version: 2.8.4, Meldung: S-4397 }
+    flow: [[-4, Analyse], [-3, Behebung], [-1, Freigabe]]
+    comments:
+      - by: theresa.boehm
+        on: -1
+        text: Die neue Fassung der Bibliothek ist eingebaut, alle Vorschauen sehen unverändert aus.
+      - by: birgit.neumann
+        on: -1
+        text: Geht als 2.8.5 noch diese Woche hinaus, wir warten damit nicht auf 2.9.
+  - id: briefkopf-druck
+    title: Briefkopf fehlt beim Drucken
+    project: Version 2.8
+    labels: [Störung, Rückfall]
+    creator: nadine.weiss
+    assignee: mateusz.nowak
+    description: Seit 2.8.3 druckt das System Angebote ohne Briefkopf, wenn der Browser Hintergründe unterdrückt.
+    created: -9
+    fields: { Kunde: Falkenried Medizintechnik, Version: 2.8.3, Meldung: S-4365 }
+    flow: [[-7, Analyse], [-5, Behebung], [-2, Freigabe]]
+
+  # Ausgerollt
+  - id: hinweis-sitzung
+    title: Hinweis bei abgelaufener Sitzung fehlt
+    project: Version 2.8
+    labels: [Störung]
+    creator: claudia.reimann
+    assignee: daniel.okafor
+    description: Nach acht Stunden gingen Eingaben ohne Meldung verloren. Jetzt erscheint ein Hinweis, der Entwurf bleibt erhalten.
+    created: -13
+    fields: { Kunde: Seebrück Versicherung, Version: 2.8.3, Meldung: S-4344 }
+    flow: [[-11, Analyse], [-9, Behebung], [-6, Freigabe], [-4, Ausgerollt]]
+  - id: mailversand-verzoegert
+    title: E-Mails werden verzögert versendet
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung]
+    creator: emre.yildiz
+    assignee: stefan.ullrich
+    description: Eine große Kampagne blockierte alle anderen Nachrichten. Einzelne E-Mails haben jetzt eine eigene Warteschlange.
+    created: -12
+    due: -9
+    fields: { Kunde: mehrere, Version: 2.8.3, Meldung: S-4351 }
+    flow: [[-12, Analyse], [-10, Behebung], [-7, Freigabe], [-4, Ausgerollt]]
+    comments:
+      - by: stefan.ullrich
+        on: -12
+        text: Zwischenlösung ist aktiv. Große Kampagnen laufen bis zur Korrektur nur nachts.
+  - id: umlaute-dateinamen
+    title: Umlaute in Dateinamen beschädigt
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: priya.raman
+    description: Dateien vom Mac kamen mit zerlegten Umlauten an. Namen werden jetzt beim Hochladen vereinheitlicht.
+    created: -14
+    fields: { Kunde: Breitfeld Maschinenbau, Version: 2.8.3, Meldung: S-4339 }
+    flow: [[-12, Analyse], [-10, Behebung], [-7, Freigabe], [-4, Ausgerollt]]
+  - id: vertretung-rechte
+    title: Vertretung verliert Zugriff nach einem Rollenwechsel
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung, Sicherheit]
+    creator: nadine.weiss
+    assignee: theresa.boehm
+    description: Änderte sich die Rolle der vertretenen Person, verfiel die Vertretung. Sie gilt jetzt bis zum eingetragenen Ende.
+    created: -17
+    due: -13
+    fields: { Kunde: Talwerk Energie, Version: 2.8.3, Meldung: S-4327 }
+    flow: [[-16, Analyse], [-14, Behebung], [-11, Freigabe], [-9, Ausgerollt]]
+  - id: bericht-leer
+    title: Quartalsbericht bleibt leer
+    project: Version 2.8
+    labels: [Störung]
+    creator: oliver.brandt
+    assignee: karim.haddad
+    description: Der Bericht erwartete einen Umsatz in jedem Monat. Monate ohne Umsatz erscheinen nun mit null.
+    created: -19
+    fields: { Kunde: Falkenried Medizintechnik, Version: 2.8.3, Meldung: S-4318 }
+    flow: [[-17, Analyse], [-15, Behebung], [-13, Freigabe], [-11, Ausgerollt]]
+  - id: kontaktfotos
+    title: Kontaktfotos werden nicht angezeigt
+    project: Version 2.8
+    priority: LOW
+    labels: [Störung]
+    creator: claudia.reimann
+    assignee: mateusz.nowak
+    description: Fotos im neuen Format des iPhones konnte der Browser nicht lesen. Sie werden beim Hochladen umgewandelt.
+    created: -24
+    fields: { Kunde: Hollerbach Logistik, Version: 2.8.3, Meldung: S-4296 }
+    flow: [[-22, Analyse], [-20, Behebung], [-17, Freigabe], [-15, Ausgerollt]]
+  - id: schnittstelle-zeitgrenze
+    title: Schnittstelle bricht bei großen Abfragen ab
+    project: Version 2.8
+    labels: [Störung]
+    creator: emre.yildiz
+    assignee: priya.raman
+    description: Abfragen mit mehr als 20.000 Kontakten überschritten die Zeitgrenze. Die Antwort kommt jetzt in Abschnitten.
+    created: -27
+    fields: { Kunde: Talwerk Energie, Version: 2.8.3, Meldung: S-4281 }
+    flow: [[-25, Analyse], [-23, Behebung], [-20, Freigabe], [-19, Ausgerollt]]
+  - id: doppelte-auftraege
+    title: Doppelte Aufträge bei Talwerk Energie bereinigen
+    project: Version 2.8
+    priority: HIGH
+    labels: [Datenkorrektur]
+    creator: emre.yildiz
+    assignee: florian.seidel
+    description: 143 Aufträge waren doppelt vorhanden, weil ein Import zweimal lief. Alle sind zusammengeführt und vom Kunden bestätigt.
+    created: -28
+    due: -25
+    fields: { Kunde: Talwerk Energie, Version: 2.8.2, Meldung: S-4277 }
+    flow: [[-27, Analyse], [-26, Behebung], [-24, Freigabe], [-23, Ausgerollt]]
+  - id: datumsfeld-firefox
+    title: Datumsfeld in Firefox zeigt das falsche Jahr
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: svenja.petersen
+    description: Zweistellige Jahreszahlen wurden als 1900er Jahre gelesen. Eine Eingabe wie 30 ergibt jetzt das Jahr 2030.
+    created: -34
+    fields: { Kunde: mehrere, Version: 2.8.2, Meldung: S-4252 }
+    flow: [[-32, Analyse], [-30, Behebung], [-28, Freigabe], [-27, Ausgerollt]]
+  - id: abmeldelink
+    title: Abmeldelink in Kampagnen führt ins Leere
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung]
+    creator: claudia.reimann
+    assignee: julia.wendt
+    description: Bei Adressen mit Pluszeichen war der Link beschädigt. Betroffene Empfänger sind nachträglich abgemeldet.
+    created: -36
+    due: -33
+    fields: { Kunde: Hollerbach Logistik, Version: 2.8.2, Meldung: S-4244 }
+    flow: [[-35, Analyse], [-34, Behebung], [-32, Freigabe], [-31, Ausgerollt]]
+  - id: anmeldung-bibliothek
+    title: Sicherheitsupdate für die Anmeldung einspielen
+    project: Version 2.8
+    priority: HIGH
+    labels: [Sicherheit]
+    creator: stefan.ullrich
+    assignee: theresa.boehm
+    description: Der Hersteller der Bibliothek hat eine Lücke geschlossen. Unsere Prüfung ergab keine Hinweise auf eine Ausnutzung.
+    created: -38
+    due: -35
+    fields: { Version: 2.8.2, Meldung: S-4236 }
+    flow: [[-38, Analyse], [-37, Behebung], [-35, Freigabe], [-34, Ausgerollt]]
+  - id: suche-bindestrich
+    title: Suche findet Doppelnamen nicht
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: karim.haddad
+    description: Ein Bindestrich trennte die Suche an der falschen Stelle. Müller-Lüdenscheidt ist jetzt mit und ohne Bindestrich auffindbar.
+    created: -44
+    fields: { Kunde: Seebrück Versicherung, Version: 2.8.2, Meldung: S-4209 }
+    flow: [[-42, Analyse], [-40, Behebung], [-37, Freigabe], [-35, Ausgerollt]]
+  - id: sortierung-zahlen
+    title: Beträge werden als Text sortiert
+    project: Version 2.8
+    labels: [Störung]
+    creator: oliver.brandt
+    assignee: daniel.okafor
+    description: In der Liste der Angebote stand 1.000 vor 200. Die Sortierung vergleicht jetzt die Werte.
+    created: -47
+    fields: { Kunde: Breitfeld Maschinenbau, Version: 2.8.2, Meldung: S-4195 }
+    flow: [[-45, Analyse], [-43, Behebung], [-41, Freigabe], [-39, Ausgerollt]]
+  - id: telefon-schreibweise
+    title: Telefonnummern einheitlich darstellen
+    project: Version 2.8
+    priority: LOW
+    labels: [Kundenwunsch]
+    creator: claudia.reimann
+    assignee: lea.hoffmann
+    description: Nummern erscheinen einheitlich mit Ländervorwahl. Beim Kopieren bleiben sie ohne Leerzeichen.
+    created: -52
+    fields: { Kunde: Hollerbach Logistik, Version: 2.8.2, Meldung: S-4171 }
+    flow: [[-49, Analyse], [-46, Behebung], [-43, Freigabe], [-41, Ausgerollt]]
+  - id: import-abbruch
+    title: Import bricht bei leeren Zeilen ab
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: priya.raman
+    description: Leere Zeilen am Ende einer Datei werden übersprungen. Leere Zeilen in der Mitte erscheinen im Ergebnis als Hinweis.
+    created: -56
+    fields: { Kunde: Falkenried Medizintechnik, Version: 2.8.2, Meldung: S-4153 }
+    flow: [[-54, Analyse], [-52, Behebung], [-49, Freigabe], [-47, Ausgerollt]]
+  - id: waehrung-angebot
+    title: Währung wechselt beim Kopieren eines Angebots
+    project: Version 2.8
+    labels: [Störung]
+    creator: oliver.brandt
+    assignee: julia.wendt
+    description: Kopien nahmen die Währung der angemeldeten Person an. Jetzt gilt immer die Währung des Originals.
+    created: -61
+    fields: { Kunde: Talwerk Energie, Version: 2.8.2, Meldung: S-4128 }
+    flow: [[-59, Analyse], [-57, Behebung], [-54, Freigabe], [-52, Ausgerollt]]
+  - id: erinnerung-wochenende
+    title: Erinnerungen am Wochenende verschieben
+    project: Version 2.8
+    priority: LOW
+    labels: [Kundenwunsch]
+    creator: claudia.reimann
+    assignee: julia.wendt
+    description: Fällt eine Erinnerung auf Samstag oder Sonntag, kommt sie am Montag. Die Einstellung lässt sich je Person abschalten.
+    created: -66
+    fields: { Kunde: mehrere, Version: 2.8.2, Meldung: S-4102 }
+    flow: [[-63, Analyse], [-61, Behebung], [-58, Freigabe], [-56, Ausgerollt]]
+  - id: pdf-schrift
+    title: Falsche Schriftart in Angeboten als PDF
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: mateusz.nowak
+    description: Eigene Schriften wurden nicht in die Datei übernommen. Das PDF sieht jetzt auf jedem Gerät gleich aus.
+    created: -70
+    fields: { Kunde: Breitfeld Maschinenbau, Version: 2.8.2, Meldung: S-4085 }
+    flow: [[-68, Analyse], [-66, Behebung], [-63, Freigabe], [-61, Ausgerollt]]
+  - id: kontakt-loeschen
+    title: Gelöschte Kontakte tauchen in der Suche auf
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung, Sicherheit]
+    creator: emre.yildiz
+    assignee: karim.haddad
+    description: Der Suchindex behielt gelöschte Kontakte bis zur nächsten Nacht. Löschungen wirken jetzt sofort.
+    created: -74
+    due: -71
+    fields: { Kunde: Seebrück Versicherung, Version: 2.8.2, Meldung: S-4066 }
+    flow: [[-73, Analyse], [-71, Behebung], [-69, Freigabe], [-68, Ausgerollt]]
+  - id: berichte-rechte
+    title: Berichte zeigen fremde Gebiete
+    project: Version 2.8
+    priority: HIGH
+    labels: [Sicherheit]
+    creator: oliver.brandt
+    assignee: theresa.boehm
+    description: Ein gespeicherter Bericht behielt die Rechte der Person, die ihn erstellt hatte. Maßgeblich ist jetzt, wer ihn öffnet.
+    created: -79
+    due: -76
+    fields: { Kunde: Talwerk Energie, Version: 2.8.1, Meldung: S-4041 }
+    flow: [[-78, Analyse], [-76, Behebung], [-74, Freigabe], [-73, Ausgerollt]]
+  - id: anmeldung-smartphone
+    title: Anmeldung auf dem Smartphone springt zurück
+    project: Version 2.8
+    labels: [Störung]
+    creator: claudia.reimann
+    assignee: mateusz.nowak
+    description: Eine strenge Einstellung für Cookies verhinderte die Anmeldung über Links aus E-Mails.
+    created: -86
+    fields: { Kunde: mehrere, Version: 2.8.1, Meldung: S-4007 }
+    flow: [[-84, Analyse], [-82, Behebung], [-80, Freigabe], [-78, Ausgerollt]]
+  - id: sammelkorrektur-282
+    title: Kleine Fehler für 2.8.2 sammeln und beheben
+    project: Version 2.8
+    labels: [Störung]
+    creator: birgit.neumann
+    assignee: daniel.okafor
+    people: [priya.raman]
+    description: Neun kleine Fehler in Texten, Abständen und Vorgabewerten sind in einem Schritt behoben.
+    created: -91
+    fields: { Version: 2.8.1 }
+    flow: [[-89, Analyse], [-86, Behebung], [-82, Freigabe], [-78, Ausgerollt]]
+  - id: kampagnen-statistik
+    title: Öffnungsrate in Kampagnen über 100 Prozent
+    project: Version 2.8
+    labels: [Störung]
+    creator: nadine.weiss
+    assignee: julia.wendt
+    description: Mehrfaches Öffnen zählte jedes Mal neu. Gezählt wird jetzt einmal je Empfänger.
+    created: -93
+    fields: { Kunde: Hollerbach Logistik, Version: 2.8.1, Meldung: S-3978 }
+    flow: [[-91, Analyse], [-89, Behebung], [-86, Freigabe], [-84, Ausgerollt]]
+  - id: vorlagen-platzhalter
+    title: Platzhalter in Vorlagen bleiben leer
+    project: Version 2.8
+    labels: [Störung]
+    creator: claudia.reimann
+    assignee: lea.hoffmann
+    description: Umbenannte Felder wurden in alten Vorlagen nicht ersetzt. Vorlagen verweisen jetzt auf das Feld selbst statt auf seinen Namen.
+    created: -98
+    fields: { Kunde: Breitfeld Maschinenbau, Version: 2.8.1, Meldung: S-3951 }
+    flow: [[-96, Analyse], [-94, Behebung], [-91, Freigabe], [-89, Ausgerollt]]
+  - id: archiv-suche
+    title: Archivierte Verkaufschancen lassen sich nicht suchen
+    project: Version 2.8
+    priority: LOW
+    labels: [Kundenwunsch]
+    creator: oliver.brandt
+    assignee: karim.haddad
+    description: Ein Schalter bezieht das Archiv in die Suche ein. Treffer aus dem Archiv sind gekennzeichnet.
+    created: -104
+    fields: { Kunde: Seebrück Versicherung, Version: 2.8.0, Meldung: S-3920 }
+    flow: [[-102, Analyse], [-99, Behebung], [-97, Freigabe], [-95, Ausgerollt]]
+  - id: absturz-alte-kampagnen
+    title: Absturz beim Öffnen alter Kampagnen
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung, Rückfall]
+    creator: nadine.weiss
+    assignee: lea.hoffmann
+    description: Kampagnen aus Version 2.5 enthielten ein Feld, das es nicht mehr gibt. Es wird beim Öffnen übergangen.
+    created: -106
+    due: -103
+    fields: { Kunde: mehrere, Version: 2.8.0, Meldung: S-3907 }
+    flow: [[-105, Analyse], [-104, Behebung], [-102, Freigabe], [-100, Ausgerollt]]
+  - id: rechte-nach-update
+    title: Fehlende Rechte nach dem Update auf 2.8
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung, Rückfall]
+    creator: emre.yildiz
+    assignee: theresa.boehm
+    description: Bei neun Kunden fehlte nach dem Update das Recht auf Kampagnen. Es ist nachgetragen, das Update vergibt es jetzt selbst.
+    created: -111
+    due: -108
+    fields: { Kunde: mehrere, Version: 2.8.0, Meldung: S-3884 }
+    flow: [[-111, Analyse], [-110, Behebung], [-109, Freigabe], [-107, Ausgerollt]]
+  - id: langsamer-start
+    title: Langsamer Start nach dem Update auf 2.8
+    project: Version 2.8
+    priority: HIGH
+    labels: [Störung]
+    creator: stefan.ullrich
+    assignee: karim.haddad
+    description: Der erste Aufruf am Morgen dauerte bis zu 20 Sekunden. Häufige Abfragen werden jetzt vor Arbeitsbeginn vorbereitet.
+    created: -112
+    due: -109
+    fields: { Kunde: mehrere, Version: 2.8.0, Meldung: S-3880 }
+    flow: [[-112, Analyse], [-111, Behebung], [-110, Freigabe], [-108, Ausgerollt]]
+  - id: auftraege-kundennummer
+    title: Aufträge ohne Kundennummer korrigieren
+    project: Version 2.7
+    labels: [Datenkorrektur]
+    creator: oliver.brandt
+    assignee: florian.seidel
+    description: 61 Aufträge aus einer alten Schnittstelle sind den richtigen Kunden zugeordnet. Ohne Kundennummer nimmt das System keine Aufträge mehr an.
+    created: -129
+    fields: { Kunde: Hollerbach Logistik, Version: 2.7.6, Meldung: S-3812 }
+    flow: [[-127, Analyse], [-125, Behebung], [-122, Freigabe], [-120, Ausgerollt]]

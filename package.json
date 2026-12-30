@@ -19,6 +19,8 @@
     "db:migrate": "tsx scripts/migrate-turso.ts",
     "db:migrate:vercel": "tsx scripts/migrate-turso.ts --vercel",
     "db:seed": "tsx prisma/seed.ts",
+    "db:demo": "tsx scripts/demo.ts",
+    "db:demo:prod": "tsx scripts/demo.ts --production",
     "test": "prisma generate && vitest run",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "db:bootstrap": "tsx scripts/bootstrap-admin.ts",
@@ -67,7 +69,8 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.18",
     "typescript": "^7.1.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "@prisma/config": {
