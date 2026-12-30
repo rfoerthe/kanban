@@ -1,4 +1,5 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
 import { Button } from "./ui/button";
 import {
@@ -25,8 +26,10 @@ export function Confirm({
   action: () => Promise<void>;
   confirm?: string;
 }) {
+  const tr = useTranslator();
+
   const { pending, run, error } = useMutation(
-    "Unable to complete this action. Check for changes and try again."
+    tr("Unable to complete this action. Check for changes and try again.")
   );
   return (
     <Dialog
@@ -43,7 +46,7 @@ export function Confirm({
         <ErrorMessage>{error}</ErrorMessage>
         <DialogFooter>
           <Button variant="outline" disabled={pending} onClick={close}>
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button
             variant="destructive"
@@ -55,7 +58,7 @@ export function Confirm({
               })
             }
           >
-            {confirm}
+            {tr(confirm)}
           </Button>
         </DialogFooter>
       </DialogContent>

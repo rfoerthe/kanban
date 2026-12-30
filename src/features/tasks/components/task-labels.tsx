@@ -1,4 +1,5 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
 import { useId, useState } from "react";
 import { X, Plus } from "lucide-react";
@@ -26,6 +27,8 @@ export function LabelList({
   task: TaskWithRelations;
   remove?: (id: string) => void;
 }) {
+  const tr = useTranslator();
+
   if (!task.labels.length) return null;
   return (
     <div className="mt-2 flex flex-wrap gap-1">
@@ -39,7 +42,10 @@ export function LabelList({
         >
           <span className="min-w-0 break-words">{label.name}</span>
           {remove && (
-            <button aria-label={"Remove label " + label.name} onClick={() => remove(label.id)}>
+            <button
+              aria-label={tr("Remove label") + " " + label.name}
+              onClick={() => remove(label.id)}
+            >
               <X className="size-3" />
             </button>
           )}
@@ -58,11 +64,13 @@ export function TaskLabels({
   options: TaskLabel[];
   canEdit: boolean;
 }) {
+  const tr = useTranslator();
+
   const id = useId();
   const [name, setName] = useState("");
   const [color, setColor] = useState<LabelColor>("BLUE");
   const { pending, run, error } = useMutation(
-    "Could not change labels. Check for changes and try again."
+    tr("Could not change labels. Check for changes and try again.")
   );
   const match = options.find((label) => label.name.toLowerCase() === name.trim().toLowerCase());
   const assigned = task.labels.some(({ label }) => label.id === match?.id);
@@ -80,8 +88,8 @@ export function TaskLabels({
   }
 
   return (
-    <section aria-label="Labels" className="space-y-2">
-      <h3 className="text-xs font-medium text-muted-foreground">Labels</h3>
+    <section aria-label={tr("Labels")} className="space-y-2">
+      <h3 className="text-xs font-medium text-muted-foreground">{tr("Labels")}</h3>
       <LabelList task={task} remove={canEdit && !pending ? remove : undefined} />
       {!canEdit && !task.labels.length && <span>—</span>}
       {canEdit && (
@@ -93,10 +101,10 @@ export function TaskLabels({
           }}
         >
           <Input
-            aria-label="Label name"
+            aria-label={tr("Label name")}
             list={id}
             maxLength={32}
-            placeholder="New or existing label"
+            placeholder={tr("New or existing label")}
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
@@ -109,7 +117,7 @@ export function TaskLabels({
           </datalist>
           <div className="flex items-center gap-2">
             <select
-              aria-label="Label color"
+              aria-label={tr("Label color")}
               className={cn(selectClass, "flex-1", palette[match?.color ?? color])}
               value={match?.color ?? color}
               disabled={pending || !!match}
@@ -117,7 +125,7 @@ export function TaskLabels({
             >
               {Object.keys(palette).map((value) => (
                 <option key={value} value={value}>
-                  {value[0] + value.slice(1).toLowerCase()}
+                  {tr(value[0] + value.slice(1).toLowerCase())}
                 </option>
               ))}
             </select>
@@ -125,11 +133,11 @@ export function TaskLabels({
               type="submit"
               size="sm"
               variant="outline"
-              aria-label="Add label"
+              aria-label={tr("Add label")}
               disabled={pending || !name.trim() || assigned}
             >
               <Plus />
-              Add
+              {tr("Add")}
             </Button>
           </div>
           <ErrorMessage>{error}</ErrorMessage>

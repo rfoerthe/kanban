@@ -12,7 +12,7 @@ Boards start with team visibility unless an administrator selects **Restricted b
 | User with explicit viewer membership | Read | Read |
 | Global viewer | Read | Read only when a member |
 
-Only administrators manage the board structure, membership and visibility. A global viewer cannot acquire edit rights through a board. Changing the global role to viewer downgrades editor memberships. Deleting users also removes their memberships. Removing access clears assignments that are no longer valid and records the change.
+Global administrators control visibility and appoint board managers. Board managers may update structure, workflow and ordinary memberships. Explicit user roles override team grants. Restricted boards accept viewer and editor grants from teams. A global viewer cannot acquire edit rights through a board. Changing the global role to viewer downgrades editor memberships. Deleting users also removes their memberships. Removing access clears assignments that are no longer valid and records the change.
 
 The same access rules apply to the sidebar, board page, task search, task details, event history, labels, comments and archives. The server checks source and target access inside task transactions. Users may move cards between columns on boards they can edit. Moving work out of a restricted board is reserved for administrators. Moving to a team board shares the task, previous history and comments with that team. An assignee without access to the destination is removed.
 
@@ -28,4 +28,4 @@ Add labels in the task detail sidebar. Enter a new label name and choose a color
 
 Use **Archive task** in a task's action menu. Archived tasks are read-only and remain accessible by direct link or under **Tasks → Archive**. They retain their board, member permissions, comments, labels and history. Their rank is null so they no longer occupy a position on the active board.
 
-Restore appends the card to its original column, using the current workflow stage. If the board was deleted, restore keeps the task unplaced and preserves its last status and visibility. A column with archived tasks must be emptied before individual deletion. Permanent deletion is available only for active tasks and removes their comments, label links and event history.
+Restore appends the card to its original column, using the current workflow stage. If the board was deleted, restore keeps the task unplaced and preserves its last status and visibility. A column with archived tasks must be emptied before individual deletion. Delete moves a card to Trash. Global administrators can purge it there, including its comments, attachments, label links and event history. Restoring a trashed card checks current permissions and capacity.

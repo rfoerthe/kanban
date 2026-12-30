@@ -1,4 +1,5 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
 import { useState, useEffect } from "react";
 import {
@@ -11,6 +12,7 @@ import {
 import { ErrorMessage, selectClass } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useWorkspace } from "@/components/workspace";
 import { useMutation } from "@/components/use-mutation";
 import type { BoardVisibility, BoardRole } from "@/lib/types";
 import { getBoardAccess, updateBoardAccess } from "../actions";
@@ -18,6 +20,8 @@ import { getBoardAccess, updateBoardAccess } from "../actions";
 type Access = Awaited<ReturnType<typeof getBoardAccess>>;
 
 export function BoardAccess({ boardId, close }: { boardId: string; close: () => void }) {
+  const tr = useTranslator();
+
   const [data, setData] = useState<Access>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -43,14 +47,14 @@ export function BoardAccess({ boardId, close }: { boardId: string; close: () => 
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Board access</DialogTitle>
+          <DialogTitle>{tr("Board access")}</DialogTitle>
         </DialogHeader>
         {failed ? (
-          <ErrorMessage>Could not load permissions.</ErrorMessage>
+          <ErrorMessage>{tr("Could not load permissions.")}</ErrorMessage>
         ) : data ? (
           <AccessForm data={data} boardId={boardId} close={close} />
         ) : (
-          <p role="status">Loading permissions…</p>
+          <p role="status">{tr("Loading permissions…")}</p>
         )}
       </DialogContent>
     </Dialog>
@@ -66,9 +70,12 @@ function AccessForm({
   boardId: string;
   close: () => void;
 }) {
+  const tr = useTranslator();
+
   const { pending, run, error } = useMutation(
-    "Unable to save. Reopen this dialog to check for changes."
+    tr("Unable to save. Reopen this dialog to check for changes.")
   );
+  const globalAdmin = useWorkspace().user.role === "ADMIN";
   const [visibility, setVisibility] = useState<BoardVisibility>(data.visibility);
   const [roles, setRoles] = useState<Record<string, BoardRole | "">>(() =>
     Object.fromEntries(data.members.map((member) => [member.userId, member.role]))
@@ -93,22 +100,25 @@ function AccessForm({
       }}
     >
       <div className="grid gap-1.5">
-        <Label htmlFor="access">Visibility</Label>
+        <Label htmlFor="access">{tr("Visibility")}</Label>
         <select
           className={selectClass}
           value={visibility}
           id="access"
+          disabled={!globalAdmin}
           onChange={(e) => setVisibility(e.target.value as BoardVisibility)}
         >
-          <option value="TEAM">Team</option>
-          <option value="RESTRICTED">Restricted</option>
+          <option value="TEAM">{tr("Team")}</option>
+          <option value="RESTRICTED">{tr("Restricted")}</option>
         </select>
       </div>
       <p className="text-sm text-muted-foreground">
         {visibility === "TEAM"
-          ? "Everyone can see the board. Users can edit tasks by default."
-          : "Only members and administrators can see this board and its archive. People who lose access will be unassigned."}{" "}
-        Administrators always have full access.
+          ? tr("Everyone can see the board. Users can edit tasks by default.")
+          : tr(
+              "Only members and administrators can see this board and its archive. People who lose access will be unassigned."
+            )}{" "}
+        {tr("Administrators always have full access.")}
       </p>
       <div className="max-h-72 divide-y overflow-y-auto">
         {data.accounts.map((account) => (
@@ -120,29 +130,35 @@ function AccessForm({
             <select
               id={"member-" + account.id}
               className={selectClass}
-              aria-label={"Access for " + account.username}
+              aria-label={tr("Access for") + " " + account.username}
               value={roles[account.id] ?? ""}
+              disabled={!globalAdmin && roles[account.id] === "MANAGER"}
               onChange={(event) =>
                 setRoles({ ...roles, [account.id]: event.target.value as BoardRole | "" })
               }
             >
-              <option value="">{visibility === "RESTRICTED" ? "No access" : "Team default"}</option>
-              <option value="VIEWER">Viewer</option>
-              {account.role !== "VIEWER" && <option value="EDITOR">Editor</option>}
+              <option value="">
+                {visibility === "RESTRICTED" ? tr("No access") : tr("Team default")}
+              </option>
+              <option value="VIEWER">{tr("Viewer")}</option>
+              {account.role !== "VIEWER" && <option value="EDITOR">{tr("Editor")}</option>}
+              {account.role !== "VIEWER" && (globalAdmin || roles[account.id] === "MANAGER") && (
+                <option value="MANAGER">{tr("Board manager")}</option>
+              )}
             </select>
           </div>
         ))}
         {!data.accounts.length && (
-          <p className="text-sm text-muted-foreground">No other user accounts yet.</p>
+          <p className="text-sm text-muted-foreground">{tr("No other user accounts yet.")}</p>
         )}
       </div>
       <ErrorMessage>{error}</ErrorMessage>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={close}>
-          Cancel
+          {tr("Cancel")}
         </Button>
         <Button type="submit" disabled={pending}>
-          Save access
+          {tr("Save access")}
         </Button>
       </DialogFooter>
     </form>

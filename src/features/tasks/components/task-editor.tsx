@@ -1,8 +1,9 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { MarkdownEditor } from "@/components/markdown";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,8 @@ import { createBacklogTask, createTask, updateTask } from "../actions";
 type Props = { task?: TaskWithRelations; columnId?: string; close: () => void };
 
 export function TaskEditor({ task, columnId, close }: Props) {
+  const tr = useTranslator();
+
   const [original] = useState(task);
   const [users, setUsers] = useState<TaskAssignee[] | null>(null);
   const [lookupFailed, setLookupFailed] = useState(false);
@@ -67,7 +70,9 @@ export function TaskEditor({ task, columnId, close }: Props) {
         );
         if (!saved) {
           setError(
-            "Someone else changed this task. Copy your edits, then close and reopen to load the latest version."
+            tr(
+              "Someone else changed this task. Copy your edits, then close and reopen to load the latest version."
+            )
           );
           return;
         }
@@ -89,7 +94,7 @@ export function TaskEditor({ task, columnId, close }: Props) {
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{original ? "Edit task" : "Create task"}</DialogTitle>
+          <DialogTitle>{original ? tr("Edit task") : tr("Create task")}</DialogTitle>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -99,7 +104,7 @@ export function TaskEditor({ task, columnId, close }: Props) {
           }}
         >
           <div className="space-y-1.5">
-            <Label htmlFor="task-title">Title</Label>
+            <Label htmlFor="task-title">{tr("Title")}</Label>
             <Input
               id="task-title"
               value={title}
@@ -110,33 +115,34 @@ export function TaskEditor({ task, columnId, close }: Props) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="task-description">Description</Label>
-            <Textarea
+            <Label htmlFor="task-description">{tr("Description")}</Label>
+            <MarkdownEditor
               id="task-description"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={setDescription}
               rows={4}
               maxLength={20000}
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="task-priority">Priority</Label>
+              <Label htmlFor="task-priority">{tr("Priority")}</Label>
               <select
                 id="task-priority"
                 className={selectClass}
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as Priority)}
               >
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
+                <option value="LOW">{tr("Low")}</option>
+                <option value="MEDIUM">{tr("Medium")}</option>
+                <option value="HIGH">{tr("High")}</option>
               </select>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="task-due">Due date</Label>
+              <Label htmlFor="task-due">{tr("Due date")}</Label>
               <Input
                 type="date"
+                min={original?.plannedAt?.toISOString().slice(0, 10)}
                 id="task-due"
                 value={due}
                 onChange={(e) => setDue(e.target.value)}
@@ -144,7 +150,7 @@ export function TaskEditor({ task, columnId, close }: Props) {
               />
             </div>
             <div className="grid min-w-0 gap-1.5">
-              <Label htmlFor="task-assignee">Assignee</Label>
+              <Label htmlFor="task-assignee">{tr("Assignee")}</Label>
               <select
                 id="task-assignee"
                 className={selectClass}
@@ -153,7 +159,7 @@ export function TaskEditor({ task, columnId, close }: Props) {
                 onChange={(e) => setAssignee(e.target.value)}
               >
                 <option value="">
-                  {users ? "Unassigned" : lookupFailed ? "Unavailable" : "Loading…"}
+                  {users ? tr("Unassigned") : lookupFailed ? tr("Unavailable") : tr("Loading…")}
                 </option>
                 {users?.map((u) => (
                   <option value={u.id} key={u.id}>
@@ -164,32 +170,32 @@ export function TaskEditor({ task, columnId, close }: Props) {
             </div>
             {!onBoard && (
               <div className="grid gap-1.5">
-                <Label htmlFor="task-status">Status</Label>
+                <Label htmlFor="task-status">{tr("Status")}</Label>
                 <select
                   id="task-status"
                   className={selectClass}
                   value={status}
                   onChange={(e) => setStatus(e.target.value as TaskStatus)}
                 >
-                  <option value="OPEN">Open</option>
-                  <option value="DONE">Done</option>
-                  <option value="CANCELLED">Cancelled</option>
+                  <option value="OPEN">{tr("Open")}</option>
+                  <option value="DONE">{tr("Done")}</option>
+                  <option value="CANCELLED">{tr("Cancelled")}</option>
                 </select>
               </div>
             )}
           </div>
           {lookupFailed && (
             <ErrorMessage>
-              Could not load assignees. The current assignment will be kept.
+              {tr("Could not load assignees. The current assignment will be kept.")}
             </ErrorMessage>
           )}
           <ErrorMessage>{error}</ErrorMessage>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button type="submit" disabled={!title.trim() || pending}>
-              {original ? "Save changes" : "Create task"}
+              {original ? tr("Save changes") : tr("Create task")}
             </Button>
           </DialogFooter>
         </form>

@@ -4,7 +4,7 @@ Server actions validate inputs with strict Zod schemas and check the authenticat
 
 ## Sessions
 
-The HTTP-only, same-site Lax cookie holds a random 256-bit opaque token. Production sets Secure. A server-side Session row stores the SHA-256 token digest, the user ID, a seven-day expiry and an optional revocation timestamp. Legacy JSON cookies are rejected. Logout revokes the matching session. A password reset revokes every session for that account. A self-service password change also starts a fresh session for the current browser.
+The HTTP-only, same-site Lax cookie holds a random 256-bit opaque token. Production sets Secure. A server-side Session row stores the SHA-256 token digest, the user ID, a seven-day expiry and an optional revocation timestamp. Legacy JSON cookies are rejected. Logout revokes the matching session. A password reset revokes every session for that account. A self-service password change also starts a fresh session for the current browser. Both password flows revoke personal API tokens. See the [integration guide](integrations.md) for linking Google or Microsoft Entra ID to an existing account.
 
 ## Passwords
 
@@ -12,6 +12,6 @@ New passwords must contain 15–256 characters. Passwords are stored with random
 
 ## Permissions
 
-Administrators manage boards, columns and users. Users can edit tasks within their [board permissions](collaboration.md). Viewers can read visible tasks and change their own password. Deleting your own account and demoting the last administrator are blocked. Credential changes and session revocation are transactional.
+Global administrators manage boards, columns, teams, user accounts and invitations. Board managers can manage columns, workflow rules and ordinary membership on their assigned boards. Users can edit tasks within their [board permissions](collaboration.md). Viewers can read visible tasks and change their own password. Deleting your own account and demoting the last administrator are blocked. Credential changes and session revocation are transactional.
 
 See [setup](setup.md) for first-time provisioning. Passwords, session tokens and environment files must stay out of version control.

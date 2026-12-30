@@ -13,18 +13,21 @@ Tasks are shared between the task list and boards. A task belongs to at most one
 | Condition | Stored status | Display |
 |---|---|---|
 | Open task without a board | OPEN | Open |
-| In a TODO or IN_PROGRESS column | OPEN | Planned |
+| In a TODO column | OPEN | Planned |
+| In an IN_PROGRESS column or started outside a board | OPEN | In progress |
 | In a DONE column | DONE | Done |
 | Completed outside a board | DONE | Done |
 | Cancelled outside a board | CANCELLED | Cancelled |
 
-Moving a task into a DONE column records its completion time. Moving it back to another stage reopens it. Changing a column's stage updates its active tasks atomically. Free-form column titles do not control workflow. Direct status edits are available off-board. Explicit detachment and board deletion preserve the lifecycle and history, remove the column reference and reset active positions to zero. Archived positions remain null. A non-empty column cannot be deleted independently.
+Moving a task into a DONE column records its completion time. Moving it back to another stage reopens it. Changing a column's stage updates its active tasks atomically. Free-form column titles do not control workflow. Direct status edits are available off-board. Explicit detachment and board deletion preserve the lifecycle and history, remove the column reference and reset active positions to zero. Archived positions remain null. A non-empty column cannot be deleted independently. Rules, allowed transitions and capacity groups referencing a column must be updated before deletion.
+
+StageVisit records the actual board, column, phase and waiting flag at the time of each transition. The start of an active cycle is separate from task creation. BlockPeriod tracks each explicit block. A migration starts observing an existing card without fabricating a cycle start. Ticket assigns stable, non-reused numeric references. Unplaced cards use backlogRank for their manual order. Archived cards and trash have no active rank. The [user guide](kanban.md) defines the metrics and restore behavior.
 
 The migration infers stages from the old default column names and common German equivalents. Review custom stages after upgrading. Existing completed tasks use the last edit time as the best available completion time. Legacy NEW and PLANNED values outside a board become OPEN. REVOKED becomes CANCELLED.
 
 ## Ordering and concurrency
 
-Column positions are unique and contiguous per board. Active card positions are unique and contiguous per column. Position starts at zero. Floating tasks have no list order. Migration uses stable ID tie-breakers when compacting existing gaps or ties. A transaction adjusts sibling positions through a temporary disjoint range, avoiding transient collisions with SQLite's immediate unique constraints.
+Column positions are unique and contiguous per board. Active card positions are unique and contiguous per column. Position starts at zero. The backlog orders unplaced tasks independently of their column positions. Migration uses stable ID tie-breakers when compacting existing gaps or ties. A transaction adjusts sibling positions through a temporary disjoint range, avoiding transient collisions with SQLite's immediate unique constraints.
 
 Each task write checks the version read by the editor. Edits and moves increment it. A stale write fails and leaves the stored record unchanged. Reindexing unrelated siblings does not count as a content edit. Mutations and their history entries commit together. Deleting a task permanently also deletes its history.
 

@@ -7,10 +7,17 @@ const filters = z.object({
   q: z.string().trim().max(200).catch(""),
   board: idSchema.catch(""),
   label: idSchema.catch(""),
-  view: z.literal("archive").optional().catch(undefined),
-  status: statusSchema.or(z.literal("PLANNED")).optional().catch(undefined),
+  view: z.enum(["archive", "trash", "backlog", "templates"]).optional().catch(undefined),
+  status: statusSchema
+    .or(z.enum(["PLANNED", "READY", "IN_PROGRESS", "BLOCKED", "LATE", "TODAY"]))
+    .optional()
+    .catch(undefined),
   priority: prioritySchema.optional().catch(undefined),
   assignee: z.enum(["me", "none"]).optional().catch(undefined),
+  sort: z
+    .enum(["title", "due", "priority", "oldest", "updated", "assignee"])
+    .optional()
+    .catch(undefined),
   page: z.coerce.number().int().positive().max(1_000_000).catch(1),
 });
 export type Filters = z.infer<typeof filters>;

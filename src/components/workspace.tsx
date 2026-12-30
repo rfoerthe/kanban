@@ -1,11 +1,21 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { create } from "zustand";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bell,
+  CalendarDays,
+  ChartNoAxesCombined,
   Columns3,
+  House,
+  Search,
+  ShieldCheck,
+  Star,
+  Workflow,
+  Plug,
   LayoutGrid,
   ListChecks,
   LogOut,
@@ -21,7 +31,7 @@ import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTitle } from "./ui/sheet";
 import { ThemeToggle } from "./theme-toggle";
 
-type WorkspaceData = { user: SafeUser; boards: BoardSummary[] };
+type WorkspaceData = { user: SafeUser; boards: BoardSummary[]; now: number; unread: number };
 const Context = createContext<WorkspaceData | null>(null);
 const useNavigation = create<{ collapsed: boolean; toggle: () => void }>((set) => ({
   collapsed: false,
@@ -42,7 +52,9 @@ export function useCanEdit(boardId?: string) {
 }
 
 function Navigation({ close }: { close?: () => void }) {
-  const { user, boards } = useWorkspace();
+  const tr = useTranslator();
+
+  const { user, boards, unread } = useWorkspace();
   const path = usePathname();
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
@@ -79,7 +91,10 @@ function Navigation({ close }: { close?: () => void }) {
   }
 
   return (
-    <nav aria-label="Workspace" className="flex h-full min-h-0 flex-col gap-1 bg-sidebar p-3">
+    <nav
+      aria-label={tr("Workspace")}
+      className="flex h-full min-h-0 flex-col gap-0.5 overflow-y-auto bg-sidebar p-3"
+    >
       <Link
         href="/boards"
         onClick={close}
@@ -90,16 +105,34 @@ function Navigation({ close }: { close?: () => void }) {
         </span>
         Kanban
       </Link>
-      {link("/boards", "Boards", <LayoutGrid />)}
-      {link("/tasks", "Tasks", <ListChecks />)}
+      {link("/dashboard", tr("Dashboard"), <House />)}
+      {link("/inbox", tr("Inbox") + (unread ? " (" + unread + ")" : ""), <Bell />)}
+      {link("/search", tr("Search"), <Search />)}
+      {link("/boards", tr("Boards"), <LayoutGrid />)}
+      {link("/tasks", tr("Tasks"), <ListChecks />)}
+      {link("/planning", tr("Planning"), <CalendarDays />)}
+      {link("/analytics", tr("Analytics"), <ChartNoAxesCombined />)}
+      {boards.some((b) => b.canManage) && link("/automation", tr("Automation"), <Workflow />)}
+      {link("/integrations", tr("Integrations"), <Plug />)}
       {boards.length > 0 && (
-        <p className="mb-1 mt-6 px-3 text-xs font-medium text-muted-foreground">Your boards</p>
+        <p className="mb-1 mt-6 px-3 text-xs font-medium text-muted-foreground">
+          {tr("Your boards")}
+        </p>
       )}
-      <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
-        {boards.map((board) => link("/boards/" + board.id, board.title, <Columns3 />))}
+      <div className="min-h-16 flex-1 space-y-0.5 overflow-y-auto">
+        {[...boards]
+          .sort((a, b) => Number(b.favorite) - Number(a.favorite))
+          .map((board) =>
+            link(
+              "/boards/" + board.id,
+              board.title,
+              board.favorite ? <Star className="fill-amber-400 text-amber-500" /> : <Columns3 />
+            )
+          )}
       </div>
-      {user.role === "ADMIN" && link("/admin/users", "Users", <Users />)}
-      {link("/settings", "Settings", <Settings />)}
+      {user.role === "ADMIN" && link("/admin/workspace", tr("Administration"), <ShieldCheck />)}
+      {user.role === "ADMIN" && link("/admin/users", tr("Users"), <Users />)}
+      {link("/settings", tr("Settings"), <Settings />)}
       <div className="mt-2 flex items-center gap-2 border-t px-2 pt-3">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">
           {user.firstName[0]}
@@ -112,8 +145,8 @@ function Navigation({ close }: { close?: () => void }) {
           <div className="truncate text-xs text-muted-foreground">@{user.username}</div>
         </div>
         <Button
-          aria-label="Sign out"
-          title="Sign out"
+          aria-label={tr("Sign out")}
+          title={tr("Sign out")}
           variant="ghost"
           size="icon"
           disabled={leaving}
@@ -124,17 +157,23 @@ function Navigation({ close }: { close?: () => void }) {
       </div>
       {failed && (
         <p role="alert" className="text-sm text-destructive">
-          Sign out failed. Try again.
+          {tr("Sign out failed. Try again.")}
         </p>
       )}
     </nav>
   );
 }
 
-export function Workspace({ user, boards, children }: WorkspaceData & { children: ReactNode }) {
+export function Workspace({
+  user,
+  boards,
+  now,
+  unread,
+  children,
+}: WorkspaceData & { children: ReactNode }) {
   const collapsed = useNavigation((state) => state.collapsed);
   return (
-    <Context.Provider value={{ user, boards }}>
+    <Context.Provider value={{ user, boards, now, unread }}>
       <div className="flex h-dvh overflow-hidden">
         {!collapsed && (
           <aside className="hidden w-60 shrink-0 border-r md:block">
@@ -148,6 +187,8 @@ export function Workspace({ user, boards, children }: WorkspaceData & { children
 }
 
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
+  const tr = useTranslator();
+
   const { collapsed, toggle } = useNavigation();
   const [open, setOpen] = useState(false);
   return (
@@ -156,7 +197,7 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
         variant="ghost"
         size="icon"
         className="hidden md:inline-flex"
-        aria-label={collapsed ? "Show sidebar" : "Hide sidebar"}
+        aria-label={collapsed ? tr("Show sidebar") : tr("Hide sidebar")}
         onClick={toggle}
       >
         <PanelLeft />
@@ -165,14 +206,14 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
         variant="ghost"
         size="icon"
         className="md:hidden"
-        aria-label="Open navigation"
+        aria-label={tr("Open navigation")}
         onClick={() => setOpen(true)}
       >
         <Menu />
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="gap-0 p-0">
-          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <SheetTitle className="sr-only">{tr("Navigation")}</SheetTitle>
           <Navigation close={() => setOpen(false)} />
         </SheetContent>
       </Sheet>

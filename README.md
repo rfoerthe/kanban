@@ -1,6 +1,10 @@
 # Kanban
 
-Organize tasks on team or restricted boards, track changes, add labels and comments, and archive completed work. Built with Next.js App Router, Prisma and SQLite/libSQL. See [the project documentation](doc/index.md) and [setup and upgrades](doc/setup.md).
+Plan work on team or restricted Kanban boards, control WIP, resolve blockers and inspect delivery metrics. The German and English interface includes personal dashboards, live updates, planning views, automation, a REST API and optional identity and messaging providers. Built with Next.js App Router, Prisma and SQLite/libSQL.
+
+- [Kanban im Team einsetzen](doc/kanban.md)
+- [Betrieb, Anmeldung und Schnittstellen](doc/integrations.md)
+- [Project documentation](doc/index.md) and [setup and upgrades](doc/setup.md)
 
 ## Local development
 
@@ -19,6 +23,8 @@ Sign in as `admin`. Remove the seed password from the environment after setup. T
 ## Vercel deployments
 
 Vercel Production builds run pending Turso migrations automatically after the Next.js build succeeds. A migration failure blocks the deployment. Preview deployments and ordinary `npm run build` commands skip migrations. See [production settings and release precautions](doc/setup.md#vercel-production).
+
+Production maintenance runs daily at 05:00 UTC when `CRON_SECRET` is configured. Review the [optional configuration](.env.example) before deploying. Outbound delivery needs operator configuration and a separate per-board opt-in.
 
 ## Checks
 

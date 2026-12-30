@@ -1,4 +1,5 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
 import { useTheme } from "next-themes";
 import { Suspense, use } from "react";
@@ -20,13 +21,15 @@ function ThemeIcon() {
 }
 
 export function ThemeToggle() {
+  const tr = useTranslator();
+
   const { setTheme } = useTheme();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button aria-label="Choose theme" variant="ghost" size="icon" className="h-8 w-8">
+          <Button aria-label={tr("Choose theme")} variant="ghost" size="icon" className="h-8 w-8">
             <Suspense fallback={<Sun className="h-4 w-4" />}>
               <ThemeIcon />
             </Suspense>
@@ -36,15 +39,15 @@ export function ThemeToggle() {
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setTheme("light")}>
           <Sun className="mr-2 h-4 w-4" />
-          Light
+          {tr("Light")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
           <Moon className="mr-2 h-4 w-4" />
-          Dark
+          {tr("Dark")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
           <Monitor className="mr-2 h-4 w-4" />
-          System
+          {tr("System")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,15 +15,23 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ErrorMessage } from "@/components/feedback";
 import { useMutation } from "@/components/use-mutation";
+import { applyBoardTemplate } from "../template-actions";
+import { selectClass } from "@/components/feedback";
+import type { Templates } from "./board-library";
 import { createBoard, updateBoard } from "../actions";
 
 export function BoardEditor({
   board,
+  templates,
   close,
 }: {
+  templates?: Templates;
   board?: { id: string; title: string };
   close: () => void;
 }) {
+  const tr = useTranslator();
+
+  const [template, setTemplate] = useState("");
   const [restricted, setRestricted] = useState(false);
   const [title, setTitle] = useState(board?.title ?? "");
   const { run, pending, error } = useMutation();
@@ -31,7 +40,10 @@ export function BoardEditor({
     run(async () => {
       if (board) await updateBoard(board.id, title);
       else {
-        const created = await createBoard(title, restricted ? "RESTRICTED" : "TEAM");
+        const visibility = restricted ? "RESTRICTED" : "TEAM";
+        const created = template
+          ? await applyBoardTemplate(template, title, visibility)
+          : await createBoard(title, visibility, tr.language);
         router.push("/boards/" + created.id);
       }
       close();
@@ -46,7 +58,7 @@ export function BoardEditor({
     >
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>{board ? "Rename board" : "Create board"}</DialogTitle>
+          <DialogTitle>{board ? tr("Rename board") : tr("Create board")}</DialogTitle>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -55,7 +67,7 @@ export function BoardEditor({
             save();
           }}
         >
-          <Label htmlFor="board-name">Name</Label>
+          <Label htmlFor="board-name">{tr("Name")}</Label>
           <Input
             id="board-name"
             value={title}
@@ -64,6 +76,23 @@ export function BoardEditor({
             required
             autoFocus
           />
+          {!!templates?.length && (
+            <label className="field">
+              {tr("Board template")}
+              <select
+                className={selectClass}
+                value={template}
+                onChange={(e) => setTemplate(e.target.value)}
+              >
+                <option value="">{tr("Standard workflow")}</option>
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {!board && (
             <label className="flex items-start gap-2 text-sm">
               <input
@@ -73,9 +102,9 @@ export function BoardEditor({
                 onChange={(e) => setRestricted(e.target.checked)}
               />
               <span>
-                Restricted board
+                {tr("Restricted board")}
                 <span className="block text-xs text-muted-foreground">
-                  Only administrators can see it until you add members.
+                  {tr("Only administrators can see it until you add members.")}
                 </span>
               </span>
             </label>
@@ -83,10 +112,10 @@ export function BoardEditor({
           <ErrorMessage>{error}</ErrorMessage>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button type="submit" disabled={!title.trim() || pending}>
-              {board ? "Save" : "Create"}
+              {board ? tr("Save") : tr("Create")}
             </Button>
           </DialogFooter>
         </form>

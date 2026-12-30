@@ -232,3 +232,59 @@ it("never marks a modified migration as applied during legacy recovery", async (
   await expect(migrate(client, root)).rejects.toThrow(/modified historical/);
   expect((await client.execute("SELECT id FROM _prisma_migrations")).rows).toHaveLength(4);
 });
+
+it("upgrades the phase-five schema without inventing timestamps, publishing archives or renumbering twice", async () => {
+  await legacy(10);
+  await client.executeMultiple(`
+ INSERT INTO User(id,username,firstName,lastName,passwordHash) VALUES('u','author','Ada','Example','x');
+ INSERT INTO Board(id,title,visibility,accessVersion,updatedAt) VALUES('b','Private','RESTRICTED',8,CURRENT_TIMESTAMP);
+ INSERT INTO BoardMember(boardId,userId,role) VALUES('b','u','EDITOR');
+ INSERT INTO "Column"(id,title,category,boardId) VALUES('c','Working','IN_PROGRESS','b');
+ INSERT INTO Task(id,title,createdAt,updatedAt,columnId,position,archivedAt,adminOnly) VALUES
+ ('first','Working','2025-01-01',CURRENT_TIMESTAMP,'c',0,NULL,0),
+ ('second','Archive','2025-01-02',CURRENT_TIMESTAMP,'c',NULL,CURRENT_TIMESTAMP,0),
+ ('third','Hidden','2025-01-03',CURRENT_TIMESTAMP,NULL,0,NULL,1);
+ INSERT INTO Label(id,name,nameKey,scope,color) VALUES('l','Label','label','board:b','ROSE');
+ INSERT INTO TaskLabel(taskId,labelId) VALUES('second','l');
+ INSERT INTO TaskComment(id,taskId,authorId,authorName,body,updatedAt) VALUES('comment','second','u','author','Old note',CURRENT_TIMESTAMP);
+ INSERT INTO TaskHistory(id,taskId,actorId,actorName,eventType) VALUES('event','second','u','author','COMMENT_ADDED');
+ `);
+  await migrate(client);
+  expect(
+    (await client.execute("SELECT id,visibility,accessVersion,wipGroups FROM Board")).rows[0]
+  ).toMatchObject({ id: "b", visibility: "RESTRICTED", accessVersion: 8, wipGroups: null });
+  expect((await client.execute("SELECT * FROM BoardMember")).rows[0]).toMatchObject({
+    role: "EDITOR",
+    userId: "u",
+  });
+  expect(
+    (await client.execute("SELECT COUNT(*) AS n FROM Task WHERE startedAt IS NOT NULL")).rows[0].n
+  ).toBe(0);
+  expect(
+    (await client.execute("SELECT category,startedAt FROM StageVisit WHERE taskId='first'")).rows[0]
+  ).toMatchObject({ category: "IN_PROGRESS", startedAt: null });
+  expect(
+    (await client.execute("SELECT COUNT(*) AS n FROM StageVisit WHERE taskId='second'")).rows[0].n
+  ).toBe(0);
+  expect(
+    (await client.execute("SELECT adminOnly FROM Task WHERE id='third'")).rows[0].adminOnly
+  ).toBe(1);
+  expect(
+    (await client.execute("SELECT archivedAt,position FROM Task WHERE id='second'")).rows[0]
+      .position
+  ).toBeNull();
+  expect((await client.execute("SELECT body FROM TaskComment")).rows[0].body).toBe("Old note");
+  expect((await client.execute("SELECT taskId FROM TaskLabel")).rows[0].taskId).toBe("second");
+  expect((await client.execute("SELECT actorId FROM TaskHistory")).rows[0].actorId).toBe("u");
+  expect(
+    (await client.execute("SELECT taskId FROM Ticket ORDER BY number")).rows.map((r) => r.taskId)
+  ).toEqual(["first", "second", "third"]);
+  await client.execute(
+    "INSERT INTO Task(id,title,updatedAt) VALUES ('fourth','Unplaced',CURRENT_TIMESTAMP)"
+  );
+  expect(
+    (await client.execute("SELECT number FROM Ticket WHERE taskId='fourth'")).rows[0].number
+  ).toBe(4);
+  expect((await client.execute("PRAGMA foreign_key_check")).rows).toHaveLength(0);
+  expect(await migrate(client)).toEqual([]);
+});

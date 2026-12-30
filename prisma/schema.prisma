@@ -46,6 +46,14 @@ model User {
   taskEvents       TaskHistory[]
   boardMemberships BoardMember[]
   comments         TaskComment[]
+  participation    TaskPerson[]
+  notifications    Notice[]
+  favorites        Favorite[]
+  views            SavedView[]
+  teams            TeamMember[]
+  tokens           ApiToken[]
+  identities       Identity[]
+  workLogs         WorkLog[]
 }
 
 model Session {
@@ -77,6 +85,7 @@ enum BoardVisibility {
 enum BoardRole {
   VIEWER
   EDITOR
+  MANAGER
 }
 
 model BoardMember {
@@ -91,58 +100,104 @@ model BoardMember {
 }
 
 model Board {
-  id            String          @id @default(cuid())
-  title         String
-  columns       Column[]
-  visibility    BoardVisibility @default(TEAM)
-  accessVersion Int             @default(1)
-  members       BoardMember[]
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id               String          @id @default(cuid())
+  title            String
+  columns          Column[]
+  visibility       BoardVisibility @default(TEAM)
+  accessVersion    Int             @default(1)
+  members          BoardMember[]
+  wipLimit         Int?
+  hardLimit        Boolean         @default(false)
+  sleDays          Int?
+  slePercent       Int             @default(85)
+  definitionOfDone String?
+  wipGroups        Json?
+  archiveDays      Int?
+  favorites        Favorite[]
+  views            SavedView[]
+  teams            BoardTeam[]
+  rules            Automation[]
+  integrations     Integration[]
+  invitations      Invitation[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 }
 
 model Column {
-  id       String         @id @default(cuid())
-  title    String
-  position Int            @default(0)
-  category ColumnCategory @default(TODO)
-  boardId  String
-  board    Board          @relation(fields: [boardId], references: [id], onDelete: Cascade)
-  tasks    Task[]
+  id           String         @id @default(cuid())
+  title        String
+  position     Int            @default(0)
+  category     ColumnCategory @default(TODO)
+  boardId      String
+  board        Board          @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  tasks        Task[]
+  wipLimit     Int?
+  hardLimit    Boolean        @default(false)
+  entryPolicy  String?
+  exitPolicy   String?
+  allowedFrom  Json?
+  requireReady Boolean        @default(false)
+  waiting      Boolean        @default(false)
 
   @@unique([boardId, position])
 }
 
 model Task {
-  id          String        @id @default(cuid())
+  id          String          @id @default(cuid())
   title       String
   description String?
-  priority    Priority      @default(MEDIUM)
-  status      TaskStatus    @default(OPEN)
-  position    Int?          @default(0)
+  priority    Priority        @default(MEDIUM)
+  status      TaskStatus      @default(OPEN)
+  position    Int?            @default(0)
   columnId    String?
-  column      Column?       @relation(fields: [columnId], references: [id], onDelete: Restrict)
+  column      Column?         @relation(fields: [columnId], references: [id], onDelete: Restrict)
   assigneeId  String?
-  assignee    User?         @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
-  version     Int           @default(1)
+  assignee    User?           @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  version     Int             @default(1)
   dueDate     DateTime?
   completedAt DateTime?
+  startedAt   DateTime?
+  plannedAt   DateTime?
+  blockedAt   DateTime?
+  blockReason String?
+  trashedAt   DateTime?
+  backlogRank Int             @default(0)
+  estimate    Int?
+  fields      Json?
+  project     String?
+  repeatDays  Int?
+  repeatAt    DateTime?
+  template    Boolean         @default(false)
+  ticket      Ticket?
+  stages      StageVisit[]
+  blocks      BlockPeriod[]
+  checklist   ChecklistItem[]
+  attachments Attachment[]
+  links       TaskLink[]      @relation("LinkOrigin")
+  inbound     TaskLink[]      @relation("LinkTarget")
+  people      TaskPerson[]
+  notices     Notice[]
+  workLogs    WorkLog[]
+  deliveries  Delivery[]
   createdById String?
-  createdBy   User?         @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy   User?           @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
   updatedById String?
-  updatedBy   User?         @relation("TaskEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedBy   User?           @relation("TaskEditor", fields: [updatedById], references: [id], onDelete: SetNull)
   history     TaskHistory[]
   archivedAt  DateTime?
-  adminOnly   Boolean       @default(false)
+  adminOnly   Boolean         @default(false)
   comments    TaskComment[]
   labels      TaskLabel[]
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
 
   @@unique([columnId, position])
   @@index([archivedAt, createdAt, id])
   @@index([assigneeId])
   @@index([status])
+  @@index([repeatAt])
+  @@index([dueDate])
+  @@index([backlogRank])
 }
 
 enum TaskEventType {
@@ -163,6 +218,18 @@ enum TaskEventType {
   COMMENT_DELETED
   LABEL_ADDED
   LABEL_REMOVED
+  BLOCKED
+  UNBLOCKED
+  WORK_STARTED
+  WORK_STOPPED
+  CHECKLIST
+  ATTACHMENT
+  LINK
+  PARTICIPANT
+  DETAILS
+  TIME_LOGGED
+  TRASHED
+  AUTOMATED
   LEGACY
 }
 
@@ -228,4 +295,262 @@ model TaskLabel {
 
   @@id([taskId, labelId])
   @@index([labelId])
+}
+
+model Ticket {
+  number Int    @id @default(autoincrement())
+  taskId String @unique
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+// Historical names and stages must survive edits to the workflow.
+model StageVisit {
+  id        String    @id @default(cuid())
+  taskId    String
+  task      Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  boardId   String?
+  columnId  String?
+  title     String
+  category  String
+  waiting   Boolean   @default(false)
+  enteredAt DateTime  @default(now())
+  leftAt    DateTime?
+  startedAt DateTime?
+  finished  Boolean   @default(false)
+
+  @@index([taskId, leftAt])
+  @@index([boardId, enteredAt])
+}
+
+model BlockPeriod {
+  id     String    @id @default(cuid())
+  taskId String
+  task   Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  reason String
+  start  DateTime  @default(now())
+  end    DateTime?
+
+  @@index([taskId, end])
+}
+
+model ChecklistItem {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title     String
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model WorkLog {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  minutes   Int
+  note      String
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  name      String
+  type      String
+  size      Int
+  content   Bytes
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model TaskLink {
+  taskId   String
+  task     Task   @relation("LinkOrigin", fields: [taskId], references: [id], onDelete: Cascade)
+  targetId String
+  target   Task   @relation("LinkTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  kind     String
+
+  @@id([taskId, targetId, kind])
+  @@index([targetId])
+}
+
+model TaskPerson {
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind   String
+
+  @@id([taskId, userId, kind])
+  @@index([userId])
+}
+
+model Notice {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId    String
+  task      Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  kind      String
+  actor     String
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+  dedupe    String?   @unique
+
+  @@index([userId, readAt, createdAt])
+  @@index([taskId])
+}
+
+model Favorite {
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  boardId String
+  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@id([userId, boardId])
+}
+
+model SavedView {
+  id      String  @id @default(cuid())
+  userId  String
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  boardId String
+  board   Board   @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  shared  Boolean @default(false)
+  title   String
+  filters Json
+
+  @@index([boardId, userId])
+}
+
+model Automation {
+  id       String  @id @default(cuid())
+  boardId  String
+  board    Board   @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  trigger  String
+  columnId String?
+  priority String?
+  action   String
+  value    String
+  enabled  Boolean @default(true)
+
+  @@index([boardId])
+}
+
+model BoardTemplate {
+  id     String @id @default(cuid())
+  title  String
+  config Json
+}
+
+model Team {
+  id      String       @id @default(cuid())
+  title   String       @unique
+  members TeamMember[]
+  boards  BoardTeam[]
+}
+
+model TeamMember {
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
+}
+
+model BoardTeam {
+  boardId String
+  board   Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  teamId  String
+  team    Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  role    BoardRole
+
+  @@id([boardId, teamId])
+  @@index([teamId])
+}
+
+model Invitation {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  email     String
+  boardId   String
+  board     Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  role      BoardRole
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+}
+
+model Identity {
+  issuer  String
+  subject String
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([issuer, subject])
+  @@index([userId])
+}
+
+model ApiToken {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  tokenHash    String   @unique
+  writable     Boolean  @default(false)
+  calendarOnly Boolean  @default(false)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Integration {
+  id          String     @id @default(cuid())
+  boardId     String
+  board       Board      @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  destination String
+  deliveries  Delivery[]
+
+  @@unique([boardId, destination])
+}
+
+model Delivery {
+  id            String      @id @default(cuid())
+  integrationId String
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  taskId        String
+  task          Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  kind          String
+  attempts      Int         @default(0)
+  nextAttempt   DateTime    @default(now())
+  sentAt        DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([sentAt, nextAttempt])
+  @@index([integrationId])
+  @@index([taskId])
+}
+
+model Audit {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Pulse {
+  scope    String @id
+  revision Int    @default(0)
 }

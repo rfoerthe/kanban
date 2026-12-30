@@ -1,8 +1,12 @@
 import "server-only";
+import { after } from "next/server";
+import { deliver } from "@/features/integrations/destinations";
 import { revalidatePath } from "next/cache";
 
 export function refreshTasks() {
-  revalidatePath("/tasks");
-  revalidatePath("/(workspace)/tasks/[id]", "page");
-  revalidatePath("/(workspace)/boards/[id]", "page");
+  if (process.env.NODE_ENV !== "test" && process.env.KANBAN_DELIVERIES === "enabled")
+    after(async () => {
+      await deliver(5);
+    });
+  revalidatePath("/(workspace)", "layout");
 }

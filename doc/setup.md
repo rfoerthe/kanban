@@ -16,6 +16,10 @@ The [Vercel build command](../vercel.json) runs `npm run build` first. Only afte
 
 Back up the database before schema changes. The previous application can still receive requests during the migration. Keep changes compatible with it and split incompatible changes across releases. A staged production build also runs migrations. Promoting or rolling back an existing build does not undo database changes. If two builds compete for a migration, check the first build's result before retrying the other.
 
+## Optional services and scheduled work
+
+Review the [integration guide](integrations.md) and [.env.example](../.env.example). Configure `CRON_SECRET` before deploying the daily production maintenance job. The endpoint rejects unconfigured requests. For local checks, use the administrator maintenance button or a bearer-authenticated request against an isolated installation.
+
 ## Manual upgrade and release
 
 1. Back up the database before upgrading. In particular, save a copy of any previously versioned `dev.db` **before** switching branches or pulling the commit removing it. Keep this backup outside Git.

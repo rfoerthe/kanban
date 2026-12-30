@@ -1,6 +1,6 @@
 import type { TaskHistoryEntry } from "@/lib/types";
 
-const labels: Record<TaskHistoryEntry["eventType"], string> = {
+export const eventLabels: Record<TaskHistoryEntry["eventType"], string> = {
   CREATED: "Task created",
   TITLE_CHANGED: "Title changed",
   DESCRIPTION_CHANGED: "Description changed",
@@ -18,6 +18,18 @@ const labels: Record<TaskHistoryEntry["eventType"], string> = {
   COMMENT_DELETED: "Comment deleted",
   LABEL_ADDED: "Label added",
   LABEL_REMOVED: "Label removed",
+  BLOCKED: "Task blocked",
+  UNBLOCKED: "Block resolved",
+  WORK_STARTED: "Work started",
+  WORK_STOPPED: "Work stopped",
+  CHECKLIST: "Checklist updated",
+  ATTACHMENT: "Attachments updated",
+  LINK: "Links updated",
+  PARTICIPANT: "Contributors updated",
+  DETAILS: "Details updated",
+  TIME_LOGGED: "Time logged",
+  TRASHED: "Moved to trash",
+  AUTOMATED: "Automation applied",
   LEGACY: "Previous change",
 };
 
@@ -39,8 +51,11 @@ function show(value: TaskHistoryEntry["oldValue"]): string {
 }
 
 export function describeEvent(entry: TaskHistoryEntry) {
+  return localizedEvent(entry, (text) => text);
+}
+export function localizedEvent(entry: TaskHistoryEntry, tr: (text: string) => string) {
   if (entry.legacyType) return [entry.legacyType, entry.legacyDetail].filter(Boolean).join(" · ");
-  const label = labels[entry.eventType];
+  const label = tr(eventLabels[entry.eventType]);
   if (
     entry.eventType.startsWith("COMMENT_") ||
     entry.eventType === "CREATED" ||

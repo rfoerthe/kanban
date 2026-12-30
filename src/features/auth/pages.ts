@@ -4,11 +4,13 @@ import { getSession } from "./session";
 
 export function safeDestination(value: unknown) {
   if (typeof value !== "string") return "/boards";
-  if (value.startsWith("/tasks?")) {
-    const params = new URLSearchParams(value.slice("/tasks?".length));
-    return "/tasks?" + params.toString();
+  if (/^\/(tasks|planning|analytics|search|automation|integrations)\?/.test(value)) {
+    const params = new URLSearchParams(value.slice(value.indexOf("?") + 1));
+    return value.split("?")[0] + "?" + params.toString();
   }
-  return /^\/(?:(?:boards|tasks)(?:\/[\w-]{1,128})?|settings|admin\/users)$/.test(value)
+  return /^\/(?:(?:boards|tasks)(?:\/[\w-]{1,128})?|settings|dashboard|planning|analytics|search|automation|integrations|inbox|admin\/(?:users|workspace))$/.test(
+    value
+  )
     ? value
     : "/boards";
 }

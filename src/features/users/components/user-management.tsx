@@ -1,4 +1,5 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
 import { useState } from "react";
 import { KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
@@ -29,6 +30,8 @@ const titles = {
 };
 
 function UserEditor({ operation, close }: { operation: Operation; close: () => void }) {
+  const tr = useTranslator();
+
   const { mode, account } = operation;
   const { pending, run, error, setError } = useMutation();
   function submit(form: HTMLFormElement) {
@@ -49,7 +52,7 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
             : mode === "reset"
               ? await resetPassword(account.id, password)
               : await deleteUser(account.id);
-      if (!result.success) return setError(result.error ?? "Could not complete the request.");
+      if (!result.success) return setError(result.error ?? tr("Could not complete the request."));
       close();
     });
   }
@@ -63,7 +66,7 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {titles[mode]}
+            {tr(titles[mode])}
             {account && " · " + account.username}
           </DialogTitle>
         </DialogHeader>
@@ -78,7 +81,7 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
             <>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="firstName">First name</Label>
+                  <Label htmlFor="firstName">{tr("First name")}</Label>
                   <Input
                     id="firstName"
                     name="firstName"
@@ -88,7 +91,7 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="lastName">Last name</Label>
+                  <Label htmlFor="lastName">{tr("Last name")}</Label>
                   <Input
                     id="lastName"
                     name="lastName"
@@ -99,7 +102,7 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="username">Username</Label>
+                <Label htmlFor="username">{tr("Username")}</Label>
                 <Input
                   id="username"
                   name="username"
@@ -110,7 +113,7 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="role">Role</Label>
+                <Label htmlFor="role">{tr("Role")}</Label>
                 <select
                   id="role"
                   name="role"
@@ -119,7 +122,7 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
                 >
                   {Object.entries(roles).map(([role, label]) => (
                     <option value={role} key={role}>
-                      {label}
+                      {tr(label)}
                     </option>
                   ))}
                 </select>
@@ -128,7 +131,7 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
           )}
           {(mode === "create" || mode === "reset") && (
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{tr("Password")}</Label>
               <Input
                 type="password"
                 id="password"
@@ -139,25 +142,29 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
                 autoComplete="new-password"
               />
               <p className="text-xs text-muted-foreground">
-                Use 15–256 characters.
-                {mode === "reset" && " All existing sessions will be revoked."}
+                {tr("Use 15–256 characters.")}
+                {mode === "reset" && " " + tr("All existing sessions will be revoked.")}
               </p>
             </div>
           )}
           {mode === "delete" && (
-            <p>This will permanently remove the account. Assigned tasks will become unassigned.</p>
+            <p>
+              {tr(
+                "This will permanently remove the account. Assigned tasks will become unassigned."
+              )}
+            </p>
           )}
           <ErrorMessage>{error}</ErrorMessage>
           <DialogFooter>
             <Button variant="outline" type="button" onClick={close}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               variant={mode === "delete" ? "destructive" : "default"}
               type="submit"
               disabled={pending}
             >
-              {mode === "edit" ? "Save changes" : titles[mode]}
+              {mode === "edit" ? tr("Save changes") : tr(titles[mode])}
             </Button>
           </DialogFooter>
         </form>
@@ -167,14 +174,16 @@ function UserEditor({ operation, close }: { operation: Operation; close: () => v
 }
 
 export function UserManagement({ users }: { users: SafeUser[] }) {
+  const tr = useTranslator();
+
   const { user } = useWorkspace();
   const [operation, setOperation] = useState<Operation | null>(null);
   return (
     <>
-      <PageHeader title="Users">
+      <PageHeader title={tr("Users")}>
         <Button onClick={() => setOperation({ mode: "create" })}>
           <Plus />
-          New user
+          {tr("New user")}
         </Button>
       </PageHeader>
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7">
@@ -187,12 +196,14 @@ export function UserManagement({ users }: { users: SafeUser[] }) {
                 </p>
                 <p className="text-xs text-muted-foreground">@{account.username}</p>
               </div>
-              <span className="rounded-md bg-muted px-2 py-1 text-xs">{roles[account.role]}</span>
+              <span className="rounded-md bg-muted px-2 py-1 text-xs">
+                {tr(roles[account.role])}
+              </span>
               <div className="flex gap-1">
                 <Button
                   size="icon"
                   variant="ghost"
-                  aria-label={"Edit " + account.username}
+                  aria-label={tr("Edit") + " " + account.username}
                   onClick={() => setOperation({ mode: "edit", account })}
                 >
                   <Pencil />
@@ -202,7 +213,7 @@ export function UserManagement({ users }: { users: SafeUser[] }) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label={"Reset password for " + account.username}
+                      aria-label={tr("Reset password for") + " " + account.username}
                       onClick={() => setOperation({ mode: "reset", account })}
                     >
                       <KeyRound />
@@ -210,7 +221,7 @@ export function UserManagement({ users }: { users: SafeUser[] }) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label={"Delete " + account.username}
+                      aria-label={tr("Delete") + " " + account.username}
                       onClick={() => setOperation({ mode: "delete", account })}
                     >
                       <Trash2 />

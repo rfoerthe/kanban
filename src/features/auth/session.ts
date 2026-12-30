@@ -10,14 +10,19 @@ import type { Prisma } from "@/generated/prisma/client";
 const cookieName = "kanban_session";
 const maxAge = 7 * 24 * 60 * 60;
 export const userFields = {
-  id: true, firstName: true, lastName: true, username: true, role: true, createdAt: true,
+  id: true,
+  firstName: true,
+  lastName: true,
+  username: true,
+  role: true,
+  createdAt: true,
 } as const;
 
 export function digest(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-async function currentHash() {
+export async function currentHash() {
   const value = (await cookies()).get(cookieName)?.value;
   return value && /^[a-f0-9]{64}$/.test(value) ? digest(value) : null;
 }
@@ -27,7 +32,10 @@ export async function issueSession(tx: Prisma.TransactionClient, userId: string)
   const expiresAt = new Date(Date.now() + maxAge * 1000);
   const previous = await currentHash();
   if (previous) {
-    await tx.session.updateMany({ where: { tokenHash: previous }, data: { revokedAt: new Date() } });
+    await tx.session.updateMany({
+      where: { tokenHash: previous },
+      data: { revokedAt: new Date() },
+    });
   }
   await tx.session.deleteMany({ where: { expiresAt: { lte: new Date() } } });
   await tx.session.create({ data: { tokenHash: digest(token), expiresAt, userId } });
@@ -36,8 +44,11 @@ export async function issueSession(tx: Prisma.TransactionClient, userId: string)
 
 export async function setSessionCookie(token: string) {
   (await cookies()).set(cookieName, token, {
-    httpOnly: true, secure: process.env.NODE_ENV === "production",
-    sameSite: "lax", path: "/", maxAge,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge,
   });
 }
 

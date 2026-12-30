@@ -14,13 +14,19 @@ async function main() {
   const prisma = new PrismaClient({ adapter: new PrismaLibSql({ url }) });
   try {
     await prisma.$transaction(async (tx) => {
-      if (await tx.user.count() || await tx.board.count() || await tx.task.count()) {
+      if ((await tx.user.count()) || (await tx.board.count()) || (await tx.task.count())) {
         throw new Error("Seed requires an empty database. Existing data was preserved.");
       }
       await tx.user.create({
-        data: { firstName: "Kanban", lastName: "Admin", username: "admin", passwordHash, role: "ADMIN" },
+        data: {
+          firstName: "Kanban",
+          lastName: "Admin",
+          username: "admin",
+          passwordHash,
+          role: "ADMIN",
+        },
       });
-      await tx.board.create({
+      const board = await tx.board.create({
         data: {
           title: "Project Board",
           columns: {
@@ -32,16 +38,14 @@ async function main() {
                   create: [
                     {
                       title: "Research competitors",
-                      description:
-                        "Analyze top 5 competitor products and document findings",
+                      description: "Analyze top 5 competitor products and document findings",
                       status: "OPEN",
                       priority: "LOW",
                       position: 0,
                     },
                     {
                       title: "Define MVP features",
-                      description:
-                        "Create a prioritized list of must-have features for launch",
+                      description: "Create a prioritized list of must-have features for launch",
                       status: "OPEN",
                       priority: "HIGH",
                       position: 1,
@@ -56,24 +60,21 @@ async function main() {
                   create: [
                     {
                       title: "Design database schema",
-                      description:
-                        "Create ER diagram and define all table relationships",
+                      description: "Create ER diagram and define all table relationships",
                       status: "OPEN",
                       priority: "HIGH",
                       position: 0,
                     },
                     {
                       title: "Set up CI/CD pipeline",
-                      description:
-                        "Configure GitHub Actions for automated testing and deployment",
+                      description: "Configure GitHub Actions for automated testing and deployment",
                       status: "OPEN",
                       priority: "MEDIUM",
                       position: 1,
                     },
                     {
                       title: "Write API documentation",
-                      description:
-                        "Document all REST endpoints with request/response examples",
+                      description: "Document all REST endpoints with request/response examples",
                       status: "OPEN",
                       priority: "LOW",
                       position: 2,
@@ -89,8 +90,7 @@ async function main() {
                   create: [
                     {
                       title: "Build authentication flow",
-                      description:
-                        "Implement login, signup, and password reset with JWT tokens",
+                      description: "Implement login, signup, and password reset with JWT tokens",
                       status: "OPEN",
                       priority: "HIGH",
                       position: 0,
@@ -114,8 +114,7 @@ async function main() {
                   create: [
                     {
                       title: "Project kickoff meeting",
-                      description:
-                        "Align team on goals, timeline, and responsibilities",
+                      description: "Align team on goals, timeline, and responsibilities",
                       status: "DONE",
                       completedAt: new Date(),
                       priority: "MEDIUM",
@@ -128,6 +127,24 @@ async function main() {
           },
         },
       });
+      const cards = await tx.task.findMany({ include: { column: true } });
+      const now = new Date();
+      for (const task of cards) {
+        const c = task.column!;
+        const startedAt = c.category === "IN_PROGRESS" ? now : null;
+        if (startedAt) await tx.task.update({ where: { id: task.id }, data: { startedAt } });
+        await tx.stageVisit.create({
+          data: {
+            taskId: task.id,
+            boardId: board.id,
+            columnId: c.id,
+            title: c.title,
+            category: c.category,
+            enteredAt: now,
+            startedAt,
+          },
+        });
+      }
     });
     console.log("Created the sample board and local admin.");
   } finally {

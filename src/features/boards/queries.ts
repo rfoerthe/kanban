@@ -3,7 +3,7 @@ import { cache } from "react";
 import { prisma } from "@/lib/db/client";
 import { requireAuth } from "@/features/auth/session";
 import { idSchema } from "@/lib/validation";
-import { visibleBoards } from "./access";
+import { teamMembership, visibleBoards } from "./access";
 import { columns } from "./projection";
 
 export async function getBoard(boardId: string) {
@@ -24,12 +24,30 @@ export const getBoardSummaries = cache(async () => {
       title: true,
       visibility: true,
       _count: { select: { columns: true } },
+      teams: { where: teamMembership(user.id), select: { role: true } },
+      favorites: { where: { userId: user.id }, select: { userId: true } },
       members: { where: { userId: user.id }, select: { role: true } },
     },
     orderBy: [{ title: "asc" }, { id: "asc" }],
   });
-  return boards.map(({ members, ...board }) => ({
+  return boards.map(({ members, teams, favorites, ...board }) => ({
     ...board,
-    canEdit: user.role === "ADMIN" || (user.role === "USER" && members[0]?.role !== "VIEWER"),
+    favorite: favorites.length > 0,
+    canManage: user.role === "ADMIN" || (user.role === "USER" && members[0]?.role === "MANAGER"),
+    canEdit:
+      user.role === "ADMIN" ||
+      (user.role === "USER" &&
+        (members.length
+          ? members[0].role !== "VIEWER"
+          : board.visibility === "TEAM" || teams.some((t) => t.role === "EDITOR"))),
   }));
 });
+
+export async function getViews(boardId: string) {
+  const user = await requireAuth();
+  return prisma.savedView.findMany({
+    where: { boardId, board: visibleBoards(user), OR: [{ userId: user.id }, { shared: true }] },
+    orderBy: { title: "asc" },
+  });
+}
+export type SavedViews = Awaited<ReturnType<typeof getViews>>;

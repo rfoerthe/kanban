@@ -12,7 +12,7 @@ export function postComment(user: SafeUser, taskId: string, body: string) {
     });
     // The event records the comment ID only. Deleting a comment removes its text.
     await record(tx, user, taskId, [
-      { eventType: "COMMENT_ADDED", newValue: { commentId: comment.id } },
+      { eventType: "COMMENT_ADDED", newValue: { commentId: comment.id }, mentionText: body },
     ]);
     return comment;
   });
@@ -35,7 +35,9 @@ export function editComment(
       where: { id, taskId, version, authorId: user.id },
       data: { body, version: { increment: 1 } },
     });
-    await record(tx, user, taskId, [{ eventType: "COMMENT_EDITED", newValue: { commentId: id } }]);
+    await record(tx, user, taskId, [
+      { eventType: "COMMENT_EDITED", newValue: { commentId: id }, mentionText: body },
+    ]);
     return edited;
   });
 }

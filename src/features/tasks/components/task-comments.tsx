@@ -1,9 +1,11 @@
 "use client";
+import { useTranslator } from "@/features/i18n/locale";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { mentionOptions } from "../tool-actions";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { MarkdownEditor, Markdown } from "@/components/markdown";
 import { ErrorMessage } from "@/components/feedback";
 import { Confirm } from "@/components/confirm";
 import { useMutation } from "@/components/use-mutation";
@@ -23,11 +25,15 @@ function CommentForm({
   comment?: Comment;
   close?: () => void;
 }) {
+  const tr = useTranslator();
+
+  const input = useRef<HTMLTextAreaElement>(null);
   const [original] = useState(comment);
   const [body, setBody] = useState(original?.body ?? "");
   const { pending, run, error } = useMutation(
-    "Unable to post this comment. Check for changes and try again."
+    tr("Unable to post this comment. Check for changes and try again.")
   );
+  const prefix = body.match(/(?:^|\s)@([\p{L}\p{N}_.-]{0,128})$/u)?.[1];
   function save() {
     run(async () => {
       if (original) await updateComment(taskId, original.id, original.version, body);
@@ -44,24 +50,41 @@ function CommentForm({
         save();
       }}
     >
-      <Textarea
-        aria-label={original ? "Edit comment" : "New comment"}
-        placeholder="Write a comment…"
+      <MarkdownEditor
+        ref={input}
+        mentions
+        aria-label={original ? tr("Edit comment") : tr("New comment")}
+        placeholder={tr("Write a comment…")}
         maxLength={5000}
         required
         value={body}
-        onChange={(event) => setBody(event.target.value)}
+        onChange={setBody}
         disabled={pending}
       />
+      {prefix !== undefined && (
+        <Mentions
+          key={prefix}
+          prefix={prefix}
+          taskId={taskId}
+          insert={(name) => {
+            const handle =
+              /^[\p{L}\p{N}_-][\p{L}\p{N}_.-]*$/u.test(name) && !name.endsWith(".")
+                ? name
+                : "[" + name + "]";
+            setBody(body.slice(0, body.length - prefix.length) + handle + " ");
+            input.current?.focus();
+          }}
+        />
+      )}
       <ErrorMessage>{error}</ErrorMessage>
       <div className="flex justify-end gap-2">
         {close && (
           <Button type="button" variant="outline" size="sm" onClick={close}>
-            Cancel
+            {tr("Cancel")}
           </Button>
         )}
         <Button type="submit" size="sm" disabled={pending || !body.trim()}>
-          {original ? "Save comment" : "Post comment"}
+          {original ? tr("Save comment") : tr("Post comment")}
         </Button>
       </div>
     </form>
@@ -69,6 +92,8 @@ function CommentForm({
 }
 
 function CommentItem({ comment, canEdit }: { comment: Comment; canEdit: boolean }) {
+  const tr = useTranslator();
+
   const { user } = useWorkspace();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -81,14 +106,14 @@ function CommentItem({ comment, canEdit }: { comment: Comment; canEdit: boolean 
           dateTime={comment.createdAt.toISOString()}
           className="mr-auto text-xs text-muted-foreground"
         >
-          {dateLabel(comment.createdAt)}
-          {comment.version > 1 && " · edited"}
+          {dateLabel(comment.createdAt, tr.language)}
+          {comment.version > 1 && " · " + tr("edited")}
         </time>
         {canEdit && own && (
           <Button
             size="icon-xs"
             variant="ghost"
-            aria-label="Edit comment"
+            aria-label={tr("Edit comment")}
             onClick={() => setEditing(true)}
           >
             <Pencil />
@@ -98,7 +123,7 @@ function CommentItem({ comment, canEdit }: { comment: Comment; canEdit: boolean 
           <Button
             size="icon-xs"
             variant="ghost"
-            aria-label="Delete comment"
+            aria-label={tr("Delete comment")}
             onClick={() => setDeleting(true)}
           >
             <Trash2 />
@@ -108,15 +133,15 @@ function CommentItem({ comment, canEdit }: { comment: Comment; canEdit: boolean 
       {editing && canEdit ? (
         <CommentForm taskId={comment.taskId} comment={comment} close={() => setEditing(false)} />
       ) : (
-        <p className="whitespace-pre-wrap break-words text-sm leading-6">{comment.body}</p>
+        <Markdown text={comment.body} />
       )}
       {deleting && (
         <Confirm
-          title="Delete comment?"
+          title={tr("Delete comment?")}
           close={() => setDeleting(false)}
           action={() => deleteComment(comment.taskId, comment.id, comment.version)}
         >
-          The comment will be permanently removed.
+          {tr("The comment will be permanently removed.")}
         </Confirm>
       )}
     </li>
@@ -124,10 +149,12 @@ function CommentItem({ comment, canEdit }: { comment: Comment; canEdit: boolean 
 }
 
 export function TaskComments({ task, canEdit }: { task: TaskDetailData; canEdit: boolean }) {
+  const tr = useTranslator();
+
   return (
-    <section aria-label="Comments" className="space-y-3 border-t pt-5">
+    <section aria-label={tr("Comments")} className="space-y-3 border-t pt-5">
       <h3 className="font-semibold">
-        Comments{" "}
+        {tr("Comments")}{" "}
         <span className="text-sm font-normal text-muted-foreground">{task.comments.length}</span>
       </h3>
       {task.comments.length > 0 && (
@@ -139,8 +166,54 @@ export function TaskComments({ task, canEdit }: { task: TaskDetailData; canEdit:
       )}
       {canEdit && <CommentForm taskId={task.id} />}
       {!task.comments.length && !canEdit && (
-        <p className="text-sm text-muted-foreground">No comments yet.</p>
+        <p className="text-sm text-muted-foreground">{tr("No comments yet.")}</p>
       )}
     </section>
+  );
+}
+
+function Mentions({
+  taskId,
+  prefix,
+  insert,
+}: {
+  taskId: string;
+  prefix: string;
+  insert: (name: string) => void;
+}) {
+  const tr = useTranslator();
+  const [users, setUsers] = useState<Awaited<ReturnType<typeof mentionOptions>>>([]);
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      mentionOptions(taskId, prefix)
+        .then((rows) => {
+          if (active) setUsers(rows);
+        })
+        .catch(() => {
+          if (active) setUsers([]);
+        });
+    }, 160);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [prefix, taskId]);
+  if (!users.length) return null;
+  return (
+    <div role="group" aria-label={tr("Mention someone")} className="flex flex-wrap gap-1">
+      {users.map((user) => (
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          key={user.id}
+          title={user.firstName + " " + user.lastName}
+          onClick={() => insert(user.username)}
+        >
+          @{user.username}
+        </Button>
+      ))}
+    </div>
   );
 }

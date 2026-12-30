@@ -1,5 +1,7 @@
 "use client";
+import { useTranslator, LanguageSelect } from "@/features/i18n/locale";
 
+import { IdentityButtons, type IdentityOptions } from "./identity-buttons";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { login } from "../actions";
@@ -8,7 +10,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LayoutDashboard, Loader2, AlertCircle } from "lucide-react";
 
-export function LoginForm({ destination }: { destination: string }) {
+export function LoginForm({
+  destination,
+  providers,
+  failed,
+}: {
+  destination: string;
+  providers: IdentityOptions;
+  failed: boolean;
+}) {
+  const tr = useTranslator();
+
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -24,12 +36,12 @@ export function LoginForm({ destination }: { destination: string }) {
     try {
       const result = await login(username.trim(), password);
       if (!result.success) {
-        setError(result.error ?? "Login failed");
+        setError(result.error ?? tr("Login failed"));
       } else {
         router.replace(destination);
       }
     } catch {
-      setError("An unexpected error occurred");
+      setError(tr("An unexpected error occurred"));
     } finally {
       setIsSubmitting(false);
     }
@@ -42,8 +54,8 @@ export function LoginForm({ destination }: { destination: string }) {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <LayoutDashboard className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Kanban Board</h1>
-          <p className="text-sm text-muted-foreground">Sign in to your account</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{tr("Kanban Board")}</h1>
+          <p className="text-sm text-muted-foreground">{tr("Sign in to your account")}</p>
         </div>
 
         <div className="rounded-xl border bg-card p-6 shadow-sm">
@@ -54,18 +66,18 @@ export function LoginForm({ destination }: { destination: string }) {
                 className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" />
-                {error}
+                {tr(error)}
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">{tr("Username")}</Label>
               <Input
                 id="username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter your username"
+                placeholder={tr("Enter your username")}
                 autoComplete="username"
                 autoFocus
                 disabled={isSubmitting}
@@ -73,13 +85,13 @@ export function LoginForm({ destination }: { destination: string }) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{tr("Password")}</Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={tr("Enter your password")}
                 autoComplete="current-password"
                 disabled={isSubmitting}
               />
@@ -93,14 +105,16 @@ export function LoginForm({ destination }: { destination: string }) {
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Signing in…
+                  {tr("Signing in…")}
                 </>
               ) : (
-                "Sign In"
+                tr("Sign In")
               )}
             </Button>
           </form>
         </div>
+        <LanguageSelect />
+        <IdentityButtons providers={providers} failed={failed} next={destination} />
       </div>
     </div>
   );

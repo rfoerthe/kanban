@@ -1,9 +1,12 @@
+"use client";
+import { useTranslator } from "@/features/i18n/locale";
 import type { ReactNode } from "react";
 
 export function ErrorMessage({ children }: { children: ReactNode }) {
+  const tr = useTranslator();
   return children ? (
     <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-      {children}
+      {typeof children === "string" ? tr(children) : children}
     </p>
   ) : null;
 }

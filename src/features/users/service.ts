@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/client";
 import { hashPassword } from "@/features/auth/password";
+import { teamMembership } from "@/features/boards/access";
 import { clearAssignments } from "@/features/tasks/assignments";
 import type { SafeUser } from "@/lib/types";
 import type { createUserSchema, editUserSchema } from "./schemas";
@@ -56,13 +57,23 @@ export async function editUser(
         }
         if (role === "ADMIN") await tx.boardMember.deleteMany({ where: { userId } });
         if (user.role === "ADMIN") {
-          await clearAssignments(tx, current, {
-            assigneeId: userId,
+          const inaccessible: Prisma.TaskWhereInput = {
             OR: [
               { adminOnly: true },
-              { column: { board: { visibility: "RESTRICTED", members: { none: { userId } } } } },
+              {
+                column: {
+                  board: {
+                    visibility: "RESTRICTED",
+                    members: { none: { userId } },
+                    teams: { none: teamMembership(userId) },
+                  },
+                },
+              },
             ],
-          });
+          };
+          await clearAssignments(tx, current, { assigneeId: userId, ...inaccessible });
+          await tx.taskPerson.deleteMany({ where: { userId, task: inaccessible } });
+          await tx.notice.deleteMany({ where: { userId, task: inaccessible } });
         }
       }
       await tx.user.update({ where: { id: userId }, data });
