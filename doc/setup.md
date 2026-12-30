@@ -69,6 +69,7 @@ Only the first one is always required. The [operations guide](integrations.md) (
 | `npm run db:bootstrap` | Creates only the first administrator, also in a remote database |
 | `npm run db:demo`, `npm run db:demo:prod` | Adds, replaces or removes the demo data |
 | `npm run check` | Runs all [checks](#checks) |
+| `npm run screenshots` | Takes the [screenshots](#screenshots) for the documentation |
 
 ## Vercel Production
 
@@ -162,3 +163,19 @@ Run `npx playwright install chromium` once. `npm run check` then runs these step
 4. `npm run test:e2e` builds the app and runs Playwright against a production server on port 3317 with a temporary database and test accounts.
 
 No step uses the database in `.env` or a Turso token.
+
+## Screenshots
+
+The PNG files in `doc/assets` are taken by [scripts/screenshots.ts](../scripts/screenshots.ts). Run it after a visible change to the interface or the demo data:
+
+```sh
+npm run screenshots                         # all pictures
+npm run screenshots -- board board-dark     # only these
+npm run screenshots -- --out /tmp/pictures  # into another directory
+```
+
+The command builds the app and starts it with a temporary database that contains only the demo data and an administrator. It uses neither the database nor the services in `.env`. It needs the Chromium from the [checks](#checks).
+
+The interface is English in all pictures. The dates in the demo data follow the current day, so a new run also changes pictures of views that are still the same.
+
+For a new picture, add an entry to `shots` in the script. It names the user, the page, the size and the steps before the picture is taken.

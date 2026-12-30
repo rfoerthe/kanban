@@ -12,7 +12,7 @@ Kanban is a modular monolith. Next.js renders the pages and offers Server Action
 | `src/lib` | Prisma client, ordered lists, input formats, HTTP helpers and shared types |
 | `src/generated/prisma` | Generated Prisma client, not in Git |
 | `prisma` | Schema, migrations, seed and demo data |
-| `scripts` | Migration script, first administrator and demo loader |
+| `scripts` | Migration script, first administrator, demo loader and [screenshots](setup.md#screenshots) |
 | `tests` | Vitest suites. The browser tests are in `tests/e2e` |
 
 ## Modules
